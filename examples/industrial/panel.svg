@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="720" viewBox="0 0 1120 720" role="img" aria-label="仪器面板标称尺寸图">
+<metadata id="frametrace-dimensions">{"edge_x":12,"edge_y":12,"height":100,"hole_diameter":6.5,"kind":"panel","opening_diameter":52,"thickness":6,"unit":"mm","width":160}</metadata>
+<defs>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#203343" stroke-width=".65"/></pattern>
+<marker id="arr" orient="auto-start-reverse" refX="5" refY="3" markerWidth="7" markerHeight="6"><path d="M0 0L6 3L0 6Z" fill="#84dbcb"/></marker>
+<style>
+text{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#e5eff3;font-size:18px}
+.small{font-size:15px;fill:#b3c8d4} .label{font-size:16px;fill:#95ebd7;letter-spacing:1px}
+.big{font-weight:600;font-size:25px} .dim{fill:none;stroke:#84dbcb;stroke-width:1.4}
+.cross{stroke:#65abce;stroke-width:1.1;stroke-dasharray:12 5 2 5;fill:none}
+.body{fill:#1a3245;stroke:#d4e4ef;stroke-width:2}
+.hole{fill:#0b1420;stroke:#9ee6d6;stroke-width:1.8}
+</style></defs>
+<rect width="1120" height="720" fill="#0d1721"/>
+<rect x="24" y="91" width="1072" height="493" fill="url(#grid)" stroke="#344b5c"/>
+<text x="40" y="52" class="big">仪器面板 · 标称尺寸</text>
+<text x="1075" y="50" text-anchor="end" class="label">FT / PANEL　 ·　 mm</text>
+<text x="49" y="124" class="small">01　正视</text><text x="683" y="124" class="small">02　右视</text>
+<path d="M640 92V584" stroke="#344b5c"/>
+<rect class="body" x="783.125" y="216.75" width="15.75" height="262.5"/>
+<rect class="body" x="123" y="216.75" width="420" height="262.5"/>
+<circle class="hole" cx="333" cy="348" r="68.25"/>
+<path class="cross" d="M327 348h12M333 342v12"/>
+<circle class="hole" cx="511.5" cy="248.25" r="8.53125"/>
+<path class="cross" d="M505.5 248.25h12M511.5 242.25v12"/>
+<circle class="hole" cx="154.5" cy="248.25" r="8.53125"/>
+<path class="cross" d="M148.5 248.25h12M154.5 242.25v12"/>
+<circle class="hole" cx="154.5" cy="447.75" r="8.53125"/>
+<path class="cross" d="M148.5 447.75h12M154.5 441.75v12"/>
+<circle class="hole" cx="511.5" cy="447.75" r="8.53125"/>
+<path class="cross" d="M505.5 447.75h12M511.5 441.75v12"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M783.125 239.719H798.875"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M783.125 256.781H798.875"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M783.125 279.75H798.875"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M783.125 416.25H798.875"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M783.125 439.219H798.875"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M783.125 456.281H798.875"/>
+<path class="cross" d="M58 348H1030M333 201.75V496.25M791 201.75V496.25"/>
+<path class="dim" d="M123 479.25V570M543 479.25V570" opacity=".66"/>
+<path class="dim" d="M123 559H543" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text text-anchor="middle" class="label" x="333" y="551">160</text>
+<path class="dim" d="M783.125 479.25V570M798.875 479.25V570" opacity=".66"/>
+<path class="dim" d="M783.125 559H798.875" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text text-anchor="middle" class="label" x="791" y="551">t 6</text>
+<path class="dim" d="M798.875 216.75H971M798.875 479.25H971" opacity=".66"/>
+<path class="dim" d="M961 216.75V479.25" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="983" y="339" class="label">100</text>
+<text x="49" y="619" class="small">中心通孔</text><text x="49" y="650">Ø 52</text>
+<text x="317" y="619" class="small">安装通孔</text><text x="317" y="650">4 × Ø 6.5</text>
+<text x="687" y="619" class="small">矩形安装孔</text><text x="687" y="650">孔心边距 X 12 / Y 12</text>
+<text x="49" y="693" class="small">参数示意　·　请以尺寸记录为准。未标注制造公差、材料与表面处理，不能据此直接生产。</text></svg>

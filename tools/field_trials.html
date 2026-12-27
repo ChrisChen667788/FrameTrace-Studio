@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>镜证 · 可用性观察台</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --t: #7ee6cb;
+      --muted: #b7c4d4;
+      --line: #343c48;
+      --panel: #191e26;
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+      color: #eff4fb;
+      background: #101319;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding: 18px max(4vw, (100vw - 1260px)/2);
+      background: var(--panel);
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 19px;
+    }
+    h2 {
+      font-size: 22px;
+      font-weight: 600;
+    }
+    h3 {
+      font-size: 15px;
+    }
+    small,
+    .sub,
+    label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .right {
+      margin-left: auto;
+    }
+    svg {
+      color: var(--t);
+    }
+    main {
+      max-width: 1300px;
+      margin: auto;
+      padding: 20px;
+    }
+    section,
+    article,
+    aside {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .work {
+      display: grid;
+      grid-template-columns: minmax(240px, 31%) minmax(0, 1fr);
+      margin: 18px 0;
+      gap: 18px;
+      align-items: start;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: #10141b;
+      border: 1px solid #465363;
+      border-radius: 7px;
+      padding: 8px 12px;
+      min-height: 44px;
+      max-width: 100%;
+    }
+    input,
+    textarea,
+    select {
+      display: block;
+      width: 100%;
+      color: white;
+      margin-top: 4px;
+      font-size: 15px;
+    }
+    textarea {
+      resize: vertical;
+    }
+    button {
+      cursor: pointer;
+      background: #242b36;
+      font-size: 14px;
+    }
+    button:disabled {
+      opacity: 0.58;
+      cursor: default;
+    }
+    button:not(:disabled):hover {
+      border-color: var(--t);
+    }
+    button.primary {
+      background: var(--t);
+      color: #0c2721;
+      font-weight: 650;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    :focus-visible {
+      outline: 3px solid #a5cdff;
+      outline-offset: 3px;
+    }
+    .badge {
+      color: var(--t);
+      font:
+        600 13px ui-monospace,
+        monospace;
+      letter-spacing: 0.06em;
+    }
+    .notice {
+      color: #f2d1a2;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .row {
+      justify-content: space-between;
+    }
+    nav {
+      display: grid;
+      gap: 6px;
+    }
+    nav button {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      text-align: left;
+      line-height: 1.35;
+      padding: 10px 9px;
+      background: none;
+      border-color: transparent;
+    }
+    nav button[aria-current="true"] {
+      border-color: #447d70;
+      background: #203d36;
+      color: var(--t);
+    }
+    nav button span:last-child {
+      margin-left: auto;
+      font-size: 12px;
+      color: #bed1dc;
+    }
+    nav h3 {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    progress {
+      height: 7px;
+      accent-color: var(--t);
+      width: 100%;
+    }
+    .intro {
+      padding: 14px 0;
+    }
+    .timer {
+      padding: 16px 0;
+      border-block: 1px solid var(--line);
+    }
+    time {
+      font:
+        500 30px ui-monospace,
+        monospace;
+      font-variant-numeric: tabular-nums;
+      color: var(--t);
+    }
+    .form {
+      margin: 12px 0;
+      grid-template-columns: 1.2fr 0.85fr 0.85fr 1fr;
+    }
+    .record {
+      margin-top: 16px;
+    }
+    .tip {
+      margin: 10px 0;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--t);
+    }
+    #status {
+      color: #ffdfb2;
+    }
+    details p {
+      margin-top: 8px;
+      max-width: 88ch;
+    }
+    @media (max-width: 930px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .work {
+        grid-template-columns: 1fr;
+      }
+      nav {
+        grid-template-columns: 1fr 1fr;
+      }
+      nav h3 {
+        grid-column: 1/-1;
+      }
+    }
+    @media (max-width: 540px) {
+      header,
+      main,
+      article,
+      section,
+      aside {
+        padding: 12px;
+      }
+      .grid,
+      nav {
+        grid-template-columns: 1fr;
+      }
+      header .right {
+        margin-left: 0;
+      }
+      .work {
+        gap: 12px;
+      }
+      .record button {
+        flex-grow: 1;
+      }
+      button {
+        padding: 8px;
+      }
+      .form {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+  <header>
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 28 28"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      aria-hidden="true"
+    >
+      <path d="M3 21V8L14 2L25 8L14 14V26M8 24V11L19 5M20 22V17L25 14" />
+    </svg>
+    <h1>镜证 · 可用性观察台</h1>
+    <span class="sub">人工记录 / 离线</span
+    ><button class="right" id="fresh">新建记录</button
+    ><button id="download" class="primary">导出 JSON</button>
+  </header>
+  <main>
+    <p class="notice">
+      仅使用独立测试项目。请切回工作台操作，本页不访问项目、不自动采集行为。设备条件均为自报，需另行核验证据。
+    </p>
+    <section aria-label="测试信息">
+      <div class="row">
+        <h3>观察场次</h3>
+        <small id="saveState"></small>
+      </div>
+      <div class="grid" id="setup">
+        <label
+          >匿名编号<input
+            id="code"
+            maxlength="18"
+            pattern="[A-Za-z0-9_-]{3,18}"
+            required
+        /></label>
+        <label
+          >参与者分组<select id="cohort">
+            <option value="rehearsal">演练 · 不计入正式样本</option>
+            <option value="novice">新手组</option>
+            <option value="professional">专业组</option>
+          </select></label
+        >
+        <label
+          >测试项目组代号<input
+            id="project"
+            maxlength="28"
+            placeholder="如 QA-HEAT-R1"
+            pattern="[A-Za-z0-9_-]{2,28}"
+            required
+        /></label>
+        <label
+          >工作台版本<input
+            id="version"
+            maxlength="32"
+            placeholder="填写实际构建版本"
+            required
+        /></label>
+        <label
+          >操作系统与浏览器版本<input
+            id="system"
+            maxlength="64"
+            placeholder="如 Windows 11 / Edge 137"
+            required
+        /></label>
+        <label
+          >缩放与物理屏幕<input
+            id="screenInfo"
+            maxlength="60"
+            placeholder="如 150% / 双屏"
+            required
+        /></label>
+        <label
+          >输入方式<select id="input">
+            <option>键鼠</option>
+            <option>纯键盘</option>
+            <option>真实触屏</option>
+            <option>键鼠与真实触屏</option>
+            <option>模拟触屏</option>
+            <option>其他</option>
+          </select></label
+        >
+        <label
+          >读屏环境<input
+            id="reader"
+            maxlength="48"
+            placeholder="如 NVDA 版本或未启用"
+            required
+        /></label>
+      </div>
+    </section>
+    <div class="work">
+      <aside>
+        <div class="row">
+          <h3>任务清单</h3>
+          <small id="amount"></small>
+        </div>
+        <progress aria-label="已记录任务" id="done"></progress>
+        <nav id="tasks" aria-label="任务选择"></nav>
+      </aside>
+      <article>
+        <div class="row">
+          <span class="badge" id="tag"></span><small id="phase"></small>
+        </div>
+        <h2 id="title"></h2>
+        <p class="intro" id="task"></p>
+        <div class="timer row">
+          <time id="elapsed" aria-label="已用时间">00:00:00</time>
+          <div class="row">
+            <button class="primary" id="start">开始计时</button
+            ><button id="stop">结束计时</button>
+          </div>
+        </div>
+        <p class="sub tip" id="guide">
+          切换窗口后继续计时。请在参与者开始前启动，达到目标或放弃后停止。
+        </p>
+        <form id="entry">
+          <div class="grid form">
+            <label
+              >任务结果<select id="result" required>
+                <option value="">请选择</option>
+                <option>完成</option>
+                <option>未完成</option>
+                <option>放弃</option>
+                <option>未执行</option>
+              </select></label
+            >
+            <label
+              >失败次数<input
+                id="errors"
+                type="number"
+                min="0"
+                max="999"
+                required
+            /></label>
+            <label
+              >求助次数<input
+                id="helps"
+                type="number"
+                min="0"
+                max="999"
+                required
+            /></label>
+            <label
+              >操作步数<input
+                id="steps"
+                type="number"
+                min="0"
+                max="9999"
+                required
+            /></label>
+          </div>
+          <label
+            >证据代号（缺失时填 NONE）<input
+              id="evidence"
+              maxlength="48"
+              required
+              pattern="[A-Za-z0-9_-]{2,48}"
+              placeholder="如 OBS-013，不填姓名、路径或网址"
+          /></label>
+          <label
+            >观察记录<textarea
+              rows="2"
+              id="notes"
+              maxlength="640"
+              placeholder="关键步骤、卡点、协助内容，未执行时填写原因。请勿记录个人信息、客户资料。"
+            ></textarea>
+          </label>
+          <div class="record row">
+            <button type="button" id="restart">重测本题</button
+            ><button type="submit" id="record" class="primary">
+              记录并继续
+            </button>
+          </div>
+        </form>
+        <p id="status" role="status"></p>
+      </article>
+    </div>
+    <details>
+      <summary>主持说明与统计口径</summary>
+      <p>
+        新手与专业组使用同一构建、相同样例副本和共同任务，进阶题另计。每人使用新的匿名编号。主持人负责计时和观察，参与者在另一窗口操作。保持相同起点，避免提前透露捷径。实际帮助一次记一次。一次点击、拖动、完整快捷键或连续文本输入各计一步，达不到预期需重试计一次失败。
+      </p>
+      <p>
+        计时包含切窗，使用本机时钟。未执行的题记录原因，计数填 0，证据填 NONE，无须启动计时。重测保留已记录的旧轮次。记录可随时导出，未确认的草稿与完成记录分开。浏览器存储按本机环境决定，离场前请导出并检查文件。演练、未执行和缺证据项不得直接计作通过。独立评审需另核设备设置、录屏与项目输出。
+      </p>
+    </details>
+  </main>
+  <script>
+    "use strict";
+    const el = (id) => document.getElementById(id);
+    const tasks = [
+      [
+        "A1",
+        "识别项目与入口",
+        "在测试库找到指定的换热教学副本，进入四轨剪辑，确认素材的总镜数和帧率。",
+      ],
+      [
+        "A2",
+        "定位与核对",
+        "定位第二镜，查找旁白和原文出处，报出二者各自显示的内容。",
+      ],
+      [
+        "A3",
+        "选区与恢复",
+        "在第二镜选取连续六帧并循环检查，保留这六帧，随后撤销并确认全片时长复原。",
+      ],
+      [
+        "A4",
+        "模型检查",
+        "打开指定工业装配副本，缩放、旋转并选中指定部件，报告选中对象，恢复初始视角。",
+      ],
+      [
+        "A5",
+        "工坊业务操作",
+        "在测试副本使用主持人预先指定的同一工坊工具，完成一次本地任务并复查结果。注明工具编号与产物代号。",
+      ],
+      [
+        "B1",
+        "长序列与键盘",
+        "在 240 镜测试草剪中，放大至 64×，跳到末镜再回片头，逐帧定位，倒巡、暂停并跳转到标记点。",
+      ],
+      [
+        "B2",
+        "独立面板与跨屏",
+        "将面板独立打开并移至第二块物理屏，调整大小、编辑测试副本属性并归位。仅一块物理屏时记未执行。",
+      ],
+      [
+        "B3",
+        "真实触屏",
+        "用物理触屏选择片段、设置入出点并清除，记录误触或遮挡。仅模拟触屏时记未执行。",
+      ],
+      [
+        "B4",
+        "读屏与焦点",
+        "在实机用键盘完成逐帧和标记，核对读屏播报的控件名称及状态。记录系统缩放、浏览器和读屏版本，未启用读屏时记未执行。",
+      ],
+      [
+        "B5",
+        "Windows 高缩放",
+        "在 Windows 实机将系统缩放设置为指定的 150% 或 200%，浏览器缩放保持 100%。完成切镜与时码输入，检查面板是否遮挡。无对应实机时记未执行。",
+      ],
+      [
+        "B6",
+        "Safari 媒体预览",
+        "在真实 Safari 中从测试原片首帧跳到末帧并倒巡，切到手绘视图，核对双预览是否与目标帧一致。其他浏览器与自动化 WebKit 记未执行。",
+      ],
+    ];
+    const key = "frametrace.field.1",
+      setup = [
+        "code",
+        "cohort",
+        "project",
+        "version",
+        "system",
+        "screenInfo",
+        "input",
+        "reader",
+      ],
+      fields = ["result", "errors", "helps", "steps", "evidence", "notes"];
+    const values = (ids) =>
+      Object.fromEntries(ids.map((id) => [id, el(id).value.trim()]));
+    const put = (ids, source) =>
+      ids.forEach((id) => (el(id).value = source[id] ?? ""));
+    function fresh() {
+      return {
+        meta: {
+          code: "P-" + Math.random().toString(36).slice(2, 9).toUpperCase(),
+          cohort: "rehearsal",
+          input: "键鼠",
+        },
+        index: 0,
+        records: [],
+        drafts: {},
+      };
+    }
+    let state = fresh();
+    try {
+      const old = JSON.parse(localStorage.getItem(key));
+      if (
+        old?.meta &&
+        old.drafts &&
+        tasks[old.index] &&
+        Array.isArray(old.records)
+      )
+        state = old;
+    } catch {}
+    const item = () => tasks[state.index][0],
+      draft = () => (state.drafts[item()] ??= {}),
+      latest = (id) => state.records.filter((x) => x.id === id).at(-1);
+    const running = () => draft().begin && !draft().end;
+    const locked = () => state.records.length > 0 || !!draft().begin;
+    const message = (t) => (el("status").textContent = t);
+    function save() {
+      state.meta = values(setup);
+      draft().fields = values(fields);
+      try {
+        localStorage.setItem(key, JSON.stringify(state));
+        el("saveState").textContent = "当前浏览器已暂存 · 离开前请导出";
+      } catch {
+        el("saveState").textContent = "仅当前页面保留 · 请立即导出";
+      }
+    }
+    function timer() {
+      const d = draft(),
+        s = d.begin
+          ? Math.max(0, Math.floor(((d.end || Date.now()) - d.begin) / 1000))
+          : 0;
+      el("elapsed").textContent = [
+        Math.floor(s / 3600),
+        Math.floor(s / 60) % 60,
+        s % 60,
+      ]
+        .map((x) => String(x).padStart(2, "0"))
+        .join(":");
+    }
+    function show() {
+      const [id, name, desc] = tasks[state.index],
+        d = draft(),
+        complete = !!d.recorded;
+      put(setup, state.meta);
+      put(fields, d.fields || {});
+      setup.forEach((k) => (el(k).disabled = locked()));
+      fields.forEach((k) => (el(k).disabled = complete));
+      el("phase").textContent = running()
+        ? "计时中"
+        : complete
+          ? "已记录"
+          : d.end
+            ? "待记录"
+            : "待开始";
+      el("tag").textContent =
+        id + "  /  " + (id[0] === "A" ? "两组同题" : "进阶观察");
+      el("title").textContent = name;
+      el("task").textContent = desc;
+      el("start").disabled = !!d.begin || complete;
+      el("stop").disabled = !running();
+      el("record").disabled = complete || !!running();
+      const count = tasks.filter(([i]) => latest(i)).length;
+      el("amount").textContent = count + " / " + tasks.length + " 已记录";
+      el("done").max = tasks.length;
+      el("done").value = count;
+      const nav = el("tasks");
+      nav.replaceChildren();
+      tasks.forEach(([i, n], index) => {
+        if (index === 0 || i === "B1") {
+          const h = document.createElement("h3");
+          h.textContent = index ? "进阶与设备" : "两组同题";
+          nav.append(h);
+        }
+        const b = document.createElement("button");
+        b.setAttribute("aria-current", String(i === id));
+        b.disabled = !!running() && i !== id;
+        for (const t of [i, n, latest(i)?.result || "—"]) {
+          const s = document.createElement("span");
+          s.textContent = t;
+          b.append(s);
+        }
+        b.onclick = () => {
+          save();
+          state.index = index;
+          show();
+          save();
+          message("");
+        };
+        nav.append(b);
+      });
+      timer();
+    }
+    function valid() {
+      for (const id of setup)
+        if (
+          !el(id).disabled &&
+          (!el(id).reportValidity() || !el(id).value.trim())
+        ) {
+          el(id).focus();
+          message("请先完善测试信息。");
+          return false;
+        }
+      return true;
+    }
+    el("start").onclick = () => {
+      if (!valid()) return;
+      draft().begin = Date.now();
+      save();
+      show();
+      message("正在计时。切回工作台执行本题。");
+      el("stop").focus();
+    };
+    el("stop").onclick = () => {
+      draft().end = Date.now();
+      save();
+      show();
+      message("已停止。请记录结果。");
+      el("result").focus();
+    };
+    el("entry").onsubmit = (e) => {
+      e.preventDefault();
+      if (!valid() || running() || draft().recorded) return;
+      const d = draft(),
+        f = values(fields),
+        skip = f.result === "未执行";
+      if (skip && !f.notes) return message("请填写未执行原因。");
+      if (!skip && (!d.end || d.end <= d.begin))
+        return message("请先完成一次有效计时。");
+      if (f.result === "完成" && +f.steps < 1)
+        return message("完成任务需提供实际步数。");
+      const rec = {
+        id: item(),
+        ...f,
+        steps: +f.steps,
+        helps: +f.helps,
+        errors: +f.errors,
+        started: d.begin || null,
+        ended: d.end || null,
+        elapsedMs: skip ? null : d.end - d.begin,
+        recordedAt: Date.now(),
+      };
+      state.records.push(rec);
+      d.recorded = true;
+      save();
+      const next = tasks.findIndex(([id]) => !latest(id));
+      if (next >= 0) state.index = next;
+      show();
+      save();
+      message(
+        next >= 0
+          ? "已记录 " + rec.id + "，请继续下一题。"
+          : "全部题目已记录。请导出 JSON。",
+      );
+      el(next >= 0 ? "start" : "download").focus();
+    };
+    el("restart").onclick = () => {
+      if (confirm("重置本题计时与未确认输入？已记录的轮次保留。")) {
+        delete state.drafts[item()];
+        show();
+        save();
+        message("已重置本题。");
+      }
+    };
+    el("fresh").onclick = () => {
+      if (confirm("请先导出记录。确认清空本页当前场次并新建？")) {
+        state = fresh();
+        show();
+        save();
+        message("已新建演练场次。");
+      }
+    };
+    el("download").onclick = () => {
+      save();
+      const report = {
+        schema: "frametrace.field.v1",
+        exportedAt: new Date().toISOString(),
+        collection: "manual",
+        deviceEvidence: "self_reported",
+        independentVerification: false,
+        rehearsal: state.meta.cohort === "rehearsal",
+        tasks,
+        ...state,
+      };
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(report, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      a.download =
+        "field-" +
+        state.meta.code.replace(/[^A-Za-z0-9_-]/g, "") +
+        "-" +
+        Date.now() +
+        ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      message("已请求下载，请检查下载目录。");
+    };
+    document.addEventListener("input", save);
+    document.addEventListener("change", save);
+    show();
+    setInterval(timer, 250);
+  </script>
+</html>

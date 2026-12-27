@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data:; base-uri 'none'; form-action 'none'">
+<title>镜证 · 作品审看</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101317;color:#edf3fa;font:15px/1.6 system-ui,"PingFang SC",sans-serif;color-scheme:dark}
+header{border-bottom:1px solid #303743;background:#171b21}header div,main{max-width:1200px;margin:auto;padding:16px 4%}
+header div,.line,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header div,.line{justify-content:space-between}
+header b{letter-spacing:.04em}header span,strong,output{color:#7de3cc}h1{font-size:clamp(23px,3vw,34px);margin:14px 0 6px}
+p,small{color:#b7c2d0}small{font-size:13px}button,input,textarea{font:inherit;background:#1c222a;color:inherit;border:1px solid #485469;border-radius:7px;padding:9px 15px}
+button{cursor:pointer}button:hover{background:#293341}button[aria-pressed=true]{background:#193d38;color:#92f1d9;border-color:#478375}
+input,textarea{max-width:100%;background:#10151b}input{width:9em}textarea{width:100%;resize:vertical}
+:focus-visible{outline:3px solid #86d9ff;outline-offset:3px}
+#brief{border-left:3px solid #6dd2bb;font-size:16px;padding:4px 16px;color:#edf3fa;margin:22px 0;line-height:1.8}
+article{border-radius:12px;background:#1b2028;border:1px solid #323a46;overflow:hidden;min-width:0}
+article>.line,.scores{padding:12px 16px}video{display:block;width:100%;background:#060707;aspect-ratio:16/9}
+#clips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,435px),1fr));gap:18px;margin:0 0 20px}
+.scores{display:grid;gap:8px;grid-template-columns:1fr 1fr}.scores input{width:100%;min-height:44px}
+#export{background:#78dec4;color:#0b211e;font-weight:600}
+footer{margin:24px 0;border-top:1px solid #343e4a;padding:16px 0;color:#adbccf}#notice{color:#ffce89}
+#clips.single{max-width:880px;margin:0 auto}
+@media(max-width:500px){button{padding-inline:9px}.scores{font-size:14px}main{padding:12px}}
+</style></head>
+<body>
+<header><div><b>FrameTrace　镜证</b><span>离线审看　/　仅保留在本页</span></div></header>
+<main>
+<h1 id="title">作品审看</h1><p id="help">请用 review_panel.py 生成含视频的审看页。</p>
+<div class="line"><nav id="tabs" aria-label="题目"></nav><label id="who" hidden>评委代号　<input id="judge" maxlength="32" autocomplete="off" placeholder="如 Q17"></label></div>
+<p id="brief"></p><section id="clips" aria-label="审看作品"></section>
+<div id="actions" hidden><label>评分依据（必填，写明时间点和画面或讲解细节）<textarea id="reason" rows="2" maxlength="1100"></textarea></label>
+<div class="line"><small id="progress"></small><button id="export">导出评审表</button></div><p id="notice" role="status"></p></div>
+<footer id="summary"></footer>
+</main>
+<script>
+const data=/*PACKAGE*/null;
+if(data){
+ const el=id=>document.getElementById(id);
+ const make=(tag,text)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;return x};
+ const dims=["技术准确性","画面可读性","讲解与节奏","音画同步"];
+ const blind=data.paired, items=data.items;
+ el("title").textContent=blind?"同题作品盲评":"三道行业题 · 核对样片";
+ el("help").textContent=blind?"请独立审看。每项 0–25 分，两片分别评分。每片需实际播放至少 90% 才能导出，切换题目保留本页记录。":"这些 30 秒样片由本机人工编排，供核对题设和审看节奏。尚缺对手成片与外部评分，未开放盲评。";
+ el("summary").textContent=blind?"评分按四项等权相加。技术错误请在依据中注明。分数只覆盖成片观感，工程交付、成本和可重建性另验。关闭页面前请先导出。":"材料仅供校准。正式盲评须使用单独生成的双侧匿名包，请勿向独立评委提供本页。";
+ el("actions").hidden=el("who").hidden=!blind;
+ el("clips").classList.toggle("single",!blind);
+ let index=0;
+ const names={Mine:"矿山 · 圆盘步进",Heat:"电力 · 换热推导",Bank:"银行 · 跨日工单"};
+ const answers=items.map(t=>({prompt:t.prompt,reason:"",detail:t.pair.map(()=>Array(4).fill(null)),coverage:t.pair.map(()=>0)}));
+ function total(a){return a.reduce((s,v)=>v+s,0)}
+ function valid(a){return a.detail.every(d=>d.every(x=>Number.isInteger(x)&&x>=0&&x<=25))&&a.reason.trim()&&a.coverage.every(x=>x>=.9)}
+ function refresh(){
+    el("progress").textContent=answers.filter(valid).length+" / "+answers.length+" 题已完成";
+    el("notice").textContent="";
+ }
+ const tabs=items.map((item,i)=>{
+    const tab=make("button",blind?"第 "+(i+1)+" 题":names[item.key]);
+    tab.onclick=()=>show(i);el("tabs").append(tab);return tab
+ });
+ const videos=items.map((item,i)=>item.pair.map((base,j)=>{
+    const card=make("article"), bar=make("div"), label=blind?"作品 "+("AB"[j]):"参考样片";
+    bar.className="line";const rate=make("small","已播放 0%"),sum=make("output","");
+    bar.append(make("strong",label),rate,sum);
+    const video=make("video");video.setAttribute("aria-label",label);video.controls=true;video.playsInline=true;video.preload="metadata";video.src="data:video/mp4;base64,"+base;
+    const a=answers[i];
+    function measure(){
+       if(!(video.duration>0))return;
+       let seen=0;for(let k=0;k<video.played.length;k++)seen+=video.played.end(k)-video.played.start(k);
+       a.coverage[j]=Math.min(1,seen/video.duration);
+       rate.textContent="已播放 "+Math.floor(a.coverage[j]*100)+"%";if(i===index)refresh()
+    }
+    for(const e of ["timeupdate","ended","pause"])video.addEventListener(e,measure);
+    video.onplay=()=>document.querySelectorAll("video").forEach(v=>{if(v!==video)v.pause()});
+    video.onerror=()=>rate.textContent="无法解码，请使用支持 MP4 的浏览器";
+    card.append(bar,video);
+    if(blind){
+      const scores=make("div");scores.className="scores";
+      dims.forEach((text,d)=>{
+        const l=make("label",text),v=make("input");
+        v.type="number";v.min=0;v.max=25;v.step=1;v.placeholder="0 – 25";
+        v.setAttribute("aria-label",label+" "+text);
+        v.oninput=()=>{
+          a.detail[j][d]=v.value!==""&&v.validity.valid?v.valueAsNumber:null;
+          sum.textContent=a.detail[j].includes(null)?"待补全":total(a.detail[j])+" / 100";refresh()
+        };
+        l.append(v);scores.append(l)
+      });
+      card.append(scores);
+    }
+    card.hidden=i!==0;
+    el("clips").append(card);
+    return {card,video}
+ }));
+ function show(i){
+    videos.forEach((row,k)=>row.forEach(({card,video})=>{video.pause();card.hidden=k!==i}));
+    index=i;tabs.forEach((t,k)=>t.setAttribute("aria-pressed",String(i===k)));
+    el("brief").textContent=items[i].prompt;
+    el("reason").value=answers[i].reason;refresh()
+ }
+ el("reason").oninput=e=>{answers[index].reason=e.target.value;refresh()};
+ el("export").onclick=()=>{
+   if(!blind)return;
+   const judge=el("judge").value.trim(), first=answers.findIndex(x=>!valid(x));
+   if(!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$/.test(judge)){el("notice").textContent="请填写匿名代号，使用英文字母或数字开头。";el("judge").focus();return}
+   if(first>=0){show(first);tabs[first].focus();el("notice").textContent="请补齐两片的播放时长、四项整数评分和评分依据。";return}
+   const sheet={judge,digest:data.digest,package:data.package,dimensions:dims,answers:{}};
+   items.forEach((item,i)=>{const a=answers[i];sheet.answers[item.key]={...a,A:total(a.detail[0]),B:total(a.detail[1]),reason:a.reason.trim()}});
+   const link=make("a");link.href=URL.createObjectURL(new Blob([JSON.stringify(sheet,null,2)],{type:"application/json"}));
+   link.download="judge-"+judge+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+   el("notice").textContent="已请求下载，请确认评审表已保存。"
+ };
+ show(0);
+}
+</script></body></html>

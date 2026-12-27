@@ -1,0 +1,230 @@
+.ftcompare {
+  width: min(680px, 94vw);
+  max-height: 92dvh;
+  font-variant-numeric: tabular-nums;
+  padding: clamp(16px, 4vw, 26px);
+  background: var(--ft-panel);
+  color: var(--ft-text);
+  border: 1px solid #414852;
+  border-radius: var(--ft-window);
+  box-shadow: 0 20px 70px #0006;
+}
+.ftcompare::backdrop {
+  background: #07090cb5;
+  backdrop-filter: blur(4px);
+}
+.ftcompare h2 {
+  font-weight: 550;
+  margin: 12px 0 20px;
+  font-size: 21px;
+}
+.ftcompare p,
+.revnote {
+  color: var(--mut);
+  font-size: 12px;
+}
+.revnote,
+.revbuttons,
+.draftbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.revnote {
+  color: var(--a);
+  font-variant-numeric: tabular-nums;
+}
+.revbuttons {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.deltaList {
+  max-height: 47dvh;
+  border: 1px solid var(--ft-line);
+  border-radius: 10px;
+  margin-bottom: 14px;
+  overflow: auto;
+}
+.deltaList > div {
+  padding: 12px 14px;
+  border-block-start: 1px solid var(--ft-line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 16px minmax(0, 1.3fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.deltaList em {
+  font-style: normal;
+  color: var(--a);
+}
+.deltaList span {
+  color: var(--ft-muted);
+}
+.draftbar {
+  gap: 3px;
+  margin-bottom: 6px;
+}
+.draftbar button {
+  height: 28px;
+  color: var(--ft-muted);
+}
+.draftbar button:last-child {
+  margin-left: auto;
+}
+.draftbar button:hover {
+  background: var(--high);
+  color: white;
+}
+
+.deltaList .revlabels {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ft-raised);
+  border: 0;
+  color: var(--ft-muted);
+  font-size: 12px;
+  padding-block: 9px;
+}
+.deltaList .revlabels b:last-child {
+  color: var(--ft-accent);
+}
+.deltaList :is(span, em) {
+  white-space: pre-wrap;
+}
+.deltaList > div > svg {
+  color: var(--ft-muted);
+  margin-top: 2px;
+}
+.deltaList > div > strong {
+  font-weight: 550;
+}
+.deltaList small {
+  display: none;
+}
+.revbuttons {
+  flex-wrap: wrap;
+}
+.revbuttons button {
+  min-height: 36px;
+}
+@media (max-width: 560px) {
+  .deltaList .revlabels {
+    display: none;
+  }
+  .deltaList > div {
+    grid-template-columns: 1fr 16px 1fr;
+    gap: 7px 9px;
+  }
+  .deltaList > div:first-of-type + div {
+    border-top: 0;
+  }
+  .deltaList > div strong {
+    grid-column: 1/-1;
+  }
+  .deltaList > div > svg {
+    align-self: center;
+  }
+  .deltaList small {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--ft-muted);
+  }
+  .ftcompare h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+}
+@media (max-height: 500px) {
+  .ftcompare {
+    padding: 12px 16px;
+  }
+  .ftcompare h2 {
+    margin-block: 6px;
+    font-size: 17px;
+  }
+  .revbuttons {
+    margin-top: 9px;
+  }
+  .deltaList {
+    max-height: 38dvh;
+  }
+}
+.ftDrop[data-status] {
+  background: var(--ft-bg);
+  border-color: #46535d;
+  border-radius: 10px;
+  padding: 12px;
+  transition:
+    border-color 0.14s,
+    background 0.14s;
+}
+.ftDrop[data-status] small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ft-muted);
+  line-height: 1.55;
+}
+.ftDrop[data-status="success"] small {
+  color: var(--ft-accent);
+}
+.ftDrop[data-status="error"] small {
+  color: #ffb298;
+}
+.ftDrop[data-dragging="true"],
+.ftDrop[data-status]:focus-within {
+  background: var(--ft-selected);
+  border-color: var(--ft-accent);
+}
+.ftDrop[data-status] button {
+  border: 1px solid var(--ft-line);
+  border-radius: 7px;
+  background: var(--ft-raised);
+}
+.ftAudience:has(select) label {
+  margin: 0;
+}
+.ftAudience:has(select) select {
+  border-radius: 7px;
+  background: var(--ft-bg);
+  border-color: #404854;
+  min-height: 34px;
+  margin: 0;
+}
+.ftAudience:has(option[value="external"]:checked) small {
+  color: var(--ft-warn);
+}
+.photoStatus.missing {
+  padding: 20px;
+  text-align: center;
+  overflow: auto;
+}
+.photoStatus.missing > h2 {
+  font-size: 17px;
+  font-weight: 570;
+}
+.photoStatus.missing > p {
+  max-width: 405px;
+  color: var(--ft-muted);
+}
+.photoStatus.missing > [role="alert"],
+.photo .photoError {
+  background: #392e27;
+  color: var(--ft-warn);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.photo .photoError {
+  position: absolute;
+  bottom: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 92%;
+  width: max-content;
+}
+.photo .orbit {
+  max-width: 95%;
+  flex-wrap: wrap;
+  justify-content: center;
+}

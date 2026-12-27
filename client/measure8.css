@@ -1,0 +1,219 @@
+.m8 {
+  container-type: inline-size;
+  min-width: 0;
+  border: 1px solid var(--ft-line);
+  background: var(--ft-panel);
+  border-radius: 11px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ft-text);
+  flex: none;
+}
+.m8head,
+.m8tools,
+.m8nav,
+.m8head b,
+.m8head span,
+.m8tools > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.m8head,
+.m8tools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ft-line);
+}
+.m8head b svg {
+  color: var(--ft-accent);
+}
+.m8head span {
+  color: var(--ft-muted);
+}
+.m8tools {
+  padding: 5px 7px;
+  background: var(--ft-panel);
+}
+.m8 button {
+  font-size: 12px;
+  padding: 3px 7px;
+  min-height: 32px;
+  border-radius: 7px;
+}
+.m8body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.m8figure {
+  display: flex;
+  flex-direction: column;
+  background: var(--ft-bg);
+  min-width: 0;
+  justify-content: space-between;
+}
+.m8 svg.m8plot {
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  margin: auto;
+  display: block;
+  stroke-width: 1;
+}
+.m8geom {
+  cursor: pointer;
+  fill: #29404f;
+  stroke: #85a4b6;
+}
+.m8geom.void {
+  fill: #111c23;
+}
+.m8geom:hover {
+  stroke: #fff;
+  stroke-width: 2;
+}
+.m8active {
+  stroke: var(--ft-accent);
+  fill: #6ceaca33;
+  stroke-width: 1.6;
+}
+.m8 .err {
+  stroke: #ff997e;
+  fill: #e8715933;
+  stroke-width: 1.8;
+}
+.m8nav {
+  justify-content: center;
+  padding: 6px;
+  border-top: 1px solid var(--ft-line);
+  background: var(--ft-raised);
+}
+.m8nav select {
+  font:
+    12px ui-monospace,
+    monospace;
+  background: var(--ft-bg);
+  border: 1px solid #3a4d57;
+  border-radius: 7px;
+  min-width: 0;
+  max-width: 190px;
+  height: 32px;
+  padding: 4px 8px;
+  color: #bfeadf;
+}
+.m8nav button {
+  min-width: 32px;
+  border: 1px solid var(--ft-line);
+}
+.m8detail {
+  min-width: 0;
+}
+.m8detail table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font:
+    12px/1.45 ui-monospace,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+.m8detail th,
+.m8detail td {
+  padding: 6px 4px;
+  text-align: right;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  border-bottom: 1px solid var(--ft-line);
+}
+.m8detail th {
+  font:
+    12px/1.45 -apple-system,
+    "PingFang SC",
+    sans-serif;
+}
+.m8detail th:first-child {
+  text-align: left;
+  padding-left: 9px;
+  width: 67px;
+}
+.m8detail thead {
+  color: var(--ft-muted);
+}
+.m8detail td:last-child {
+  padding-right: 8px;
+  color: var(--ft-accent);
+}
+.m8 .m8red,
+.m8 .m8red td {
+  color: #ffab97;
+}
+.m8foot,
+.m8note {
+  font-size: 12px;
+  padding: 8px 10px;
+  line-height: 1.6;
+  color: var(--ft-muted);
+  overflow-wrap: anywhere;
+}
+.m8foot {
+  border-top: 1px solid var(--ft-line);
+  background: var(--ft-raised);
+}
+@container (min-width: 586px) {
+  .m8body {
+    grid-template-columns: minmax(0, 1fr) minmax(278px, 46%);
+  }
+  .m8detail {
+    border-left: 1px solid var(--ft-line);
+  }
+}
+
+.m8 .m8tools button[aria-pressed="true"] {
+  color: var(--ft-accent);
+  background: var(--ft-selected);
+  border-color: #385750;
+}
+.m8 .m8nav button {
+  font-size: 12px;
+  background: var(--ft-panel);
+  border-color: #3b4450;
+}
+.m8 .m8nav button:hover:enabled {
+  background: var(--ft-selected);
+  color: var(--ft-accent);
+}
+.m8 .m8detail tbody tr:hover {
+  background: var(--ft-raised);
+}
+.m8 .m8detail .m8red td:last-child {
+  color: #ffab97;
+}
+.m8 .m8detail button.m8red {
+  background: #382a28;
+  margin: 7px 9px;
+}
+.m8 .m8nav :focus-visible {
+  outline-offset: 1px;
+}
+.m8 .m8tools > div {
+  gap: 4px;
+}
+@container (max-width:315px) {
+  .m8tools > div,
+  .m8tools > button {
+    width: 100%;
+  }
+  .m8tools > div button {
+    flex: 1;
+  }
+  .m8detail table,
+  .m8detail th {
+    font-size: 11px;
+  }
+  .m8detail th:first-child {
+    width: 53px;
+    padding-left: 6px;
+  }
+}

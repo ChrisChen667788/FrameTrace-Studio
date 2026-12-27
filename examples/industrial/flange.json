@@ -1,0 +1,10 @@
+{
+  "bore_diameter": 64,
+  "hole_count": 8,
+  "hole_diameter": 11,
+  "kind": "flange",
+  "outer_diameter": 140,
+  "pitch_diameter": 108,
+  "thickness": 16,
+  "unit": "mm"
+}

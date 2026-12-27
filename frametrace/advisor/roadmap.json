@@ -1,0 +1,1982 @@
+[
+  {
+    "id": "contract",
+    "goal": "注册经审查的能力与材料契约",
+    "accept": "每项有独立实现、参数、样例、适用场景",
+    "negative": "任意脚本或未注册 ID 不执行",
+    "rollback": "恢复前一目录和实现",
+    "tests": "test_contract",
+    "source": "制作工作区 · 受控决策",
+    "step": 1,
+    "target": "8.7.0",
+    "module": "frametrace/advisor/catalog.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "8.6.0-rc.2",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "guard",
+    "goal": "约束工作单的体积与敏感字段",
+    "accept": "深层字段同样检查，正常材料可读",
+    "negative": "凭证、非法键、超限内容不得进入计划",
+    "rollback": "拆分并移除敏感项",
+    "tests": "test_guard",
+    "source": "制作工作区 · 受控决策",
+    "step": 2,
+    "target": "8.8.0",
+    "module": "frametrace/advisor/catalog.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "8.7.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "normalize",
+    "goal": "统一全角、空白和中英大小写",
+    "accept": "同任务指纹相同，计量值原样保留",
+    "negative": "空白或超长要求不生成指纹",
+    "rollback": "回到原任务复核",
+    "tests": "test_normalize",
+    "source": "制作工作区 · 受控决策",
+    "step": 3,
+    "target": "8.9.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "8.8.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "classify",
+    "goal": "按工种与工作目标识别四个业务域",
+    "accept": "任务动词与业务对象共同决定动作，支持整套流程",
+    "negative": "只说行业不自动执行",
+    "rollback": "回到手选目录",
+    "tests": "test_classify",
+    "source": "制作工作区 · 受控决策",
+    "step": 4,
+    "target": "8.10.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "8.9.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "rank",
+    "goal": "组合对象和动作的双信号排序",
+    "accept": "带多信号的具体目标优先于行业泛词",
+    "negative": "并列同分时不默认取首项",
+    "rollback": "要求人工确认候选",
+    "tests": "test_rank",
+    "source": "制作工作区 · 受控决策",
+    "step": 5,
+    "target": "8.11.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "8.10.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "split",
+    "goal": "拆解跨域多步任务",
+    "accept": "按文本顺序串行，重复动作合并",
+    "negative": "超六步转入确认",
+    "rollback": "拆成多个工作单",
+    "tests": "test_split",
+    "source": "制作工作区 · 受控决策",
+    "step": 6,
+    "target": "8.12.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "8.11.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "negation",
+    "goal": "解析排除条款",
+    "accept": "跳过被排除动作，保留其余目标",
+    "negative": "手选不得越过否定项",
+    "rollback": "修改任务重新匹配",
+    "tests": "test_negation",
+    "source": "制作工作区 · 受控决策",
+    "step": 7,
+    "target": "8.13.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "8.12.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "effects",
+    "goal": "外发、计费、写入与签发拦截",
+    "accept": "仅本地计算可进入执行器",
+    "negative": "任何外发或签发要求都不得由别名放行",
+    "rollback": "转至原授权流程",
+    "tests": "test_effects",
+    "source": "制作工作区 · 受控决策",
+    "step": 8,
+    "target": "8.14.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "8.13.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "abstain",
+    "goal": "对低证据或多解任务拒判",
+    "accept": "保留问询状态与候选项",
+    "negative": "无依据不能通过示例自动放行",
+    "rollback": "补充任务对象或手动指定",
+    "tests": "test_abstain",
+    "source": "制作工作区 · 受控决策",
+    "step": 9,
+    "target": "8.15.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "8.14.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "links",
+    "goal": "接入既有工坊上下游",
+    "accept": "按工程种类开放可用入口",
+    "negative": "不列出类型冲突或缺失操作",
+    "rollback": "保留现有专业工坊入口",
+    "tests": "test_links",
+    "source": "制作工作区 · 受控决策",
+    "step": 10,
+    "target": "8.16.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "8.15.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_evidence",
+    "goal": "区分现场实装与同型机理证据，阻止外观推断内部结构",
+    "accept": "按设备号、修订及主张类型返回采纳与拒绝的证据号，原理类附示意标记",
+    "negative": "跨设备、过期、同型图冒充实装或无来源均不通过",
+    "source": "采选现场成片核验与同类设备取证说明",
+    "tests": "test_plant_evidence",
+    "rollback": "撤下实装文字，恢复示意标签并退回取证",
+    "step": 11,
+    "target": "9.0.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "equipment",
+      "revision",
+      "sources",
+      "claims"
+    ],
+    "after": "8.16.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_photos",
+    "goal": "按请求编号回查现场底图，识别重名和内容冲突",
+    "accept": "统一大小写后对同号同摘要折叠，逐项返回唯一匹配、缺件与歧义",
+    "negative": "同号不同图不自动取第一张，缺图不替换",
+    "source": "设备照片回查与同号去重记录",
+    "tests": "test_plant_photos",
+    "rollback": "保留原照片编号表，将冲突组交人工选图",
+    "step": 12,
+    "target": "9.1.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "wanted",
+      "photos"
+    ],
+    "after": "9.0.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_scale",
+    "goal": "复核场景单位与图纸标长，发现单轴误缩放",
+    "accept": "换算毫米，逐项列差值和各轴缩放因子，三轴齐全且误差在限才通过",
+    "negative": "基准缺轴、单位未知或任一轴超限不得交付",
+    "source": "只读场景审计的长度单位与缩放项",
+    "tests": "test_plant_scale",
+    "rollback": "停用错误导出件，恢复场景单位再导出",
+    "step": 13,
+    "target": "9.2.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "model_unit",
+      "tolerance_mm",
+      "baselines"
+    ],
+    "after": "9.1.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_winding",
+    "goal": "纠正闭合单壳三角网格内外朝向，保护滤扇原始几何",
+    "accept": "检查边和顶点邻域，统一绕序并复算体积方向，输出修订面号及位置与无向面联合摘要",
+    "negative": "开边、重面、退化、多个独立壳或非流形拒绝修复",
+    "source": "只读网格审计与滤扇绕序检查",
+    "tests": "test_plant_winding",
+    "rollback": "丢弃修订索引，原顶点和原三角面只读保留",
+    "step": 14,
+    "target": "9.3.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "points_mm",
+      "triangles"
+    ],
+    "after": "9.2.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_datum",
+    "goal": "从导出件四个基准点判定镜像、错位和尺度漂移",
+    "accept": "比较六条基线、有向体积符号和四点偏移，区分镜像与整体位移",
+    "negative": "共面点拒绝评价，镜像即使边长不变仍告警",
+    "source": "三维场景坐标和导出件交接复查",
+    "tests": "test_plant_datum",
+    "rollback": "恢复上次坐标变换记录并重新导出",
+    "step": 15,
+    "target": "9.4.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "reference_mm",
+      "export_mm",
+      "tolerance_mm"
+    ],
+    "after": "9.3.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_archive",
+    "goal": "离线复开前排查 Blender 实际外链缺口",
+    "accept": "从入口遍历强引用直至闭包，区分打包项、弱引用和不可达资源，循环依赖可终止",
+    "negative": "缺少已验明强依赖时不能因同名弱引用放行",
+    "source": "工程归档外链与打包资源复核",
+    "tests": "test_plant_archive",
+    "rollback": "保留完整旧包，补齐缺件清单后重验",
+    "step": 16,
+    "target": "9.5.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "root",
+      "assets",
+      "verified"
+    ],
+    "after": "9.4.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_slurry",
+    "goal": "分别核对稳态演示中的矿浆固相和液相质量流量",
+    "accept": "以千克每秒和质量百分比十进制复算，返回两相差额并检查容差",
+    "negative": "总质量相等但某相失衡仍告警，浓度越界拒绝",
+    "source": "磨矿分级讲解中的浓度及流量口径",
+    "tests": "test_plant_slurry",
+    "rollback": "冻结原流股表，回退工况标签并复核来源",
+    "step": 17,
+    "target": "9.6.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "streams",
+      "tolerance_kg_s"
+    ],
+    "after": "9.5.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_circuit",
+    "goal": "核验磨矿分级主线与返料闭路方向",
+    "accept": "各节点从入口可达且可通终点，每条返料边都存在正向返回路径",
+    "negative": "逆向主线、孤立节点或无回程的伪闭路分别列出",
+    "source": "磨浮系统流程梳理和返料示意",
+    "tests": "test_plant_circuit",
+    "rollback": "撤销新连线，回到经核对的流程草图",
+    "step": 18,
+    "target": "9.7.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "stages",
+      "main",
+      "recycle"
+    ],
+    "after": "9.6.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_section",
+    "goal": "从三角网格计算设备教学剖切环",
+    "accept": "按共享边插值并拼接闭环，返回毫米交点序列和每环周长",
+    "negative": "空切面不通过，经过顶点或退化网格停止并提示改切面",
+    "source": "旋流器剖切拆解与只读网格派生",
+    "tests": "test_plant_section",
+    "rollback": "丢弃交环缓存并恢复上一切面",
+    "step": 19,
+    "target": "9.8.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "points_mm",
+      "triangles",
+      "normal",
+      "offset_mm"
+    ],
+    "after": "9.7.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_trace",
+    "goal": "将指定颗粒沿既定路径匀速分帧",
+    "accept": "校验入口和出口身份，按累计路程插值，首尾落点准确并给出折点到帧表",
+    "negative": "错接支路、重合点或逆序帧拒绝生成",
+    "source": "分级旋流示踪与粒子教学示意",
+    "tests": "test_plant_trace",
+    "rollback": "撤去示踪层，保留底图和原流线",
+    "step": 20,
+    "target": "9.9.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "particle",
+      "ports",
+      "path",
+      "first",
+      "last"
+    ],
+    "after": "9.8.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_screen",
+    "goal": "复核筛上和筛下物料的教学标记",
+    "accept": "按给定孔径与临界带分组，输出各支路质量、误标粒号和待审临界粒号",
+    "negative": "临界粒径不得强分支，粗粒标到筛下时定位粒号",
+    "source": "破碎筛分机理与实景对照",
+    "tests": "test_plant_screen",
+    "rollback": "回退粒子标签，将临界颗粒交工艺审稿",
+    "step": 21,
+    "target": "9.10.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "aperture_mm",
+      "guard_mm",
+      "grains"
+    ],
+    "after": "9.9.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_drive",
+    "goal": "复算教学装配的有向转速和每帧角增量",
+    "accept": "按父子关系传播同轴、内外啮合和开式带传动比，返回转向与速度不符节点",
+    "negative": "父级缺失或循环拒绝，转速绝对值相同但方向错误仍告警",
+    "source": "球磨机传动端镜头拆分",
+    "tests": "test_plant_drive",
+    "rollback": "撤销派生动画并恢复驱动树上一修订",
+    "step": 22,
+    "target": "9.11.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "motor",
+      "rpm",
+      "fps",
+      "tolerance_rpm",
+      "links"
+    ],
+    "after": "9.10.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_disc",
+    "goal": "保证圆盘过滤教学动画全程跟随同一扇区",
+    "accept": "核对成饼、脱水、隔断、反吹、刮卸和空扇六段时间及动作标记，定位异常起帧",
+    "negative": "切换滤扇、区间断帧或反吹仍抽真空时告警",
+    "source": "圆盘过滤机同扇标记与卸饼镜头核验",
+    "tests": "test_plant_disc",
+    "rollback": "还原滤扇绑定，重排异常段关键帧",
+    "step": 23,
+    "target": "9.12.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "sector",
+      "phases"
+    ],
+    "after": "9.11.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_belt",
+    "goal": "把胶带输送段和料斗停留换算成连续到仓时间",
+    "accept": "逐段核对物料来源与去向，用有理数累加再向上取整到帧，输出误时段号",
+    "negative": "前后断接或终点错仓拒绝，漏算交接停留显示偏差",
+    "source": "精矿输送现场对应与仓位示意",
+    "tests": "test_plant_belt",
+    "rollback": "还原线路及交接点，重排后续镜头",
+    "step": 24,
+    "target": "9.13.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "origin",
+      "destination",
+      "start_frame",
+      "fps",
+      "legs"
+    ],
+    "after": "9.12.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_sampling",
+    "goal": "筛查旋转构件重复纹样造成的表观倒转",
+    "accept": "由转速、构件数与抽帧间隔计算每采样周期数、表观转速和最低整数帧率",
+    "negative": "频率恰好临界、表观静止或倒转均不通过",
+    "source": "圆盘和传动审片中的频闪观察派生",
+    "tests": "test_plant_sampling",
+    "rollback": "恢复原始全帧预览，取消不合适的抽帧步长",
+    "step": 25,
+    "target": "9.14.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "rpm",
+      "repeats",
+      "fps",
+      "stride"
+    ],
+    "after": "9.13.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_clearance",
+    "goal": "找出分段直线球包络两关键帧间的最近距离",
+    "accept": "每段解析求最近时刻，返回最小净距、所在帧和违规段，显式限定球形近似",
+    "negative": "端点安全但中段相交必须报出，时间倒序拒绝",
+    "source": "装配运动审查与连续净距复核派生",
+    "tests": "test_plant_clearance",
+    "rollback": "停用该轨迹并退回实体复查",
+    "step": 26,
+    "target": "9.15.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "radius_a_mm",
+      "radius_b_mm",
+      "required_mm",
+      "keys"
+    ],
+    "after": "9.14.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_views",
+    "goal": "核对外观和剖切两个机位展示同一运动事件",
+    "accept": "按事件号比较部件号、帧差及跨零点最短角差，列出缺失与多余项",
+    "negative": "相位近似但部件被替换或事件缺失均不通过",
+    "source": "外观与机理剖视逐镜对照",
+    "tests": "test_plant_views",
+    "rollback": "取消错配视角，重新同步同件锚点",
+    "step": 27,
+    "target": "9.16.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "exterior",
+      "cutaway",
+      "tolerance_frames",
+      "tolerance_deg"
+    ],
+    "after": "9.15.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_coverage",
+    "goal": "找出解说期间关键部件不可见的帧段",
+    "accept": "合并重叠镜头的可见标记，与每条讲解窗口相交，按半开区间返回缺口和可见帧数",
+    "negative": "镜头时长足够但关键部件被挡仍不通过，重叠时不重复计数",
+    "source": "成片逐镜时间码与刮刀可见时点复核",
+    "tests": "test_plant_coverage",
+    "rollback": "沿用上一版镜头，调整机位或补插局部画面",
+    "step": 28,
+    "target": "9.17.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "cues",
+      "shots"
+    ],
+    "after": "9.16.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_reuse",
+    "goal": "三维资产制作前查重并防止失联重复提交",
+    "accept": "按请求摘要和用途查验库内候选，区分故障续查、仅估价与工程索图，始终禁止自动下单",
+    "negative": "摘要不符、重复候选、受理不明均不可补交，外观件不升格工程件",
+    "source": "三维资产库与 Tripo 订单续查流程",
+    "tests": "test_plant_reuse",
+    "rollback": "保留原受理编号，隔离异常资产并回查原任务",
+    "step": 29,
+    "target": "9.18.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "request_sha256",
+      "usage",
+      "library",
+      "orders"
+    ],
+    "after": "9.17.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "plant_review",
+    "goal": "工业尺寸送审前检查修订、复核人和测量保护带",
+    "accept": "逐特征计算含不确定度的余量，给出区间内、跨界或区间外及缺项，多方签认始终另行完成",
+    "negative": "修订不符、同一人、证书代号缺失或不确定度跨界均不能进入待送审状态",
+    "source": "尺寸复录与独立计量审查流程派生",
+    "tests": "test_plant_review",
+    "rollback": "保留旧审单，撤销送审建议，补测后重新提交",
+    "step": 30,
+    "target": "9.19.0",
+    "module": "frametrace/advisor/plant.py",
+    "owner": "工业与三维",
+    "inputs": [
+      "drawing_sha256",
+      "author",
+      "reviewer",
+      "inspection_sha256",
+      "features",
+      "readings"
+    ],
+    "after": "9.18.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "power_origins",
+    "goal": "将园区数据、交易回放和假设逐条归属到主体、证据与字幕标记",
+    "accept": "同一画面返回分主体证据、分类计数及跨主体提醒，实际量有来源",
+    "negative": "把演示假设标为实测或把不同主体混作同一主体时拒绝",
+    "source": "电力课程复盘 · 课程转用清单与不同主体边界",
+    "tests": "test_power_origins",
+    "rollback": "保留上一轮来源索引，将存疑句退还审稿",
+    "step": 31,
+    "target": "9.20.0",
+    "module": "frametrace/advisor/cases_power.py",
+    "owner": "电力课程",
+    "inputs": [
+      "sources",
+      "claims"
+    ],
+    "after": "9.19.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "power_balance",
+    "goal": "用同一核算口径复算购电需求、锁定量和敞口",
+    "accept": "总用电扣自发自用后与净用电两种口径得到同一结果，支持十进制",
+    "negative": "已给净量又扣自发电或锁定超限时拒绝",
+    "source": "电力课程复盘 · 电量账与讲解复算",
+    "tests": "test_power_balance",
+    "rollback": "恢复旧输入量和单位，重新生成受影响镜头",
+    "step": 32,
+    "target": "9.21.0",
+    "module": "frametrace/advisor/cases_power.py",
+    "owner": "电力课程",
+    "inputs": [
+      "unit",
+      "basis",
+      "load",
+      "locked"
+    ],
+    "after": "9.20.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "power_stress",
+    "goal": "将教学压力情景的价差、敞口及预算转为同单位结果",
+    "accept": "按指明增量单位向下舍入可承受量，输出缺口和每档差额",
+    "negative": "拒绝非正压力差、负预算和错误量纲",
+    "source": "电力课程复盘 · 风险预算讲解复算",
+    "tests": "test_power_stress",
+    "rollback": "隐藏情景图层，沿用已核对电量表",
+    "step": 33,
+    "target": "9.22.0",
+    "module": "frametrace/advisor/cases_power.py",
+    "owner": "电力课程",
+    "inputs": [
+      "unit",
+      "budget_cny",
+      "forecast",
+      "step_mwh",
+      "exposure",
+      "scenarios"
+    ],
+    "after": "9.21.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "power_story",
+    "goal": "把单笔计划、模拟成交和剩余量组织为新手可读的定时讲解",
+    "accept": "一笔订单全程同号，计算未成交与剩余量，按阅读量分配完整帧窗并生成短讲稿",
+    "negative": "成交量超过计划、无成交却填成交价或时长不足时拒绝",
+    "source": "电力课程复盘 · 订单贯穿的逐章讲解与难点复盘",
+    "tests": "test_power_story",
+    "rollback": "保留原章旁白与帧窗，丢弃提议分镜",
+    "step": 34,
+    "target": "9.23.0",
+    "module": "frametrace/advisor/cases_power.py",
+    "owner": "电力课程",
+    "inputs": [
+      "order",
+      "exposure",
+      "plan",
+      "filled",
+      "price",
+      "frames",
+      "fps"
+    ],
+    "after": "9.22.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "power_fanout",
+    "goal": "量价输入变动后按依赖顺序标出复算、讲稿、字幕、交互与重渲染对象",
+    "accept": "多源变动可汇合去重，区分重建、保留、锁定和被上游阻断",
+    "negative": "拒绝环路、缺引用和重名节点",
+    "source": "电力课程复盘 · 课程改值后同步复算和交互默认值更新",
+    "tests": "test_power_fanout",
+    "rollback": "不写本地文件，基于原依赖快照重算",
+    "step": 35,
+    "target": "9.24.0",
+    "module": "frametrace/advisor/cases_power.py",
+    "owner": "电力课程",
+    "inputs": [
+      "changed",
+      "nodes"
+    ],
+    "after": "9.23.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "power_retime",
+    "goal": "按每章独立向上取整的封装时钟，将章内样点字幕重定时为全片 SRT",
+    "accept": "保留前章封装补帧，分数帧率下按有理数计算字幕且不跨界",
+    "negative": "章内重叠、字幕越界与空幕拒绝",
+    "source": "电力课程复盘 · 配音与字幕时间线说明",
+    "tests": "test_power_retime",
+    "rollback": "保留章内原始字幕和原始音频，取消合版偏移",
+    "step": 36,
+    "target": "9.25.0",
+    "module": "frametrace/advisor/cases_power.py",
+    "owner": "电力课程",
+    "inputs": [
+      "fps",
+      "rate",
+      "chapters"
+    ],
+    "after": "9.24.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "power_sync",
+    "goal": "区分音视频包结束时点、容器时长、解码尾垫和原声拼接一致性",
+    "accept": "按两条独立时基复算尾点及差毫秒，负起始时间有效，检查分段 PCM 摘要",
+    "negative": "包间断、尾点不齐、PCM 不同不通过，负时长拒绝",
+    "source": "原画质回归 · 原分辨率逐帧与音频回归",
+    "tests": "test_power_sync",
+    "rollback": "冻结重封装，恢复原音轨并请听审复核",
+    "step": 37,
+    "target": "9.26.0",
+    "module": "frametrace/advisor/cases_power.py",
+    "owner": "电力课程",
+    "inputs": [
+      "rate",
+      "container_ms",
+      "decoded_samples",
+      "original_pcm",
+      "joined_pcm",
+      "video",
+      "audio"
+    ],
+    "after": "9.25.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "power_patch",
+    "goal": "从局改区间生成不变片段和替换片段的帧与样点决定表",
+    "accept": "合并相邻改动、补足未改片段、检测锁冲突并给出连续样点边界",
+    "negative": "补丁越界或与锁定区间相交时拒绝",
+    "source": "原画质回归 · 局改无损中间片及受保护区间",
+    "tests": "test_power_patch",
+    "rollback": "按保留范围索引撤销局改模板",
+    "step": 38,
+    "target": "9.27.0",
+    "module": "frametrace/advisor/cases_power.py",
+    "owner": "电力课程",
+    "inputs": [
+      "rate",
+      "fps",
+      "frames",
+      "edits",
+      "locks"
+    ],
+    "after": "9.26.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "power_compare",
+    "goal": "对原片、局改输出和独立整片复建的每帧摘要进行三向复核",
+    "accept": "报告区内实际变化、区外越界、冷重建差异、首个不符帧及整段清单指纹",
+    "negative": "检测未改范围画面漂移、漏改及冷重建差异；帧数不符拒绝",
+    "source": "原画质回归 · 原分辨率复建哈希对照",
+    "tests": "test_power_compare",
+    "rollback": "停用发生偏差的缓存片段，按原片决策表复建",
+    "step": 39,
+    "target": "9.28.0",
+    "module": "frametrace/advisor/cases_power.py",
+    "owner": "电力课程",
+    "inputs": [
+      "source",
+      "patch",
+      "cold",
+      "edits"
+    ],
+    "after": "9.27.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "power_handoff",
+    "goal": "核对章节播放器、字幕、旁白、复算文件、许可及交接清单",
+    "accept": "按角色和文件摘要识别缺件、多件、漂移、标题变更以及授权范围",
+    "negative": "未授权转用不能出具通过记录，拒绝重复键和越界目录",
+    "source": "电力课程复盘 · 离线播放器及转用说明",
+    "tests": "test_power_handoff",
+    "rollback": "保留旧交接包和原始授权范围，等待补件",
+    "step": 40,
+    "target": "9.29.0",
+    "module": "frametrace/advisor/cases_power.py",
+    "owner": "电力课程",
+    "inputs": [
+      "use",
+      "licensed",
+      "title",
+      "player_title",
+      "expected",
+      "actual"
+    ],
+    "after": "9.28.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "bank_anchor",
+    "goal": "将候选页行与两个文本提取器结果关联，允许框选消歧",
+    "accept": "同页唯一定位才进入可引用清单，多处同文与双引擎分歧单列",
+    "negative": "无法定位不能自动补造；错误的框选指向被拒绝",
+    "source": "文本锚点回归 · 双引擎文本锚点回查",
+    "tests": "test_bank_anchor",
+    "rollback": "撤销错误框选，重新人工定位原文",
+    "step": 41,
+    "target": "9.30.0",
+    "module": "frametrace/advisor/cases_bank.py",
+    "owner": "业务教学",
+    "inputs": [
+      "locations",
+      "quotes"
+    ],
+    "after": "9.29.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "bank_rules",
+    "goal": "逐条验证岗位、时点和审核状态，仅保留当时可用的处理步骤",
+    "accept": "切换岗位、失效时间或审批状态后，保留仍适用的步骤并屏蔽失效条款",
+    "negative": "同优先级冲突、无时区、倒置有效期不得进入课堂结论",
+    "source": "坐席教学设计 · 岗位切换及条款失效演练",
+    "tests": "test_bank_rules",
+    "rollback": "清空当前岗位建议，回到原审批页",
+    "step": 42,
+    "target": "9.31.0",
+    "module": "frametrace/advisor/cases_bank.py",
+    "owner": "业务教学",
+    "inputs": [
+      "role",
+      "at",
+      "rules"
+    ],
+    "after": "9.30.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "bank_replay",
+    "goal": "同时按发生、可见和观察三个时点生成跨日回放",
+    "accept": "严格按当前工单与岗位过滤，允许待确认；回执边界及跨时区等价",
+    "negative": "回执早于事件、同刻冲突、同号改写时拒绝",
+    "source": "合成时点回归 · 跨日事件复核与回执边界",
+    "tests": "test_bank_replay",
+    "rollback": "恢复原工单观察时点，未获知状态退回待确认",
+    "step": 43,
+    "target": "9.32.0",
+    "module": "frametrace/advisor/cases_bank.py",
+    "owner": "业务教学",
+    "inputs": [
+      "role",
+      "at",
+      "ticket",
+      "events"
+    ],
+    "after": "9.31.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "bank_day",
+    "goal": "按机构时区、日切、调休及节假日解释业务日期",
+    "accept": "按本地时间判日，支持周末补班和连续休息日，输出回溯轨迹",
+    "negative": "日历冲突和超长未配置区间均拒绝",
+    "source": "合成时点回归 · 复盘时点与机构日切练习",
+    "tests": "test_bank_day",
+    "rollback": "撤销临时日历，向机构索取核准表",
+    "step": 44,
+    "target": "9.33.0",
+    "module": "frametrace/advisor/cases_bank.py",
+    "owner": "业务教学",
+    "inputs": [
+      "zone",
+      "at",
+      "rollover",
+      "open",
+      "closed"
+    ],
+    "after": "9.32.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "bank_resolve",
+    "goal": "先识别咨询、本期、整笔意图，再筛客户、卡、账单与计划的候选",
+    "accept": "同月多笔要求补问，区分前次咨询与已办理，允许同一计划的只读查询",
+    "negative": "缺少客户范围或跨卡时不可建议办理",
+    "source": "坐席教学设计 · 坐席问询与计划定位设计",
+    "tests": "test_bank_resolve",
+    "rollback": "清空候选，转人工复核真实对象",
+    "step": 45,
+    "target": "9.34.0",
+    "module": "frametrace/advisor/cases_bank.py",
+    "owner": "业务教学",
+    "inputs": [
+      "intent",
+      "customer",
+      "card",
+      "bill",
+      "plans"
+    ],
+    "after": "9.33.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "bank_retries",
+    "goal": "按业务主键演练活动提交、重试、争抢和结果可见性",
+    "accept": "同号同参复用，不同请求竞争同一资源时不重复创建，已建无权读时不泄露结果",
+    "negative": "同号改参返回冲突，无授权主体不能创建；索引字段缺失拒绝",
+    "source": "坐席教学设计 · 活动编排与重试演练",
+    "tests": "test_bank_retries",
+    "rollback": "取消本次沙盘状态，以平台实际主键重放",
+    "step": 46,
+    "target": "9.35.0",
+    "module": "frametrace/advisor/cases_bank.py",
+    "owner": "业务教学",
+    "inputs": [
+      "attempts"
+    ],
+    "after": "9.34.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "bank_late",
+    "goal": "按会话、上下文与当前请求修订过滤异步提示",
+    "accept": "忽略旧请求和切换会话前的结果，显式受理才显示已受理；离线录音不能受理",
+    "negative": "收到未来编号、重复矛盾结果或跨会话确认时拒绝",
+    "source": "坐席教学设计 · 坐席提示迟到及录音边界",
+    "tests": "test_bank_late",
+    "rollback": "撤销界面提示，重新拉取当前授权会话",
+    "step": 47,
+    "target": "9.36.0",
+    "module": "frametrace/advisor/cases_bank.py",
+    "owner": "业务教学",
+    "inputs": [
+      "session",
+      "context",
+      "revision",
+      "live",
+      "results"
+    ],
+    "after": "9.35.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "bank_quiz",
+    "goal": "按课堂受众只投影该角色需要的题目或独立讲解",
+    "accept": "题目和选项使用稳定代号，讲师版映射答案及依据，学员结果不含答案、讲师备注或事件日志",
+    "negative": "题干直接泄露答案、选项重名、无效答案引用拒绝",
+    "source": "师生分包回归 · 讲师与学员事件练习拆分",
+    "tests": "test_bank_quiz",
+    "rollback": "废弃新练习并保留上一轮分包索引",
+    "step": 48,
+    "target": "9.37.0",
+    "module": "frametrace/advisor/cases_bank.py",
+    "owner": "业务教学",
+    "inputs": [
+      "role",
+      "questions"
+    ],
+    "after": "9.36.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "bank_leaks",
+    "goal": "独立扫描学员材料的嵌套键、文件名、答案标记和敏感值",
+    "accept": "识别大小写、全角及不可见字符间隔的泄露，报告位置编号且不复述命中值",
+    "negative": "隐藏题解与跨包注入均不通过，超限结构拒绝",
+    "source": "师生分包回归 · 学员包答案注入隔离试验",
+    "tests": "test_bank_leaks",
+    "rollback": "隔离异常条目，重新生成学员包与授权清单",
+    "step": 49,
+    "target": "9.38.0",
+    "module": "frametrace/advisor/cases_bank.py",
+    "owner": "业务教学",
+    "inputs": [
+      "package",
+      "private"
+    ],
+    "after": "9.37.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "bank_reopen",
+    "goal": "把师生分包清单与接收方复开结果按题号逐条核验",
+    "accept": "分离公共题目与独立题解，校验两端题目顺序、摘要与题解归属",
+    "negative": "漏题、错配、摘要漂移和学员端多收题解时阻断",
+    "source": "师生分包回归 · 课程异目录交接及复开验证",
+    "tests": "test_bank_reopen",
+    "rollback": "恢复原分包与接收目录，按清单重建",
+    "step": 50,
+    "target": "9.39.0",
+    "module": "frametrace/advisor/cases_bank.py",
+    "owner": "业务教学",
+    "inputs": [
+      "manifest",
+      "student",
+      "teacher"
+    ],
+    "after": "9.38.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_sources",
+    "goal": "按 JSON 指针回查指标原值、证据类别和范围，生成屏幕说明",
+    "accept": "当前实测和历史归档均检查日期、硬件、模型、任务与原值；标签自动标明来源类别",
+    "negative": "替换原值、无范围或从未指定路径读取时阻断",
+    "source": "证据规范 · 六类口径与发布片清单",
+    "tests": "test_sources",
+    "rollback": "删除不明指标和关联镜头，保留原始记录",
+    "step": 51,
+    "target": "10.0.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "documents",
+      "metrics"
+    ],
+    "after": "9.39.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_shortlist",
+    "goal": "从备选能力中挑选三至五个有证据且不重复的传播主题",
+    "accept": "同一主题取目标受众最高分，演示、计划与有实证的条目分栏",
+    "negative": "同题重复充数或有效主题不满三项时拒绝排片",
+    "source": "美术规范 · 受众与证据点",
+    "tests": "test_shortlist",
+    "rollback": "退回人工选题保留未入选原因",
+    "step": 52,
+    "target": "10.1.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "audience",
+      "candidates"
+    ],
+    "after": "10.0.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_checkpoints",
+    "goal": "将有序训练或验证损失映射为逐步绘制的折线并标出最佳点",
+    "accept": "保留全部横坐标相对间距，区分训练和验证；输出 SVG 与帧点",
+    "negative": "横坐标重复或倒序、负损失、镜头帧不足时拒绝",
+    "source": "发布片 · 检查点序列",
+    "tests": "test_checkpoints",
+    "rollback": "退回检查点原表并撤销错误结论",
+    "step": 53,
+    "target": "10.2.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "series",
+      "category",
+      "frames",
+      "points"
+    ],
+    "after": "10.1.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_scores",
+    "goal": "区分任务准确率、回放一致率和覆盖率，输出可数的分色矩阵",
+    "accept": "未判定样本单独着色，回放缺失不计入一致率分母",
+    "negative": "错用未打分样本或重复样本标识拦截",
+    "source": "发布片 · 模型评测与评分器复放",
+    "tests": "test_scores",
+    "rollback": "恢复未判分状态，清除排行榜",
+    "step": 54,
+    "target": "10.3.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "samples"
+    ],
+    "after": "10.2.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_throughput",
+    "goal": "分离首词时延、总耗时与串行吞吐，并显示失败、截断次数",
+    "accept": "以有效串行请求计算经验分位数与总词元除以总秒数",
+    "negative": "首词晚于总耗时、混合工作条件、缺有效请求时拒绝",
+    "source": "日常模型比较片 · 本地计时方法",
+    "tests": "test_throughput",
+    "rollback": "降级为单次观察，不比较他机",
+    "step": 55,
+    "target": "10.4.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "runs"
+    ],
+    "after": "10.3.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_compare",
+    "goal": "同题按样本配对，识别同题缺口、未投票、截断和时延差异",
+    "accept": "只有两侧均有效并有独立票的样本进入偏好统计；保留不可比项",
+    "negative": "不同题号、重复票或宣称投票不足时给出不可比结果",
+    "source": "日常模型比较片 · 六题开放式试用",
+    "tests": "test_compare",
+    "rollback": "撤销推荐，重新采集同题双盲结果",
+    "step": 56,
+    "target": "10.5.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "left",
+      "right",
+      "votes",
+      "min_votes"
+    ],
+    "after": "10.4.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_trace",
+    "goal": "按帧追踪请求、授权、执行、失败重试和独立验收",
+    "accept": "输出节点、边、失败重试计数与独立验收计数",
+    "negative": "跳过授权、把成功当验收或作者自签则阻断",
+    "source": "技术场景 · 触发动作与结果解耦",
+    "tests": "test_trace",
+    "rollback": "停在最近合法节点，隔离异常动作",
+    "step": 57,
+    "target": "10.6.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "events"
+    ],
+    "after": "10.5.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_citations",
+    "goal": "为检索增强问答生成文档到引文的可视关系和漏引统计",
+    "accept": "独立计算命中、有效引用与未支持断言，禁止越权文档进入关系图",
+    "negative": "引用非检索项或跨权限集合时阻断",
+    "source": "美术规范 · 检索证据流",
+    "tests": "test_citations",
+    "rollback": "停用无依据断言，保留漏引待审",
+    "step": 58,
+    "target": "10.7.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "permitted",
+      "retrieved",
+      "claims"
+    ],
+    "after": "10.6.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_boundary",
+    "goal": "从组件位置和流向推导跨边界链路与敏感流出风险",
+    "accept": "逐跳区分本地、内网、云端和未知位置，输出风险清单",
+    "negative": "未知终点、跨域敏感传输、缺证的离线承诺无法通过",
+    "source": "技术场景 · 对象身份和数据路径",
+    "tests": "test_boundary",
+    "rollback": "停止外发并退回本地代理方案",
+    "step": 59,
+    "target": "10.8.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "components",
+      "flows",
+      "offline",
+      "observation"
+    ],
+    "after": "10.7.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_storyboard",
+    "goal": "将三至五项证据和首尾品牌按权重拆成完整的帧时间线",
+    "accept": "片长守恒，镜号连续，保留证据标识，导出 n045 简报",
+    "negative": "帧数不足、缺口径、错误品牌或空主题时拒绝",
+    "source": "数据片技能 · 定帧分镜与品牌回收",
+    "tests": "test_storyboard",
+    "rollback": "保留旧剪辑与镜号，撤销新简报",
+    "step": 60,
+    "target": "10.9.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "brand",
+      "closing",
+      "seconds",
+      "topics"
+    ],
+    "after": "10.8.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_shots",
+    "goal": "校验镜头间对象颜色、状态衔接、变化触发与流程边",
+    "accept": "逐镜状态和事件记录可复核，导出 n050 流程标注",
+    "negative": "无触发改状态、主体换色及悬空箭头时阻断",
+    "source": "技术场景 · 镜头卡与锚点",
+    "tests": "test_shots",
+    "rollback": "冻结代理并退回最近的合法状态",
+    "step": 61,
+    "target": "10.10.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "shots"
+    ],
+    "after": "10.9.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_typography",
+    "goal": "独立排版横竖版主数字、证据语境和标题，输出可编辑矢量稿",
+    "accept": "不同画布独立重排，保留来源类别与安全区；文本做 XML 转义",
+    "negative": "数字、标签或语境过长时拒绝裁切",
+    "source": "美术规范 · 单焦点和技术标注",
+    "tests": "test_typography",
+    "rollback": "保留文案，退回字号或文字精简",
+    "step": 62,
+    "target": "10.11.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "title",
+      "metric",
+      "category",
+      "caption"
+    ],
+    "after": "10.10.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_dubbing",
+    "goal": "以同一帧区间生成中英 SRT、术语送读稿与补录提示",
+    "accept": "优先匹配较长术语，原文不被读音替换，超窗标记定位到句",
+    "negative": "字幕重叠、缺译文、镜外时间和空术语均阻断",
+    "source": "日常比较片 · 双语字幕与术语校音",
+    "tests": "test_dubbing",
+    "rollback": "保留原音与原文，撤回本次补录提案",
+    "step": 63,
+    "target": "10.12.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "fps",
+      "frames",
+      "terms",
+      "cues"
+    ],
+    "after": "10.11.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_anchor",
+    "goal": "按音轨采样率和画面时基将词首换算为动作帧，保留偏差和纠正建议",
+    "accept": "非整除时基采用整数就近舍入，超阈值生成复听点",
+    "negative": "无效词序、越界样点或同词歧义时拒绝",
+    "source": "技术场景 · 语音区间与动作锚",
+    "tests": "test_anchor",
+    "rollback": "保持原时码，回到人工逐词对齐",
+    "step": 64,
+    "target": "10.13.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "fps",
+      "hz",
+      "frames",
+      "tolerance",
+      "words"
+    ],
+    "after": "10.12.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_budget",
+    "goal": "从预跑采样估算冷启动、稳态、编码耗时与受限磁盘分批策略",
+    "accept": "预留成片与保护容量，单帧放不下时禁止开工",
+    "negative": "显存余量不足或磁盘为负不得给出可执行策略",
+    "source": "技术场景 · 小样预跑与空间预算",
+    "tests": "test_budget",
+    "rollback": "暂停生产，改走小样或释放获准的临时占用",
+    "step": 65,
+    "target": "10.14.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "frames",
+      "frame_seconds",
+      "encode_fps",
+      "frame_bytes",
+      "free_bytes",
+      "reserve_bytes",
+      "output_bytes",
+      "vram_free_mb",
+      "vram_peak_mb",
+      "vram_reserve_mb"
+    ],
+    "after": "10.13.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_invariants",
+    "goal": "对照代理与精修版的对象、字段、数值、方向和事件时序",
+    "accept": "逐字段返回差异和需保留的版本，技术一致性优先于主观美术",
+    "negative": "精修改写数值、端点或权限时强制回到代理",
+    "source": "代理精修规范 · 真值、代理、外观",
+    "tests": "test_invariants",
+    "rollback": "保留既有代理和原始技术图层",
+    "step": 66,
+    "target": "10.15.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "proxy",
+      "fine"
+    ],
+    "after": "10.14.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_redo",
+    "goal": "根据模型、机位、知识、旁白、字幕和引擎依赖计算重建集合",
+    "accept": "未改镜头只读复用，字幕时点、音频或引擎变更按层触发",
+    "negative": "缺依赖、镜号重复或锁定层冲突阻断批量执行",
+    "source": "渲染规范 · 源变更和缓存签名",
+    "tests": "test_redo",
+    "rollback": "撤销新清单，保留上版缓存",
+    "step": 67,
+    "target": "10.16.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "shots"
+    ],
+    "after": "10.15.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_seek",
+    "goal": "核对每镜关键帧、非空画面、运动与 A→B→A 定位可重复性",
+    "accept": "输出静帧风险、回看差异与帧采样覆盖，不推定跨机一致",
+    "negative": "空帧、两次首帧不同或有动效要求却无变化时标记复查",
+    "source": "渲染规范 · 同机寻帧验证",
+    "tests": "test_seek",
+    "rollback": "隔离不稳定片段，回退至确定性时间轴",
+    "step": 68,
+    "target": "10.17.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "shots"
+    ],
+    "after": "10.16.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_delivery",
+    "goal": "读取提供的媒体探针摘要，交叉检查帧数、时基、像素和声音",
+    "accept": "支持分数帧率、静音模式和音视频尾点差异，输出逐项复核清单",
+    "negative": "缺音轨、编码不符、少帧或横竖版错配时拒绝候选",
+    "source": "渲染规范 · 容器和音画核查",
+    "tests": "test_delivery",
+    "rollback": "撤销本次出口，保留源母版并重封装",
+    "step": 69,
+    "target": "10.18.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "target",
+      "probe"
+    ],
+    "after": "10.17.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "film_handoff",
+    "goal": "对照交付前后的源件与生成物摘要，组装本地交接清单",
+    "accept": "核对工程、数据、视频、字幕、封面和复核摘要，列出失配项",
+    "negative": "源变更、缺产物、未听审或修订不符不得标记接管就绪",
+    "source": "发布片 · 产物清单与 README 预览",
+    "tests": "test_handoff",
+    "rollback": "保留原交接记录，冻结本次更新",
+    "step": 70,
+    "target": "10.19.0",
+    "module": "frametrace/advisor/datafilm.py",
+    "owner": "数据片制作",
+    "inputs": [
+      "revision",
+      "before",
+      "after",
+      "expected",
+      "received",
+      "review"
+    ],
+    "after": "10.18.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "context",
+    "goal": "识别当前工程与修订",
+    "accept": "返回项目、类型、镜头数和目录摘要",
+    "negative": "切换项目不能挪用旧摘要",
+    "rollback": "重开项目",
+    "tests": "test_context",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 71,
+    "target": "10.20.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "10.19.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "signature",
+    "goal": "给计划、偏好及材料绑定同一指纹",
+    "accept": "修改任一输入即使动作相同也改变令牌",
+    "negative": "旧令牌不能执行新工作单",
+    "rollback": "刷新预检",
+    "tests": "test_signature",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 72,
+    "target": "10.21.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "10.20.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "missing",
+    "goal": "标出每个动作缺少的材料",
+    "accept": "按样例字段逐项给出缺口",
+    "negative": "空材料不填入示例值",
+    "rollback": "切换显式演示",
+    "tests": "test_missing",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 73,
+    "target": "10.22.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "10.21.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "auto_run",
+    "goal": "按匹配计划本机执行",
+    "accept": "材料齐备无需指定 ID 即运行目标算法",
+    "negative": "阻断任务不运行",
+    "rollback": "退回仅匹配",
+    "tests": "test_auto_run",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 74,
+    "target": "10.23.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "10.22.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "manual",
+    "goal": "允许人工改选与排序",
+    "accept": "人工选择按给定顺序保存理由",
+    "negative": "禁用、重复或未知操作不可指定",
+    "rollback": "恢复自动匹配",
+    "tests": "test_manual",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 75,
+    "target": "10.24.0",
+    "module": "frametrace/advisor/router.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "10.23.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "reference",
+    "goal": "引用前一步的结构化输出",
+    "accept": "按对象字段与列表索引解析并复制",
+    "negative": "拒绝循环前指和超限展开",
+    "rollback": "传入显式值",
+    "tests": "test_reference",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 76,
+    "target": "10.25.0",
+    "module": "frametrace/advisor/runner.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "10.24.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "halt",
+    "goal": "失败后停止依赖批次",
+    "accept": "保留失败项及后续跳过状态",
+    "negative": "不得把待复核当作通过",
+    "rollback": "修复源项后重跑",
+    "tests": "test_halt",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 77,
+    "target": "10.26.0",
+    "module": "frametrace/advisor/runner.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "10.25.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "dedup",
+    "goal": "幂等处理重试和文件损坏",
+    "accept": "相同工作单与完整文件只保留一条有效记录",
+    "negative": "输出内容变更或缺件必须重建",
+    "rollback": "保留历史与新摘要",
+    "tests": "test_dedup",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 78,
+    "target": "10.27.0",
+    "module": "frametrace/advisor/runner.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "10.26.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "redact",
+    "goal": "保护任务原文与输入",
+    "accept": "运行表 inputs 仅保存指纹，交接包含来源与状态",
+    "negative": "不在运行日志保存完整工作单",
+    "rollback": "撤回相关原件并按本机策略处理结果",
+    "tests": "test_redact",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 79,
+    "target": "10.28.0",
+    "module": "frametrace/advisor/runner.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "10.27.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "stale",
+    "goal": "拒绝过期修订与已变更偏好",
+    "accept": "执行与落库前均核对当前状态",
+    "negative": "旧修订或失效偏好不能覆盖当前决策",
+    "rollback": "重新评估",
+    "tests": "test_stale",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 80,
+    "target": "10.29.0",
+    "module": "frametrace/advisor/runner.py",
+    "owner": "后台编排",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "10.28.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "disable",
+    "goal": "按项目停用与恢复能力",
+    "accept": "目录保留可见性，自动与手动入口同时生效",
+    "negative": "禁止无声改选次优动作",
+    "rollback": "启用原动作",
+    "tests": "test_disable",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 81,
+    "target": "10.30.0",
+    "module": "frametrace/advisor/policy.py",
+    "owner": "后台编排",
+    "inputs": [
+      "项目规则事件"
+    ],
+    "after": "10.29.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "prefer",
+    "goal": "用户对同任务纠偏",
+    "accept": "规范化任务指纹命中首选",
+    "negative": "相似但不同的任务不继承",
+    "rollback": "撤销首选",
+    "tests": "test_prefer",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 82,
+    "target": "10.31.0",
+    "module": "frametrace/advisor/policy.py",
+    "owner": "后台编排",
+    "inputs": [
+      "项目规则事件"
+    ],
+    "after": "10.30.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "avoid",
+    "goal": "记录同句的负反馈",
+    "accept": "自动候选剔除指定动作",
+    "negative": "因排除导致证据不足必须询问",
+    "rollback": "撤销负反馈",
+    "tests": "test_avoid",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 83,
+    "target": "10.32.0",
+    "module": "frametrace/advisor/policy.py",
+    "owner": "后台编排",
+    "inputs": [
+      "项目规则事件"
+    ],
+    "after": "10.31.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "undo",
+    "goal": "追加撤销事件",
+    "accept": "按工程序号撤销未过期偏好",
+    "negative": "重复撤销拒绝",
+    "rollback": "重新添加动作",
+    "tests": "test_undo",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 84,
+    "target": "10.33.0",
+    "module": "frametrace/advisor/policy.py",
+    "owner": "后台编排",
+    "inputs": [
+      "项目规则事件"
+    ],
+    "after": "10.32.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "alias",
+    "goal": "建立业务简称",
+    "accept": "自定义短语能定位当前项目动作",
+    "negative": "账号及受限操作不得成为别名",
+    "rollback": "撤销别名",
+    "tests": "test_alias",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 85,
+    "target": "10.34.0",
+    "module": "frametrace/advisor/policy.py",
+    "owner": "后台编排",
+    "inputs": [
+      "项目规则事件"
+    ],
+    "after": "10.33.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "conflict",
+    "goal": "检查重叠规则",
+    "accept": "冲突显示明确原因且整批回滚",
+    "negative": "别名冲突或过期 epoch 不提交",
+    "rollback": "重新检查最新规则",
+    "tests": "test_conflict",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 86,
+    "target": "10.35.0",
+    "module": "frametrace/advisor/policy.py",
+    "owner": "后台编排",
+    "inputs": [
+      "项目规则事件"
+    ],
+    "after": "10.34.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "scope",
+    "goal": "不同工程隔离",
+    "accept": "同名任务在不同项目按各自偏好匹配",
+    "negative": "禁止跨工程引用记录",
+    "rollback": "切回原项目",
+    "tests": "test_scope",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 87,
+    "target": "10.36.0",
+    "module": "frametrace/advisor/policy.py",
+    "owner": "后台编排",
+    "inputs": [
+      "项目规则事件"
+    ],
+    "after": "10.35.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "preview",
+    "goal": "预演规则迁移",
+    "accept": "预览展示修改后集合且数据库不变",
+    "negative": "无效批次不产生部分成功",
+    "rollback": "放弃预演",
+    "tests": "test_preview",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 88,
+    "target": "10.37.0",
+    "module": "frametrace/advisor/policy.py",
+    "owner": "后台编排",
+    "inputs": [
+      "项目规则事件"
+    ],
+    "after": "10.36.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "expiry",
+    "goal": "限定规则有效期",
+    "accept": "到期瞬间恢复旧有选择",
+    "negative": "负数天数及超一年配置拒绝",
+    "rollback": "重新添加并指定天数",
+    "tests": "test_expiry",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 89,
+    "target": "10.38.0",
+    "module": "frametrace/advisor/policy.py",
+    "owner": "后台编排",
+    "inputs": [
+      "项目规则事件"
+    ],
+    "after": "10.37.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "shadow",
+    "goal": "Jev 影子评估与离线基线",
+    "accept": "仅允许固定样题、固定模型和有上限的请求",
+    "negative": "模型不符、越界或超时停止，不触发执行",
+    "rollback": "保留纯本地路由",
+    "tests": "test_shadow",
+    "source": "制作工作区 · 修订与偏好治理",
+    "step": 90,
+    "target": "10.39.0",
+    "module": "frametrace/advisor/jev.py",
+    "owner": "后台编排",
+    "inputs": [
+      "合成评估题"
+    ],
+    "after": "10.38.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "entry",
+    "goal": "统一任务搜索与经验入口",
+    "accept": "从生产页输入行业任务看到流程建议",
+    "negative": "脏修订不可启动",
+    "rollback": "返回原工具检索",
+    "tests": "test_entry",
+    "source": "制作工作区 · 交互与验收",
+    "step": 91,
+    "target": "11.0.0",
+    "module": "client/Advisor.tsx",
+    "owner": "工作台",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "10.39.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "trial",
+    "goal": "明确分离内置样例与实际输入",
+    "accept": "示例结果保留演示标识与非签收状态",
+    "negative": "不混用真实和样例材料",
+    "rollback": "清空后重新输入",
+    "tests": "test_trial",
+    "source": "制作工作区 · 交互与验收",
+    "step": 92,
+    "target": "11.1.0",
+    "module": "client/Advisor.tsx",
+    "owner": "工作台",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "11.0.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "library",
+    "goal": "在能力库检索与选取",
+    "accept": "按行业、标签、目标版本均可查找",
+    "negative": "未命中有空状态",
+    "rollback": "清空筛选",
+    "tests": "test_library",
+    "source": "制作工作区 · 交互与验收",
+    "step": 93,
+    "target": "11.2.0",
+    "module": "client/Advisor.tsx",
+    "owner": "工作台",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "11.1.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "editor",
+    "goal": "使用 JSON 资料与工作单 CLI",
+    "accept": "载入对象模板，使用者提供合规材料后可执行",
+    "negative": "格式不合法显示错误",
+    "rollback": "恢复空对象",
+    "tests": "test_editor",
+    "source": "制作工作区 · 交互与验收",
+    "step": 94,
+    "target": "11.3.0",
+    "module": "client/Advisor.tsx",
+    "owner": "工作台",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "11.2.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "reasons",
+    "goal": "展示执行理由与验收边界",
+    "accept": "展示来自任务的信号、原则和原工坊入口",
+    "negative": "不伪造概率",
+    "rollback": "转能力详情核对",
+    "tests": "test_reasons",
+    "source": "制作工作区 · 交互与验收",
+    "step": 95,
+    "target": "11.4.0",
+    "module": "client/Advisor.tsx",
+    "owner": "工作台",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "11.3.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "notice",
+    "goal": "区分缺料、受限与复核状态",
+    "accept": "列出逐动作缺失字段，禁用运行",
+    "negative": "禁止空对象触发真实流程",
+    "rollback": "补材料再试",
+    "tests": "test_notice",
+    "source": "制作工作区 · 交互与验收",
+    "step": 96,
+    "target": "11.5.0",
+    "module": "client/Advisor.tsx",
+    "owner": "工作台",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "11.4.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "export",
+    "goal": "导出本地交接凭据",
+    "accept": "记录含步骤结果、目录版本与摘要",
+    "negative": "已撤回资料不再允许下载",
+    "rollback": "返回工程更新许可",
+    "tests": "test_export",
+    "source": "制作工作区 · 交互与验收",
+    "step": 97,
+    "target": "11.6.0",
+    "module": "client/Advisor.tsx",
+    "owner": "工作台",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "11.5.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "reopen",
+    "goal": "从修订历史重开并复用步骤",
+    "accept": "历史记录可重开，复用后要求重新提供材料",
+    "negative": "复用时不恢复原始输入",
+    "rollback": "回到对应修订",
+    "tests": "test_reopen",
+    "source": "制作工作区 · 交互与验收",
+    "step": 98,
+    "target": "11.7.0",
+    "module": "client/Advisor.tsx",
+    "owner": "工作台",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "11.6.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "lineage",
+    "goal": "动作版本、来源及回退追溯",
+    "accept": "每项映射目标版本、来源、验收和退回策略",
+    "negative": "未关联项目不得标为通过",
+    "rollback": "回归上一套目录",
+    "tests": "test_lineage",
+    "source": "制作工作区 · 交互与验收",
+    "step": 99,
+    "target": "11.8.0",
+    "module": "client/Advisor.tsx",
+    "owner": "工作台",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "11.7.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  },
+  {
+    "id": "certify",
+    "goal": "批量核验整套工作流",
+    "accept": "逐项检查 60 动作、10 组流程与 100 个开发目标的验收映射",
+    "negative": "缺一项或失败均不计完成",
+    "rollback": "暂停候选构建并定位失败用例",
+    "tests": "test_certify",
+    "source": "制作工作区 · 交互与验收",
+    "step": 100,
+    "target": "11.9.0",
+    "module": "client/Advisor.tsx",
+    "owner": "工作台",
+    "inputs": [
+      "工程修订",
+      "任务与匹配上下文"
+    ],
+    "after": "11.8.0",
+    "gate": "开发目标 · 需集成回归，商业发布另审"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "edge_x": 12,
+  "edge_y": 12,
+  "height": 100,
+  "hole_diameter": 6.5,
+  "kind": "panel",
+  "opening_diameter": 52,
+  "thickness": 6,
+  "unit": "mm",
+  "width": 160
+}

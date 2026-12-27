@@ -1,0 +1,75 @@
+.cameraSelect .poses:has(.sceneChoices) {
+  width: min(229px, calc(100cqw - 30px));
+}
+.sceneChoices {
+  padding: 6px 5px 9px;
+  display: grid;
+  gap: 7px;
+  border-bottom: 1px solid var(--ft-line);
+}
+.cameraSelect .sceneChoices label {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  color: var(--ft-muted);
+  font-size: 12px;
+}
+.cameraSelect .sceneChoices select {
+  color-scheme: dark;
+  background-color: #111922;
+  border: 1px solid #3d4c5a;
+  border-radius: 6px;
+  padding-inline: 7px;
+  margin: 0;
+  width: 100%;
+  height: 31px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--ft-text);
+}
+.cameraSelect .sceneChoices select:focus-visible {
+  outline: 2px solid var(--ft-accent);
+  outline-offset: 1px;
+}
+.sceneChoices small {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ft-muted);
+  font-variant-numeric: tabular-nums;
+}
+.viewport .clearIsolation {
+  position: absolute;
+  left: 16px;
+  top: 60px;
+  background: #1f3734;
+  color: #baf0e2;
+  border: 1px solid #57958a;
+  font-size: 12px;
+  min-height: 32px;
+}
+.viewport .canvas[data-detail="motion"] ~ .mobileDims {
+  visibility: hidden;
+}
+/* Keep saved-camera commands together when quality controls precede the views. */
+.cameraSelect .poses:has(.sceneChoices) button:nth-of-type(4) {
+  margin-top: 0;
+}
+.cameraSelect .poses:has(.sceneChoices) button:nth-of-type(4)::before {
+  content: none;
+}
+.cameraSelect .poses:has(.sceneChoices) button:nth-of-type(5) {
+  margin-top: 4px;
+  box-shadow: 0 -1px var(--ft-line);
+}
+@media (pointer: coarse) {
+  .cameraSelect .poses:has(.sceneChoices) button,
+  .cameraSelect .sceneChoices select,
+  .viewport .clearIsolation {
+    min-height: 44px;
+  }
+  .cameraSelect .sceneChoices select {
+    font-size: 16px;
+  }
+}

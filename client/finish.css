@@ -1,0 +1,542 @@
+/* Workstation chrome. Never apply contrast filters to creative content. */
+:root {
+  --ft-mark: #8decd7;
+  --ft-mark-stroke: #478b7d;
+  --ft-border-active: #5fa998;
+  --ft-hover: #262e38;
+  --ft-subtle: #a5b1c1;
+  --ft-small-radius: 5px;
+  --ft-ease: 130ms cubic-bezier(0.2, 0.72, 0.25, 1);
+  --ft-ring: 2px solid var(--ft-focus);
+}
+.shell .lucide {
+  flex: none;
+  stroke-width: 1.75;
+}
+.shell :where(button, a, select)[aria-pressed="true"] .lucide,
+.shell button.primary .lucide {
+  stroke-width: 2;
+}
+.shell > header,
+.shell > aside,
+.shell > footer {
+  font-variant-numeric: tabular-nums;
+}
+.shell > aside {
+  background: linear-gradient(180deg, #181c23 0%, var(--ft-soft) 22%);
+}
+.shell > aside .studio-switch {
+  padding: 14px 0;
+  gap: 3px;
+}
+.shell > aside .studio-switch button,
+.shell > aside .library .item,
+.shell > aside .asideFooter button {
+  border-radius: var(--ft-field);
+  transition:
+    background-color var(--ft-ease),
+    color var(--ft-ease);
+}
+.shell > aside .studio-switch button[aria-pressed="true"] {
+  background: linear-gradient(100deg, #21443f, #203632);
+  color: var(--ft-mark);
+  box-shadow: inset 0 0 0 1px #8decd711;
+}
+.shell .library .listHeading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ft-soft);
+}
+.shell .library .item {
+  scroll-margin-top: 42px;
+}
+.shell .library .item[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #afc4e112;
+}
+.shell .asideFooter button {
+  min-height: 35px;
+  height: 35px;
+  padding-inline: 12px;
+  gap: 12px;
+}
+.shell .asideFooter .lucide {
+  width: 16px;
+  height: 16px;
+}
+.shell .asideFooter .lucide:last-child {
+  width: 14px;
+  height: 14px;
+  color: var(--ft-subtle);
+}
+.shell .asideFooter button:first-child {
+  color: #d6e1ec;
+}
+.shell .asideFooter button:first-child .lucide:first-child {
+  color: var(--ft-mark);
+}
+.shell .asideFooter button:hover,
+.shell .library .item:not([aria-pressed="true"], :disabled):hover {
+  color: var(--ft-text);
+  background: var(--ft-hover);
+}
+.shell .shellDialog {
+  border-radius: var(--ft-window);
+  box-shadow:
+    0 32px 90px #0008,
+    0 1px 0 #ffffff09 inset;
+}
+.shell .startProject .startLabel,
+.shell .displayPrefs .prefFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.startLabel small {
+  color: var(--ft-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.startLabel small[data-warn="true"],
+.outputLink[data-status="error"] small {
+  color: var(--ft-warn);
+}
+.shellDialog .startProject textarea {
+  resize: vertical;
+  min-height: 68px;
+  line-height: 1.6;
+}
+.shell .startProject .sourcePick {
+  margin: 0 0 14px;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  border: 1px solid var(--ft-edge);
+  border-radius: var(--ft-field);
+  min-width: 0;
+}
+.shell .startProject .sourcePick legend {
+  padding-inline: 5px;
+  font-size: 12px;
+  color: #f3cb98;
+}
+.shell .startProject .sourcePick label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  min-height: 34px;
+  cursor: pointer;
+}
+.shell .startProject .sourcePick input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ft-accent);
+}
+.shell .shellDialog .templates button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--ft-border-active);
+}
+.displayPrefs .prefRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+  align-items: center;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--ft-line);
+}
+.displayPrefs .prefRow > div,
+.displayPrefs .prefRow button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.displayPrefs strong {
+  font-weight: 550;
+  font-size: 14px;
+}
+.displayPrefs .prefRow svg {
+  height: 17px;
+  width: 17px;
+  color: var(--ft-blue);
+}
+.displayPrefs .prefRow p {
+  grid-column: 1/-1;
+  font-size: 12px;
+  color: var(--ft-muted);
+  margin: 0;
+  line-height: 1.6;
+}
+.displayPrefs .prefRow .prefSegments {
+  border: 1px solid var(--ft-line);
+  padding: 3px;
+  gap: 3px;
+  border-radius: 9px;
+  background: #10141b;
+}
+.shell .displayPrefs .prefRow button {
+  width: 94px;
+  min-height: 32px;
+  padding-inline: 4px;
+  border-radius: 6px;
+  justify-content: center;
+  color: var(--ft-muted);
+}
+.shell .displayPrefs .prefRow button[aria-pressed="true"] {
+  background: var(--ft-selected);
+  color: var(--ft-mark);
+  box-shadow: inset 0 0 0 1px var(--ft-mark-stroke);
+}
+.shell .prefRow button svg {
+  width: 14px;
+  height: 14px;
+  color: currentColor;
+}
+.displayPrefs .prefFoot {
+  padding-top: 16px;
+}
+.prefFoot small {
+  color: var(--ft-muted);
+  line-height: 1.6;
+}
+.shell .prefFoot button {
+  border: 1px solid var(--ft-edge);
+  white-space: nowrap;
+}
+.shell .quick [role="option"][aria-selected="true"] {
+  box-shadow: inset 0 0 0 1px var(--ft-mark-stroke);
+}
+.shell .quick [role="option"][aria-selected="true"] b {
+  color: #f3fffc;
+}
+.shell .jumpAlt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.shellDialog .exports {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.shell .shellDialog .exports a.outputLink {
+  padding: 10px 12px;
+  gap: 10px;
+  border-radius: var(--ft-field);
+  height: auto;
+}
+.outputLink span {
+  min-width: 0;
+}
+.outputLink small {
+  display: block;
+  margin-top: 4px;
+  font: 11px/1.4 var(--ft-mono);
+  color: var(--ft-muted);
+  overflow-wrap: anywhere;
+}
+.shell .shellDialog .exports .outputLink > svg:last-child {
+  margin-left: auto;
+  width: 15px;
+  height: 15px;
+  color: #b4bfce;
+}
+.shell
+  .shellDialog
+  .exports
+  .outputLink:is(:hover, [data-status="sent"])
+  > svg:last-child,
+.outputLink[data-status="sent"] small {
+  color: var(--ft-mark);
+}
+.shell .shellDialog .exports .outputLink[data-status="error"] > svg:last-child {
+  color: var(--ft-warn);
+}
+.shell .outputLink[data-status="pending"] {
+  cursor: progress;
+}
+.shell .revision .outputLink :is(small, svg:last-child) {
+  display: none;
+}
+@media (max-width: 520px) {
+  .shell .jumpHint .jumpAlt {
+    display: none;
+  }
+  .shell .displayPrefs .prefRow {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .shell .displayPrefs .prefRow button {
+    width: auto;
+    min-height: 40px;
+    flex: 1;
+  }
+  .shell .shellDialog .exports a.outputLink {
+    gap: 6px;
+    padding: 10px 8px;
+  }
+  .shell .shellDialog .exports a.outputLink > svg:last-child {
+    display: none;
+  }
+  .shell .shellDialog .exports a.outputLink > span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .shellDialog .exports {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-height: 760px), (pointer: fine) {
+  :root[data-ft-spacing] .shell > aside .studio-switch {
+    gap: 1px;
+    padding-block: 9px;
+  }
+  :root[data-ft-spacing]
+    .shell
+    > aside
+    :is(.studio-switch button, .asideFooter button, .library .item) {
+    height: 31px;
+    min-height: 31px;
+  }
+  :root[data-ft-spacing] .shell > aside .library :is(.listHeading, .listGroup) {
+    margin-block: 4px;
+  }
+}
+@media (max-height: 760px) {
+  .shell > aside .studio-switch {
+    gap: 1px;
+    padding-block: 8px;
+  }
+  .shell .asideFooter button {
+    height: 32px;
+    min-height: 32px;
+  }
+}
+@media (max-height: 640px) {
+  .shell > aside {
+    overflow-y: auto;
+  }
+  .shell > aside .library {
+    flex: 1 0 140px;
+  }
+  .shell > aside .studio-switch {
+    flex: none;
+  }
+}
+@media (pointer: coarse) {
+  .shell
+    .shellDialog
+    :is(
+      .prefRow button,
+      .prefFoot button,
+      .sourcePick label,
+      .quick [role="option"],
+      .searchScope button,
+      .sourceDrop button,
+      h2 button
+    ),
+  .shell > aside :is(.studio-switch button, .item, .asideFooter button) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .shell > aside {
+    overflow-y: auto;
+  }
+  .shell > aside .library {
+    flex: 1 0 165px;
+  }
+}
+.shell
+  :is(
+    button,
+    a[href],
+    select,
+    textarea,
+    input:not([type="file"]),
+    [tabindex="0"]
+  ):focus-visible {
+  outline: var(--ft-ring);
+  outline-offset: -2px;
+}
+:root[data-ft-contrast] {
+  --ft-text: #fff;
+  --ft-muted: #d7e1ef;
+  --ft-subtle: #d5e1ef;
+  --ft-line: #607083;
+  --ft-edge: #7b8da1;
+  --ft-selected: #194a43;
+  --ft-mark: #b1ffec;
+  --ft-focus: #ffe29a;
+}
+:root[data-ft-contrast] .shell {
+  --stroke: #657686;
+  --muted: #d7e1ef;
+}
+:root[data-ft-contrast]
+  .shell
+  :is(aside, header, footer, dialog, nav, .prod, .desk, .ie, .wswork)
+  :where(small, kbd, button:not([aria-pressed="true"], :disabled, .primary)) {
+  color: #e1ebf6;
+}
+:root[data-ft-contrast] .shell :is(input:not([type="file"]), textarea, select) {
+  border-color: #8193a8;
+}
+:root[data-ft-contrast] .shell :is(input, textarea)::placeholder {
+  color: #cad5e3;
+  opacity: 1;
+}
+:root[data-ft-contrast]
+  .shell
+  :is(button[aria-pressed="true"], [role="option"][aria-selected="true"]) {
+  outline: 1px solid var(--ft-mark);
+  outline-offset: -1px;
+}
+:root[data-ft-contrast] .shell :focus-visible {
+  outline: 3px solid var(--ft-focus) !important;
+  outline-offset: -3px;
+}
+@media (forced-colors: active) {
+  .shell :is(button, a):focus-visible {
+    outline: 3px solid Highlight;
+  }
+  .shell :is(button[aria-pressed="true"], [aria-selected="true"]) {
+    border: 2px solid ButtonText;
+  }
+}
+:root[data-ft-motion]
+  .shell
+  :is(
+    button,
+    a,
+    input,
+    dialog,
+    nav,
+    aside,
+    .toast,
+    .lucide,
+    .library,
+    .workspace,
+    .shellDialog *,
+    [role="option"]
+  ) {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell
+    :is(
+      button,
+      a,
+      input,
+      dialog,
+      nav,
+      aside,
+      .toast,
+      .lucide,
+      .library,
+      .workspace,
+      .shellDialog *,
+      [role="option"]
+    ) {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.viewport .cameraSelect .poses {
+  width: min(213px, calc(100cqw - 30px));
+}
+.viewport .axisPad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px 4px 8px;
+  border-bottom: 1px solid var(--ft-line);
+}
+.axisPad > div {
+  display: grid;
+  gap: 4px;
+}
+.axisPad [data-axis="x"] {
+  --axis: #ffaba4;
+}
+.axisPad [data-axis="y"] {
+  --axis: #92ebc5;
+}
+.axisPad [data-axis="z"] {
+  --axis: #a1ccff;
+}
+.viewport .cameraSelect .poses .axisPad button {
+  color: var(--axis);
+  background: #222c37;
+  justify-content: center;
+  font: 600 13px var(--ft-mono);
+  border: 1px solid #354250;
+}
+.viewport
+  .cameraSelect
+  .poses
+  .axisPad
+  button:is(:hover, [aria-pressed="true"]) {
+  background: #2c3f50;
+  border-color: var(--axis);
+}
+@media (pointer: coarse) {
+  .viewport .cameraSelect .poses .axisPad button {
+    min-height: 44px;
+  }
+}
+
+/* A composite field needs one ring, not one for every child. Keep an
+   independent focus indicator on its clear button. */
+.shell .quickField:has(input:focus-visible),
+.shell .hoSearch:has(input:focus-visible),
+.shell .assistant form:has(input:focus-visible) {
+  outline: var(--ft-ring);
+  outline-offset: -2px;
+}
+.shell :is(.hoSearch, .quickField, .assistant form) input:focus-visible {
+  outline: none !important;
+}
+.shell .quick [role="listbox"] {
+  scrollbar-gutter: stable;
+}
+.shell .quick .jumpHint kbd {
+  display: inline-flex;
+  white-space: nowrap;
+}
+.shell .jumpTouch {
+  display: none;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ft-muted);
+  padding-top: 10px;
+  border-top: 1px solid var(--ft-line);
+}
+@media (pointer: coarse) {
+  .shell .quick .jumpHint {
+    display: none;
+  }
+  .shell .quick .jumpTouch {
+    display: block;
+  }
+  .shell .quick .quickField button {
+    min-height: 42px;
+    min-width: 42px;
+  }
+}
+@media (max-width: 380px) {
+  .shell .quick .searchScope {
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .shell .quick .searchScope button {
+    padding-inline: 7px;
+  }
+  .shell .quick .jumpHint {
+    gap: 3px;
+    font-size: 11px;
+  }
+}

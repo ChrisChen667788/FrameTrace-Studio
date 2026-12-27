@@ -1,0 +1,43 @@
+:root {
+  --ft-bg: #101216;
+  --ft-surface: #1b2028;
+  --ft-edge: #414b58;
+  --ft-panel: #191c22;
+  --ft-raised: #20242c;
+  --ft-line: #30353e;
+  --ft-text: #e8ebf0;
+  --ft-muted: #aab3c1;
+  --ft-accent: #76e5ca;
+  --ft-selected: #203b36;
+  --ft-soft: #15181e;
+  --ft-blue: #9bcafa;
+  --ft-warn: #f3c28b;
+  --ft-violet: #c2aff8;
+  --ft-focus: #9cf4df;
+  --ft-field: 7px;
+  --ft-card: 11px;
+  --ft-window: 14px;
+  --ft-depth: 0 1px 0 #ffffff08 inset, 0 8px 24px #0002;
+  --ft-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #424b58 transparent;
+}
+:where(button, a, input, textarea, select, [tabindex]) {
+  scroll-margin: 6px;
+}
+:where(input, textarea) {
+  caret-color: var(--ft-accent);
+}
+::selection {
+  background: #366c66;
+  color: #fff;
+}
+@media (forced-colors: active) {
+  [aria-selected="true"],
+  [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}

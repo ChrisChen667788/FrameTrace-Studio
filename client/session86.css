@@ -1,0 +1,300 @@
+.session86 {
+  background: var(--ft-panel);
+  color: var(--ft-text);
+  border: 1px solid #454d59;
+  border-radius: 12px;
+  width: min(520px, 93vw);
+  padding: 0;
+  max-height: 80vh;
+  box-shadow: 0 22px 90px #0008;
+  overflow: auto;
+  margin: auto;
+}
+.session86::backdrop {
+  background: #05091291;
+  backdrop-filter: blur(3px);
+}
+.session86 header,
+.session86 section > div,
+.session86 label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.session86 header {
+  position: sticky;
+  top: 0;
+  padding: 12px 20px;
+  background: var(--ft-raised);
+  border-bottom: 1px solid var(--ft-line);
+}
+.session86 header small {
+  margin-right: auto;
+  color: var(--ft-muted);
+}
+.session86 section {
+  padding: 16px 20px;
+  display: grid;
+  gap: 14px;
+}
+.session86 p {
+  margin: 0;
+  color: #b8c3d1;
+  line-height: 1.7;
+}
+.session86 label input,
+.session86 label select {
+  margin-left: auto;
+  min-width: 0;
+  width: 74%;
+  height: 34px;
+  background: var(--ft-bg);
+  border: 1px solid #39424d;
+  border-radius: 7px;
+  padding: 4px 8px;
+  color: inherit;
+}
+.session86 article {
+  background: var(--ft-bg);
+  border: 1px solid var(--ft-line);
+  padding: 12px;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+.session86 output {
+  color: #ffb582;
+}
+.session86 b {
+  color: var(--ft-accent);
+}
+.session86 button {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  gap: 6px;
+  min-height: 32px;
+  border: 1px solid #434d5a;
+}
+.session86 button:hover {
+  background: #343e4a;
+}
+.session86 :is(button, input, select):focus-visible {
+  outline: 2px solid var(--ft-accent);
+  outline-offset: 3px;
+}
+.session86 svg {
+  width: 15px;
+  height: 15px;
+}
+.wsProof {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+  margin: 12px 0;
+}
+.wsProof section {
+  padding: 12px;
+  border-radius: 7px;
+  background: var(--ft-panel);
+  border: 1px solid #384351;
+  overflow-wrap: anywhere;
+}
+.wsProof mark {
+  background: var(--ft-selected);
+  color: #b6f4e3;
+}
+@media (max-width: 880px) {
+  .wsProof {
+    grid-template-columns: 1fr;
+  }
+}
+.session86 {
+  width: min(520px, 95vw);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scroll-padding-top: 80px;
+}
+.session86 header {
+  z-index: 1;
+  flex-wrap: nowrap;
+  padding: 15px 20px;
+  background: var(--ft-panel);
+  gap: 12px;
+}
+.session86 header > svg {
+  color: var(--ft-accent);
+}
+.session86 header > div {
+  min-width: 0;
+  flex: 1;
+}
+.session86 header strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.session86 header small {
+  display: block;
+  color: var(--ft-muted);
+  font: 12px/1.5 system-ui;
+  letter-spacing: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 3px 0 0;
+}
+.session86 header button {
+  border: 0;
+  width: 34px;
+  padding: 0;
+  flex: none;
+}
+.session86 svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.7;
+}
+.session86 section {
+  background: var(--ft-panel);
+  border: 0;
+  border-radius: 0;
+  padding: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.session86 section > div {
+  gap: 7px;
+}
+.session86 label {
+  font-size: 13px;
+  margin: 0;
+  color: var(--ft-text);
+}
+.session86 label :is(input, select) {
+  margin-block: 0;
+  height: 38px;
+  font-size: 13px;
+}
+.session86 label input[type="file"] {
+  padding: 4px;
+  color: var(--ft-muted);
+}
+.session86 input[type="file"]::file-selector-button {
+  padding: 5px 10px;
+  background: var(--ft-raised);
+  border: 1px solid var(--ft-line);
+  border-radius: 5px;
+  color: var(--ft-text);
+  margin-right: 8px;
+  cursor: pointer;
+}
+.session86 input[type="file"]::file-selector-button:hover {
+  color: var(--ft-accent);
+  background: var(--ft-selected);
+}
+.session86 section button {
+  border: 1px solid #38404a;
+  border-radius: var(--ft-field);
+  height: auto;
+  min-height: 36px;
+  font-size: 13px;
+}
+.session86 section button:not(.primary) {
+  background: var(--ft-raised);
+}
+.session86 section button:not(.primary):hover:not(:disabled) {
+  background: var(--ft-line);
+}
+.session86 section button.primary {
+  background: var(--ft-accent);
+  color: #122723;
+  border-color: transparent;
+}
+.session86 section button.ssStop {
+  color: #ffc1ac;
+  background: #472c28;
+}
+.session86 section article {
+  border-radius: var(--ft-card);
+  line-height: 1.7;
+  max-width: 100%;
+  width: 100%;
+}
+.session86 section .ssPreview {
+  padding: 16px;
+}
+.session86 section .ssPreview b {
+  font-size: 16px;
+}
+.session86 section .ssPreview p {
+  margin: 6px 0 14px;
+}
+.session86 section .ssInfo {
+  border-top: 1px solid var(--ft-line);
+  padding-top: 14px;
+  color: var(--ft-text);
+}
+.session86 output {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.55;
+  font-size: 13px;
+  padding: 10px 12px;
+  background: #3b2c20;
+  border-radius: var(--ft-field);
+  color: #ffca95;
+}
+.session86 output.ssSuccess {
+  background: var(--ft-selected);
+  color: var(--ft-accent);
+}
+.session86 .ssRecords {
+  max-height: 200px;
+  overflow: auto;
+}
+.session86 .ssRecords:empty {
+  display: none;
+}
+@media (max-width: 550px) {
+  .session86 section {
+    padding: 16px;
+  }
+  .session86 header {
+    padding: 12px 16px;
+  }
+  .session86 label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .session86 label :is(input, select) {
+    width: 100%;
+    height: 41px;
+    font-size: 16px;
+  }
+  .session86 section button {
+    min-height: 40px;
+    padding: 6px 9px;
+  }
+  .session86 section > div button {
+    flex: auto;
+  }
+}
+.session86 .ssConnect {
+  justify-content: space-between;
+  gap: 10px;
+}
+.session86 .ssConnect small {
+  font-size: 12px;
+  color: var(--ft-muted);
+  letter-spacing: 0;
+}
+.session86 section .ssConnect button {
+  flex: none;
+}
+.session86 .ssRecords article {
+  background: var(--ft-surface, #1b2028);
+  border-color: var(--ft-edge, #414b58);
+}

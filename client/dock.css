@@ -1,0 +1,401 @@
+#dockTarget:empty,
+.dockSlot[data-position="window"],
+.dockSlot:empty {
+  display: none;
+}
+#dockTarget {
+  flex: none;
+  position: relative;
+}
+.shell #dockTarget .dockLauncher {
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  color: var(--ft-muted);
+  background: none;
+  border: 1px solid transparent;
+}
+.shell #dockTarget .dockLauncher:is(:hover, [aria-expanded="true"]) {
+  color: var(--ft-accent);
+  background: var(--ft-selected);
+  border-color: #3e635e;
+}
+.dockPicker,
+.dockNotice {
+  z-index: 22;
+  position: fixed;
+  padding: 6px;
+  background: #1b2028;
+  border-radius: 11px;
+  border: 1px solid #404c5d;
+  box-shadow:
+    0 14px 50px #0007,
+    0 1px #ffffff0c inset;
+  width: 242px;
+  max-height: calc(100dvh - 80px);
+  overflow: auto;
+  white-space: normal;
+}
+.dockNotice {
+  top: 65px;
+  right: 15px;
+  padding: 10px 14px;
+  color: #ffe3b0;
+}
+.dockPicker strong,
+.dockPicker small {
+  display: block;
+  padding: 9px 10px;
+  color: #bac6d5;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.dockPicker strong {
+  font-weight: 550;
+}
+.shell .dockPicker > button {
+  min-height: 36px;
+  display: flex;
+  width: 100%;
+  border: 0;
+  padding: 7px 10px;
+  gap: 10px;
+  color: #deebf8;
+  justify-content: start;
+  background: none;
+}
+.shell .dockPicker > button[aria-pressed="true"] {
+  color: var(--ft-accent);
+  background: var(--ft-selected);
+}
+.shell .dockPicker > button:hover {
+  background: #2c3540;
+}
+.shell .dockPicker > button svg:nth-of-type(2) {
+  margin-left: auto;
+}
+.shell .dockPicker > button.dockReset {
+  margin-top: 6px;
+  color: var(--ft-muted);
+}
+.dockPicker small {
+  border-top: 1px solid #313a46;
+  margin: 4px 0 0;
+}
+.dockMount,
+.dockSlot:is([data-position="left"], [data-position="right"]) {
+  display: contents;
+}
+.shell:not(.expanded):has(> .dockSlot[data-position="left"]) {
+  grid-template-columns: var(--left) var(--right) minmax(0, 1fr);
+}
+.shell:not(.expanded):has(> .dockSlot[data-position="left"]) main {
+  grid-column: 3;
+}
+.shell:not(.expanded) > .dockSlot[data-position="left"] .inspector {
+  grid-column: 2;
+  border-left: none;
+  border-right: 1px solid var(--ft-line);
+}
+.shell:not(.expanded):has(
+    > .dockSlot:is([data-position="float"], [data-position="window"])
+  )
+  main {
+  grid-column: 2/-1;
+}
+@media (max-width: 1080px) {
+  .shell:not(.expanded):has(> .dockSlot[data-position="left"]) {
+    grid-template-columns: 0 var(--right) minmax(0, 1fr);
+  }
+}
+.shell.fold:not(.expanded):has(> .dockSlot[data-position="left"]) {
+  grid-template-columns: 0 var(--right) minmax(0, 1fr);
+}
+.prod
+  .prodLayout:has(
+    > .dockSlot:is([data-position="float"], [data-position="window"])
+  )
+  .studioSplit,
+.prod:has(.dockSlot:is([data-position="float"], [data-position="window"]))
+  .toggleTools {
+  display: none;
+}
+.prod
+  .prodLayout:has(
+    > .dockSlot:is([data-position="float"], [data-position="window"])
+  )
+  .prodLeft {
+  grid-column: 1/-1;
+}
+@container (min-width:801px) {
+  .prod .prodLayout[data-wide="false"]:has(.dockSlot[data-position="left"]) {
+    grid-template-columns: var(--toolWidth, 360px) var(--gap) minmax(0, 1fr);
+  }
+  .prodLayout:has(.dockSlot[data-position="left"]) .prodLeft {
+    order: 2;
+  }
+  .prodLayout:has(.dockSlot[data-position="left"]) .studioSplit {
+    order: 1;
+  }
+}
+.ft6-edit
+  .ft6-page.ft6-cut:not([hidden]):has(
+    .dockSlot:is([data-position="float"], [data-position="window"])
+  ) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container editing (min-width:831px) {
+  .ft6-edit
+    .ft6-page.ft6-cut:not([hidden]):has(.dockSlot[data-position="left"]) {
+    grid-template-columns: minmax(344px, 1fr) minmax(0, 1.85fr);
+  }
+  .ft6-cut:has(.dockSlot[data-position="left"]) .ft6-screen {
+    order: 2;
+  }
+}
+.dockSlot[data-position="float"] {
+  position: fixed;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #566375;
+  background: #191f27;
+  border-radius: 11px;
+  box-shadow:
+    0 25px 72px #0008,
+    0 1px #ffffff10 inset;
+  overflow: hidden;
+}
+.dockSlot[data-position="float"] .dockMount,
+.dockAuxContent .dockMount {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.dockSlot[data-position="float"] .dockMount > *,
+.dockAuxContent .dockMount > * {
+  grid-area: 1/1;
+  min-height: 0;
+  min-width: 0;
+  border-radius: 0;
+  border: 0;
+  max-height: none;
+  height: 100%;
+}
+.dockSlot[data-position="float"] .ft6-inspect,
+.dockAuxContent .ft6-inspect {
+  overflow: auto;
+}
+.dockSlot[data-position="float"] .prodRight {
+  display: flex;
+}
+.dockBar {
+  height: 36px;
+  flex: none;
+  padding-inline: 8px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  border-bottom: 1px solid #343e4a;
+  background: linear-gradient(180deg, #28303a, #222932);
+}
+.dockBar > button {
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 3px 6px;
+  color: #c4d2e5;
+  border: none;
+  background: none;
+  font-size: 12px;
+}
+.dockBar > button:hover {
+  color: white;
+  background: #354254;
+}
+.dockBar strong,
+.dockBar .dockGrip {
+  flex: 1;
+  font-weight: 550;
+  font-size: 12px;
+  text-align: left;
+  justify-content: start;
+  padding-left: 6px;
+}
+.dockBar .dockGrip {
+  touch-action: none;
+  cursor: move;
+  user-select: none;
+}
+.dockResize {
+  z-index: 2;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: end;
+  color: #abb9ca;
+  touch-action: none;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 30%, #29323f);
+}
+.dockPreview {
+  z-index: 8;
+  position: fixed;
+  inset: 66px auto 32px 12px;
+  width: min(32vw, 426px);
+  border: 2px solid var(--ft-accent);
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #17514a85;
+  pointer-events: none;
+  color: white;
+}
+.dockPreview span {
+  background: #172d29;
+  border-radius: 8px;
+  padding: 10px 20px;
+}
+.dockPreview[data-zone="right"] {
+  left: auto;
+  right: 12px;
+}
+.ftAuxBody {
+  margin: 0;
+  background: var(--ft-bg);
+  overflow: auto;
+}
+.ftAuxBody .shell.dockSatellite {
+  display: flex;
+  flex-direction: column;
+  min-width: 345px;
+  min-height: 330px;
+  height: 100dvh;
+}
+.ftAuxBody .dockSatellite > .dockAuxContent {
+  position: relative;
+  inset: auto;
+  display: flex;
+  min-height: 0;
+  height: auto;
+  flex: 1;
+  flex-direction: column;
+  padding: 0;
+  overflow: auto;
+  background: var(--ft-panel);
+}
+.ftAuxBody .dockAuxContent .inspector {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+@media (pointer: coarse) {
+  .shell .dockPicker > button,
+  .dockBar {
+    min-height: 44px;
+  }
+  .dockBar > button {
+    min-height: 38px;
+    min-width: 40px;
+  }
+  .dockResize {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 800px) {
+  #dockTarget {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .dockSlot[data-position="float"],
+  .dockPicker,
+  .dockPreview {
+    border: 2px solid CanvasText;
+  }
+}
+
+.dockSlot[data-position="float"] {
+  margin: 0;
+  inset: auto;
+  padding: 0;
+  color: var(--ft-text);
+  background: var(--ft-panel);
+}
+.dockSlot[data-position="float"]::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+.shellDialog .keysHelp > .bindings {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.bindings > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: space-between;
+  color: #cbd6e4;
+  font-size: 12px;
+}
+.shellDialog .bindings > p {
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 0 0 4px;
+  color: var(--ft-muted);
+}
+.shellDialog .bindings > p[role="status"]:not(:empty) {
+  color: var(--ft-warn);
+}
+.shellDialog .bindings button {
+  font: 12px var(--ft-mono);
+  min-height: 29px;
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+.shellDialog .bindings button[aria-pressed="true"] {
+  color: var(--ft-accent);
+  border-color: #5ac5ab;
+}
+.shellDialog:has(.keysHelp) {
+  width: min(770px, 94vw);
+}
+@media (min-width: 781px) {
+  .keysHelp {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .keysHelp > .bindings {
+    grid-row: 2 / span 3;
+    grid-column: 3;
+  }
+}
+@media (max-width: 780px) and (min-width: 651px) {
+  .keysHelp > .bindings {
+    grid-row: 3 / span 2;
+    grid-column: 2;
+  }
+}
+
+.dockPicker[popover] {
+  margin: 0;
+  inset: auto;
+  color: var(--ft-text);
+}
+
+.ftAuxBody .dockBar > button[hidden] {
+  display: none;
+}
+.ftAuxBody .dockBar strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

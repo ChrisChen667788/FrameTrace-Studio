@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="720" viewBox="0 0 1120 720" role="img" aria-label="法兰标称尺寸图">
+<metadata id="frametrace-dimensions">{"bore_diameter":64,"hole_count":8,"hole_diameter":11,"kind":"flange","outer_diameter":140,"pitch_diameter":108,"thickness":16,"unit":"mm"}</metadata>
+<defs>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#203343" stroke-width=".65"/></pattern>
+<marker id="arr" orient="auto-start-reverse" refX="5" refY="3" markerWidth="7" markerHeight="6"><path d="M0 0L6 3L0 6Z" fill="#84dbcb"/></marker>
+<style>
+text{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#e5eff3;font-size:18px}
+.small{font-size:15px;fill:#b3c8d4} .label{font-size:16px;fill:#95ebd7;letter-spacing:1px}
+.big{font-weight:600;font-size:25px} .dim{fill:none;stroke:#84dbcb;stroke-width:1.4}
+.cross{stroke:#65abce;stroke-width:1.1;stroke-dasharray:12 5 2 5;fill:none}
+.body{fill:#1a3245;stroke:#d4e4ef;stroke-width:2}
+.hole{fill:#0b1420;stroke:#9ee6d6;stroke-width:1.8}
+</style></defs>
+<rect width="1120" height="720" fill="#0d1721"/>
+<rect x="24" y="91" width="1072" height="493" fill="url(#grid)" stroke="#344b5c"/>
+<text x="40" y="52" class="big">法兰 · 标称尺寸</text>
+<text x="1075" y="50" text-anchor="end" class="label">FT / FLANGE　 ·　 mm</text>
+<text x="49" y="124" class="small">01　正视</text><text x="683" y="124" class="small">02　右视</text>
+<path d="M640 92V584" stroke="#344b5c"/>
+<rect class="body" x="770.714" y="170.5" width="40.5714" height="355"/>
+<circle cx="333" cy="348" r="177.5" class="body"/>
+<circle cx="333" cy="348" r="136.929" class="cross"/>
+<circle class="hole" cx="333" cy="348" r="81.1429"/>
+<path class="cross" d="M327 348h12M333 342v12"/>
+<circle class="hole" cx="469.929" cy="348" r="13.9464"/>
+<path class="cross" d="M463.929 348h12M469.929 342v12"/>
+<circle class="hole" cx="429.823" cy="251.177" r="13.9464"/>
+<path class="cross" d="M423.823 251.177h12M429.823 245.177v12"/>
+<circle class="hole" cx="333" cy="211.071" r="13.9464"/>
+<path class="cross" d="M327 211.071h12M333 205.071v12"/>
+<circle class="hole" cx="236.177" cy="251.177" r="13.9464"/>
+<path class="cross" d="M230.177 251.177h12M236.177 245.177v12"/>
+<circle class="hole" cx="196.071" cy="348" r="13.9464"/>
+<path class="cross" d="M190.071 348h12M196.071 342v12"/>
+<circle class="hole" cx="236.177" cy="444.823" r="13.9464"/>
+<path class="cross" d="M230.177 444.823h12M236.177 438.823v12"/>
+<circle class="hole" cx="333" cy="484.929" r="13.9464"/>
+<path class="cross" d="M327 484.929h12M333 478.929v12"/>
+<circle class="hole" cx="429.823" cy="444.823" r="13.9464"/>
+<path class="cross" d="M423.823 444.823h12M429.823 438.823v12"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M770.714 197.125H811.286"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M770.714 225.018H811.286"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M770.714 237.23H811.286"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M770.714 265.123H811.286"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M770.714 266.857H811.286"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M770.714 334.054H811.286"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M770.714 361.946H811.286"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M770.714 429.143H811.286"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M770.714 430.877H811.286"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M770.714 458.77H811.286"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M770.714 470.982H811.286"/>
+<path stroke="#95b3c8" stroke-width="1.1" stroke-dasharray="5 4" d="M770.714 498.875H811.286"/>
+<path class="cross" d="M58 348H1030M333 155.5V542.5M791 155.5V542.5"/>
+<path class="dim" d="M155.5 525.5V570M510.5 525.5V570" opacity=".66"/>
+<path class="dim" d="M155.5 559H510.5" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text text-anchor="middle" class="label" x="333" y="551">Ø 140</text>
+<path class="dim" d="M770.714 525.5V570M811.286 525.5V570" opacity=".66"/>
+<path class="dim" d="M770.714 559H811.286" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text text-anchor="middle" class="label" x="791" y="551">t 16</text>
+<path class="dim" d="M811.286 170.5H971M811.286 525.5H971" opacity=".66"/>
+<path class="dim" d="M961 170.5V525.5" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="983" y="339" class="label">140</text>
+<text x="49" y="619" class="small">中心通孔</text><text x="49" y="650">Ø 64</text>
+<text x="317" y="619" class="small">安装通孔</text><text x="317" y="650">8 × Ø 11</text>
+<text x="687" y="619" class="small">环形安装孔</text><text x="687" y="650">分度圆 Ø 108　·　8 孔均布</text>
+<text x="49" y="693" class="small">参数示意　·　请以尺寸记录为准。未标注制造公差、材料与表面处理，不能据此直接生产。</text></svg>

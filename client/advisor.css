@@ -1,0 +1,1050 @@
+.adStart {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  margin: 0 18px 10px;
+  padding: 10px 12px;
+  background: linear-gradient(104deg, var(--ft-selected), var(--ft-raised));
+  color: var(--ft-accent);
+  border: 1px solid #385751;
+  border-radius: 8px;
+  flex: none;
+}
+.adStart span {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
+}
+.adStart small {
+  color: var(--ft-muted);
+  line-height: 1.4;
+  font-size: 12px;
+}
+.adStart:hover {
+  background: #284340;
+}
+.ftAdvisor {
+  color-scheme: dark;
+  padding: 0;
+  width: min(1080px, 95vw);
+  height: min(820px, 92dvh);
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  background: var(--ft-panel);
+  border: 1px solid #39424d;
+  border-radius: 12px;
+  margin: auto;
+  color: var(--ft-text);
+  font:
+    14px/1.6 system-ui,
+    sans-serif;
+  box-shadow: 0 30px 85px #0009;
+}
+.ftAdvisor[open] {
+  display: flex;
+  flex-direction: column;
+}
+.ftAdvisor::backdrop {
+  background: #05090eb5;
+  backdrop-filter: blur(3px);
+}
+.ftAdvisor :is(header, footer, nav),
+.adRow,
+.adCap,
+.adSwitch,
+.adTags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ftAdvisor :is(header, footer, nav) {
+  padding: 12px 22px;
+  flex: none;
+  justify-content: space-between;
+  background: var(--ft-raised);
+}
+.ftAdvisor header strong {
+  font-size: 16px;
+}
+.ftAdvisor header svg,
+.adCap span,
+.adRow > svg,
+.adSeq {
+  color: var(--ft-accent);
+}
+.ftAdvisor :is(button, a, .adLoad) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--ft-raised);
+  border: 1px solid #384451;
+  color: #d6dfec;
+  text-decoration: none;
+  border-radius: 7px;
+  padding: 7px 10px;
+  cursor: pointer;
+  font: 500 13px/1.35 system-ui;
+  min-height: 33px;
+  white-space: normal;
+}
+.ftAdvisor :is(button, a, .adLoad):hover:not(:disabled) {
+  background: #364452;
+  color: white;
+}
+.ftAdvisor :is(button[aria-pressed="true"], a) {
+  color: #9de6d5;
+  border-color: #406960;
+  background: var(--ft-selected);
+}
+.ftAdvisor button:disabled,
+.adStart:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.ftAdvisor :focus-visible,
+.adStart:focus-visible {
+  outline: 2px solid var(--ft-accent);
+  outline-offset: 2px;
+}
+.ftAdvisor button.adMain {
+  background: var(--ft-accent);
+  color: #122826;
+  border-color: var(--ft-accent);
+  font-weight: 650;
+  padding-inline: 16px;
+}
+.ftAdvisor button.adMain:hover:not(:disabled) {
+  background: #baf6e6;
+  color: #152424;
+}
+.ftAdvisor nav {
+  justify-content: start;
+  background: var(--ft-panel);
+  gap: 4px;
+  padding: 8px 20px;
+  border-block: 1px solid var(--ft-line);
+}
+.ftAdvisor nav small,
+.adEnd {
+  margin-left: auto;
+}
+.ftAdvisor nav button:not([aria-pressed="true"]) {
+  background: none;
+  border-color: transparent;
+}
+.ftAdvisor footer {
+  border-top: 1px solid var(--ft-line);
+}
+.ftAdvisor small,
+.adSeq {
+  font:
+    12px/1.5 system-ui,
+    sans-serif;
+  color: var(--ft-muted);
+}
+.ftAdvisor :is(p, h3, h4) {
+  margin: 12px 0;
+}
+.ftAdvisor p {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #b5c2d0;
+  overflow-wrap: anywhere;
+}
+.ftAdvisor h3 {
+  font-size: 19px;
+  font-weight: 600;
+}
+.ftAdvisor :is(input:not([hidden]), textarea, select, pre) {
+  box-sizing: border-box;
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  background: var(--ft-bg);
+  border: 1px solid #364352;
+  border-radius: 7px;
+  color: var(--ft-text);
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 10px;
+  margin: 10px 0;
+}
+.ftAdvisor :is(textarea, select, input) {
+  font: 14px/1.65 system-ui;
+}
+.ftAdvisor :is(.adCode, pre) {
+  font:
+    12px/1.65 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-height: 310px;
+  overflow: auto;
+  color: #c1d4ed;
+}
+.ftAdvisor textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+.ftAdvisor .adCode {
+  height: 205px;
+}
+.ftAdvisor .adWarn,
+.adError {
+  color: #f3c48a;
+}
+.adError {
+  background: #382e29;
+  padding: 8px 20px;
+  overflow-wrap: anywhere;
+  max-height: 90px;
+  overflow: auto;
+}
+.adGrid {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+}
+.adGrid section {
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+  min-width: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.adGrid section + section {
+  background: var(--ft-bg);
+  border-left: 1px solid var(--ft-line);
+}
+.adCap {
+  font-size: 13px;
+  color: #d1dde9;
+  font-weight: 550;
+  letter-spacing: 0.03em;
+}
+.adCap span,
+.adSeq {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--ft-accent);
+}
+.ftAdvisor .adRow + .adCap {
+  margin-top: 26px;
+}
+.ftAdvisor :is(.adSwitch, .adRow) + .adRow {
+  margin-top: 9px;
+}
+.adSwitch {
+  margin-top: 10px;
+}
+.adSwitch button {
+  flex: 1;
+}
+.ftAdvisor article {
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid var(--ft-line);
+  background: var(--ft-raised);
+  margin: 12px 0;
+}
+.ftAdvisor details {
+  font-size: 13px;
+  margin-top: 13px;
+}
+.ftAdvisor summary {
+  cursor: pointer;
+  color: var(--ft-accent);
+}
+.ftAdvisor .adTags span {
+  color: #9ed8cd;
+  background: var(--ft-selected);
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.ftAdvisor .adItem,
+.ftAdvisor .adIntro button {
+  margin: 4px 0;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 11px 12px;
+  font-weight: 500;
+  background: var(--ft-raised);
+  border-color: var(--ft-line);
+}
+.ftAdvisor .adItem[aria-pressed="true"] {
+  background: var(--ft-selected);
+  border-color: #447468;
+}
+.adIntro {
+  padding: 24px 6px 4px;
+}
+.adIntro > svg {
+  width: 34px;
+  height: 34px;
+  color: var(--ft-accent);
+}
+.ftAdvisor .adIntro button svg {
+  margin-left: auto;
+}
+.adLog small {
+  display: block;
+  margin-top: 6px;
+}
+.ftAdvisor svg,
+.adStart svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  stroke-width: 1.7;
+}
+@media (max-width: 720px) {
+  .ftAdvisor {
+    width: 98vw;
+    height: 96dvh;
+    border-radius: 11px;
+  }
+  .adGrid {
+    display: block;
+    overflow: auto;
+  }
+  .adGrid section {
+    padding: 14px;
+    overflow: visible;
+  }
+  .adGrid section + section {
+    border: none;
+    border-top: 1px solid var(--ft-line);
+  }
+  .ftAdvisor :is(header, footer, nav) {
+    padding: 8px 10px;
+  }
+  .ftAdvisor nav small,
+  .ftAdvisor header small {
+    display: none;
+  }
+  .ftAdvisor nav button {
+    padding: 6px;
+    flex: 1;
+    font-size: 12px;
+  }
+  .ftAdvisor nav button svg {
+    display: none;
+  }
+  .ftAdvisor .adIntro {
+    padding-top: 10px;
+  }
+  .ftAdvisor header strong {
+    font-size: 14px;
+  }
+  .ftAdvisor .adRow {
+    gap: 6px;
+  }
+  .ftAdvisor .adRow > small {
+    font-size: 11px;
+  }
+}
+
+.ftAdvisor .adGrid section {
+  border-radius: 0;
+  border: 0;
+}
+.ftAdvisor .adGrid section + section {
+  border-left: 1px solid var(--ft-line);
+}
+.ftAdvisor .adMeasure {
+  padding: 12px;
+  background: var(--ft-selected);
+  color: #adead9;
+  border-radius: 7px;
+}
+.ftAdvisor .adForm {
+  background: var(--ft-raised);
+  border: 1px solid var(--ft-line);
+  border-radius: 7px;
+  padding: 10px 12px;
+}
+.ftAdvisor .adForm summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a3e4d6;
+}
+.ftAdvisor .adForm form {
+  display: grid;
+  gap: 4px;
+  margin: 14px 0 0;
+}
+.ftAdvisor .adForm input,
+.ftAdvisor .adForm select {
+  margin: 4px 0 7px;
+  padding: 6px 8px;
+}
+.ftAdvisor .adForm label {
+  display: block;
+  color: #cbd5e2;
+}
+.ftAdvisor .adForm button {
+  color: #a3e4d6;
+  margin: 4px 0;
+}
+.ftAdvisor .adLoad {
+  white-space: nowrap;
+}
+
+.ftAdvisor .adIntro > svg {
+  width: 34px;
+  height: 34px;
+}
+.ftAdvisor .adRow > * {
+  max-width: 100%;
+}
+.ftAdvisor {
+  overscroll-behavior: contain;
+  isolation: isolate;
+  overflow-wrap: anywhere;
+}
+.ftAdvisor :is(header, nav, footer) {
+  background: var(--ft-panel);
+  height: auto;
+  min-width: 0;
+  white-space: normal;
+  overflow: visible;
+}
+.ftAdvisor header {
+  border: 0;
+  flex-wrap: nowrap;
+  padding-block: 14px;
+}
+.ftAdvisor header .adRow {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.ftAdvisor header .adRow strong {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.ftAdvisor header small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.ftAdvisor header button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  flex: none;
+}
+.ftAdvisor header button svg {
+  color: var(--ft-muted);
+}
+.ftAdvisor nav {
+  border-top: none;
+  padding-top: 0;
+}
+.ftAdvisor nav button {
+  padding: 7px 13px;
+  font-weight: 550;
+}
+.ftAdvisor nav button[aria-pressed="true"] {
+  background: var(--ft-selected);
+  color: var(--ft-accent);
+  border-color: transparent;
+}
+.ftAdvisor footer {
+  background: var(--ft-raised);
+  flex-wrap: nowrap;
+}
+.ftAdvisor footer button {
+  flex: none;
+}
+.ftAdvisor .adGrid > section:first-child {
+  background: var(--ft-panel);
+}
+.ftAdvisor .adGrid > section {
+  scroll-padding-top: 10px;
+}
+.ftAdvisor .adFilters {
+  position: sticky;
+  top: -20px;
+  z-index: 1;
+  background: var(--ft-panel);
+  border-bottom: 1px solid var(--ft-line);
+  padding: 10px 0;
+  margin: -10px 0 8px;
+}
+.ftAdvisor .adFilters .adRow {
+  gap: 6px;
+}
+.ftAdvisor .adFilters button {
+  padding: 5px 8px;
+  min-height: 30px;
+  font-size: 12px;
+}
+.ftAdvisor .adFilters > small {
+  display: block;
+  margin-top: 10px;
+}
+.ftAdvisor .adSearch {
+  position: relative;
+  margin: 10px 0;
+}
+.ftAdvisor .adSearch svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: var(--ft-muted);
+  pointer-events: none;
+}
+.ftAdvisor .adSearch input[type="search"] {
+  margin: 0;
+  padding: 7px 10px 7px 34px;
+}
+.ftAdvisor .adItem {
+  display: flex;
+  gap: 10px;
+  min-height: 42px;
+  background: transparent;
+  border-color: transparent;
+  padding: 9px 10px;
+}
+.ftAdvisor .adItem > small {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.ftAdvisor .adItem[aria-pressed="true"] small {
+  color: var(--ft-accent);
+}
+.ftAdvisor .adItem.adLog {
+  border-radius: 0;
+  margin: 0;
+  border-bottom-color: var(--ft-line);
+  padding-block: 13px;
+}
+.ftAdvisor .adItem.adLog[aria-pressed="true"] {
+  border-radius: 7px;
+  border-color: transparent;
+}
+.ftAdvisor .adItem:focus-visible {
+  outline-offset: -2px;
+}
+.ftAdvisor .adError,
+.ftAdvisor .adFeedback,
+.ftAdvisor .adPlan {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  font-size: 13px;
+}
+.ftAdvisor .adWaiting {
+  padding: 20px;
+  flex: 1;
+}
+.ftAdvisor .adFeedback {
+  padding: 8px 22px;
+  background: var(--ft-selected);
+  color: var(--ft-accent);
+}
+.ftAdvisor .adPlan {
+  color: #f2c98f;
+  line-height: 1.55;
+}
+.ftAdvisor .adPlan[data-state="matched"] {
+  color: var(--ft-accent);
+}
+.ftAdvisor .adSwitch {
+  padding: 3px;
+  background: var(--ft-bg);
+  border: 1px solid var(--ft-line);
+  border-radius: 10px;
+  gap: 3px;
+}
+.ftAdvisor .adSwitch button:not([aria-pressed="true"]) {
+  background: none;
+  border-color: transparent;
+  color: var(--ft-muted);
+}
+.ftAdvisor .adSwitch button[aria-pressed="true"] {
+  background: var(--ft-raised);
+  color: var(--ft-text);
+  border-color: var(--ft-line);
+  box-shadow: 0 2px 4px #0002;
+}
+.ftAdvisor .adSwitch button:focus-visible {
+  outline-offset: -2px;
+}
+.ftAdvisor :is(.adCap, h4) {
+  color: var(--ft-text);
+  font-size: 14px;
+  font-weight: 560;
+}
+.ftAdvisor .adCap span,
+.ftAdvisor .adSeq {
+  font:
+    550 12px/1.5 ui-monospace,
+    monospace;
+}
+.ftAdvisor .adDetail h4 {
+  margin-top: 22px;
+}
+.ftAdvisor h3 {
+  line-height: 1.45;
+}
+.ftAdvisor article {
+  background: var(--ft-panel);
+}
+.ftAdvisor article p {
+  margin: 8px 0;
+}
+.ftAdvisor article details {
+  padding-top: 10px;
+  border-top: 1px solid var(--ft-line);
+}
+.ftAdvisor summary {
+  line-height: 1.65;
+}
+.ftAdvisor .adForm summary svg:last-child {
+  transition: transform 0.14s ease;
+}
+.ftAdvisor .adForm[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.ftAdvisor .adForm form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+.ftAdvisor .adForm form > * {
+  grid-column: 1/-1;
+  min-width: 0;
+  margin: 0;
+}
+.ftAdvisor .adForm label.adCompact {
+  grid-column: auto;
+}
+.ftAdvisor .adForm form button {
+  margin-top: 6px;
+  background: var(--ft-selected);
+  color: var(--ft-accent);
+  border-color: #43685e;
+}
+.ftAdvisor .adForm form [role="alert"] {
+  color: #f3c48a;
+}
+.ftAdvisor .adGrid:has(.adFilters) > section:first-child {
+  scroll-padding-top: 180px;
+}
+@media (max-width: 940px) {
+  .ftAdvisor .adForm label.adCompact {
+    grid-column: 1/-1;
+  }
+  .ftAdvisor .adFilters {
+    position: static;
+  }
+  .ftAdvisor .adGrid:has(.adFilters) > section:first-child {
+    scroll-padding-top: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .ftAdvisor {
+    width: 100vw;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+  }
+  .ftAdvisor nav {
+    flex-wrap: nowrap;
+  }
+  .ftAdvisor nav button {
+    white-space: nowrap;
+    padding: 8px 6px;
+    min-height: 38px;
+  }
+  .ftAdvisor footer {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .ftAdvisor footer button {
+    min-height: 40px;
+  }
+  .ftAdvisor .adGrid {
+    overscroll-behavior: contain;
+  }
+  .ftAdvisor .adGrid section + .adDetail {
+    border: 0;
+    border-top: 1px solid var(--ft-line);
+  }
+  .ftAdvisor .adGrid:has(.adFilters) > section:first-child {
+    max-height: 38dvh;
+    overflow: auto;
+    padding-top: 8px;
+  }
+  .ftAdvisor .adGrid:has(.adFilters) .adFilters {
+    margin: 0;
+    padding-top: 0;
+  }
+  .ftAdvisor .adGrid:has(.adFilters) .adFilters button {
+    min-height: 34px;
+  }
+  .ftAdvisor :is(input:not([hidden]), select, textarea) {
+    font-size: 16px;
+  }
+  .ftAdvisor .adGrid:not(:has(.adFilters)) section {
+    min-width: 0;
+  }
+  .ftAdvisor .adForm label.adCompact {
+    grid-column: auto;
+  }
+}
+@media (max-width: 370px) {
+  .ftAdvisor nav button {
+    padding: 6px 3px;
+  }
+  .ftAdvisor .adForm label.adCompact {
+    grid-column: 1/-1;
+  }
+  .ftAdvisor footer small {
+    font-size: 11px;
+  }
+}
+.ftAdvisor input[hidden] {
+  display: none;
+}
+.ftAdvisor .adFilters .adRow {
+  gap: 4px;
+}
+@media (max-width: 720px) {
+  .ftAdvisor .adFilters .adRow {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ftAdvisor .adFilters .adRow button {
+    flex: none;
+    white-space: nowrap;
+    padding-inline: 6px;
+  }
+  .ftAdvisor .adGrid:has(.adFilters) > section:first-child {
+    max-height: min(36dvh, 292px);
+  }
+}
+/* Start with a production workflow or a single guided check. */
+.ftAdvisor .adIntro {
+  padding: 0;
+}
+.ftAdvisor .adIntro h3 {
+  font-size: 18px;
+  margin: 14px 0;
+}
+.ftAdvisor .adIntro h4 {
+  margin: 20px 0 10px;
+}
+.adPaths,
+.adQuick {
+  display: grid;
+  gap: 9px;
+}
+.adQuick {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ftAdvisor .adIntro :is(.adPaths, .adQuick) button {
+  margin: 0;
+  gap: 13px;
+  padding: 13px 15px;
+  min-height: 65px;
+  border: 1px solid var(--ft-line);
+  background: var(--ft-surface, #1b2028);
+  border-radius: var(--ft-card);
+}
+.ftAdvisor .adIntro :is(.adPaths, .adQuick) button:hover {
+  border-color: #497568;
+  background: var(--ft-selected);
+}
+.ftAdvisor .adIntro :is(.adPaths, .adQuick) button svg:last-child {
+  color: var(--ft-muted);
+}
+.ftAdvisor .adIntro .adPaths button > svg:first-child {
+  width: 33px;
+  height: 33px;
+  padding: 8px;
+  margin: 0;
+  border-radius: 9px;
+  background: var(--ft-selected);
+  color: var(--ft-accent);
+}
+.ftAdvisor .adIntro .adPaths button:nth-child(2) > svg:first-child {
+  color: var(--ft-warn);
+  background: #3a3024;
+}
+.ftAdvisor .adIntro .adPaths button:nth-child(3) > svg:first-child {
+  color: var(--ft-blue);
+  background: #243347;
+}
+.ftAdvisor .adIntro .adPaths button:nth-child(4) > svg:first-child {
+  color: var(--ft-violet);
+  background: #312943;
+}
+.ftAdvisor .adIntro .adPaths b {
+  font-size: 14px;
+  font-weight: 560;
+}
+.ftAdvisor .adIntro small,
+.adRecovery b {
+  display: block;
+  margin-top: 4px;
+}
+.ftAdvisor .adQuick button {
+  font-size: 13px;
+}
+.ftAdvisor .adHint {
+  font-size: 12px;
+  margin: 8px 0 14px;
+  line-height: 1.7;
+}
+.ftAdvisor .adLocal,
+.ftAdvisor .adRecovery,
+.ftAdvisor .adCoverage,
+.ftAdvisor .adMissing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  background: var(--ft-raised);
+  border-radius: var(--ft-field);
+  font-size: 13px;
+}
+.ftAdvisor .adRecovery {
+  margin-bottom: 16px;
+}
+.ftAdvisor .adRecovery span {
+  flex: 1;
+  min-width: 0;
+}
+.ftAdvisor .adRecovery b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ftAdvisor .adRecovery button {
+  flex: none;
+}
+.ftAdvisor .adLocal {
+  align-items: flex-start;
+  margin-top: 20px;
+  background: var(--ft-soft);
+  padding: 15px;
+}
+.ftAdvisor .adLocal svg {
+  color: var(--ft-accent);
+  margin-top: 3px;
+}
+.ftAdvisor .adLocal p {
+  font-size: 12px;
+  margin: 5px 0 0;
+}
+.ftAdvisor .adCoverage {
+  background: none;
+  padding: 0;
+}
+.ftAdvisor .adCoverage button,
+.ftAdvisor .adMissing button {
+  font-size: 12px;
+  min-height: 30px;
+  padding: 5px 8px;
+  flex: none;
+}
+.ftAdvisor .adCoverage progress {
+  min-width: 32px;
+  flex: 1;
+  height: 5px;
+  border: none;
+  border-radius: 3px;
+  overflow: hidden;
+  appearance: none;
+  accent-color: var(--ft-accent);
+  background: var(--ft-line);
+}
+.adCoverage progress::-webkit-progress-bar {
+  background: var(--ft-line);
+}
+.adCoverage progress::-webkit-progress-value {
+  background: var(--ft-accent);
+}
+.ftAdvisor .adMissing {
+  background: none;
+  padding: 0;
+  margin-top: 9px;
+}
+.ftAdvisor .adMissing button {
+  margin-left: auto;
+  background: var(--ft-selected);
+  color: var(--ft-accent);
+  border-color: #3a5f59;
+}
+.ftAdvisor .adMissing p {
+  margin: 0;
+  font-size: 12px;
+}
+.ftAdvisor .adPlan {
+  min-height: 0;
+}
+.ftAdvisor .adForm {
+  background: var(--ft-soft);
+  border-radius: var(--ft-card);
+  padding: 12px;
+}
+.ftAdvisor .adForm form > .adGroup {
+  margin-top: 7px;
+  border-top: 1px solid var(--ft-line);
+  padding: 10px 0 4px;
+  font-size: 13px;
+  color: var(--ft-text);
+}
+.ftAdvisor .adForm form > .adGroup:first-child {
+  margin-top: 0;
+}
+.ftAdvisor .adForm input[aria-invalid="true"] {
+  border-color: #f5a68a;
+}
+.ftAdvisor .adForm form [role="alert"] {
+  display: block;
+  color: #ffc4ae;
+  font-size: 12px;
+  margin: 4px 0 10px;
+}
+@media (max-width: 860px) {
+  .ftAdvisor .adQuick {
+    grid-template-columns: 1fr;
+  }
+  .ftAdvisor .adIntro :is(.adQuick, .adPaths) button {
+    padding: 10px;
+    gap: 9px;
+  }
+  .ftAdvisor .adLocal {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .ftAdvisor .adMatch .adPrompt {
+    min-height: 70px;
+    height: 70px;
+  }
+  .ftAdvisor .adMatch .adIntro h3 {
+    margin: 8px 0 12px;
+    font-size: 16px;
+  }
+  .ftAdvisor .adMatch > .adIntro button {
+    padding: 10px;
+  }
+  .ftAdvisor .adMatch .adCap {
+    font-size: 13px;
+  }
+  .ftAdvisor .adMatch .adHint {
+    margin-block: 6px;
+  }
+}
+
+.ftAdvisor .adLookup > input[type="search"] {
+  padding-right: 40px;
+}
+.ftAdvisor .adLookup input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.ftAdvisor .adLookup button {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  min-width: 32px;
+  padding: 5px;
+  background: transparent;
+  border: none;
+}
+.ftAdvisor .adLookup button svg {
+  position: static;
+  transform: none;
+}
+.ftAdvisor .adLookup:focus-within > svg,
+.ftAdvisor .adLookup button:hover svg,
+.ftAdvisor .adCapability .adCap svg {
+  color: var(--ft-accent);
+}
+.ftAdvisor .adMatchCount {
+  font-variant-numeric: tabular-nums;
+}
+.ftAdvisor .adMatchCount > span {
+  float: right;
+  color: var(--ft-muted);
+}
+.ftAdvisor .adCapability:focus-visible {
+  outline-offset: -3px;
+}
+.ftAdvisor .adChecks {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 16px;
+  padding-block: 16px;
+  margin: 20px 0 16px;
+  border-block: 1px solid var(--ft-line);
+  color: var(--ft-text);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.ftAdvisor .adChecks dt {
+  color: var(--ft-muted);
+}
+.ftAdvisor .adChecks dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ftAdvisor .adChecks .adWarn {
+  color: var(--ft-warn);
+}
+.ftAdvisor .adExample {
+  border-top: 1px solid var(--ft-line);
+  padding-top: 8px;
+  overflow-wrap: anywhere;
+}
+.ftAdvisor .adExample summary {
+  padding: 8px 0;
+  color: var(--ft-muted);
+}
+.ftAdvisor .adExample summary:hover {
+  color: var(--ft-accent);
+}
+@media (pointer: coarse), (max-width: 940px) {
+  .ftAdvisor .adMatchCount > span {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .ftAdvisor .adCapability h3 {
+    margin: 9px 0;
+    font-size: 17px;
+  }
+  .ftAdvisor .adCapability h3 + p {
+    margin-block: 8px;
+  }
+  .ftAdvisor .adChecks {
+    margin: 12px 0;
+    padding-block: 10px;
+    gap: 6px 12px;
+  }
+  .ftAdvisor .adCapability .adRow button {
+    min-height: 40px;
+  }
+}

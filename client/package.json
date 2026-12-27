@@ -1,0 +1,21 @@
+{
+  "name": "frametrace-studio",
+  "version": "8.6.0-rc.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build --outDir release"
+  },
+  "dependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.180.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "lucide-react": "^0.548.0",
+    "meshoptimizer": "0.22.0",
+    "three": "^0.180.0",
+    "typescript": "^5.9",
+    "vite": "^7.3"
+  }
+}
