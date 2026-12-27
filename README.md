@@ -1,24 +1,29 @@
----
-license: mit
-tags:
-  - technical-visualization
-  - industrial-design
-  - computer-aided-design
-  - video-editing
-  - local-first
----
+<p align="center"><a href="docs/showcase.md"><img src="assets/frametrace-hero.png" alt="FrameTrace · 镜证 — a dimensioned flange, three anonymous candidates and a four-track edit" width="100%"></a></p>
 
-# FrameTrace Studio · 镜证
+<p align="center">
+  <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/actions/workflows/ci.yml"><img alt="Studio checks" src="https://github.com/ChrisChen667788/FrameTrace-Studio/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-67dbc7?style=flat"></a>
+  <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases"><img alt="Source preview 8.6.0 RC2" src="https://img.shields.io/badge/source_preview-8.6.0_rc.2-8dcaff"></a>
+</p>
 
-把工程参数、图纸和技术资料变成可核对的三维模型、动画与技术讲解。镜证是一款本地优先的开源技术可视化 Agent。
+<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a>　 /　<a href="#本机启动">本机启动</a> · <a href="docs/showcase.md">操作图解</a> · <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases/download/v8.6.0-rc.2/FrameTrace-heat-exchanger.mp4">24 秒样片</a> · <a href="CONTRIBUTING.md">参与开发</a></p>
 
-**8.6.0-rc.2 · 源码预览**  |  [工业工程](docs/industrial.md) · [资料成片](docs/film.md) · [经验助手](docs/advisor.md) · [三家同题](frametrace/art_review/README.md) · [服务配置](docs/pipeline-registry.md)
+# 镜证 FrameTrace Studio
 
-FrameTrace is a local-first technical visualization agent. Inspect a part, turn source material into editable shots and review changes by revision. This repository contains application source code and synthetic examples. No weights are distributed.
+**把设备参数和技术资料做成能核对、能改稿的三维模型与讲解视频。**
 
-## 本机运行
+镜证是面向工程师、技术方案团队和动画制作者的本地开源可视化 Agent。客户改了一处工况，你可以沿着原文找到对应的镜头、检查计算和旁白，再生成新修订。几何尺寸、模型、镜头、旁白和知识依据分别保存，便于交接。
 
-在 macOS 上准备 Python 3.12、uv、Node.js 22.14 或更高、FFmpeg 与 ffprobe、中文字体和支持 WebGL 2 的浏览器。首次安装需要网络。已安装依赖后可在本机使用三个内置示例，无需云模型密钥。
+| 想先做什么 | 从这里开始 | 可以检查什么 |
+| --- | --- | --- |
+| 看懂设备部件 | [连接法兰参数](examples/industrial/flange.json) · [尺寸图](examples/industrial/flange.svg) | 8 个孔、孔径 11 mm，1 号与 5 号孔心距 108 mm |
+| 讲清一段工艺 | [逆流换热与四轨精剪](docs/showcase.md#改一镜) | 在同一时码核对镜头、对象、旁白和依据 |
+| 选一张合适的配景 | [三家同题](frametrace/art_review/README.md) | Codex Image、Seedream、MiniMax 共用委托，匿名评分，平局保留原稿 |
+| 找到合适的制作流程 | [经验助手](docs/advisor.md) | 核对矿业设备转向、电力用量、金融流程或数据片中的统计口径 |
+
+## 本机启动
+
+建议从 macOS 开始。准备 Python 3.12、[uv](https://docs.astral.sh/uv/)、Node.js 22.18+ 或 24 LTS、FFmpeg 和 ffprobe、中文字体及支持 WebGL 2 的浏览器。首次安装需联网下载依赖。**体验内置样例无需模型密钥。**
 
 ```sh
 git clone https://github.com/ChrisChen667788/FrameTrace-Studio.git
@@ -28,16 +33,23 @@ uv sync --locked --python 3.12
 .venv/bin/python -m uvicorn frametrace.app:app --host 127.0.0.1 --port 8826
 ```
 
-打开 [本机工作台](http://127.0.0.1:8826/)。首次启动生成两个示例零件和一段换热原理短片，可在启动前设置 `FT_DEMO_BUILDS=manual` 改为按需生成。用 `FT_HOME` 指定项目目录。关闭服务前请等待生成任务结束。
+打开 [127.0.0.1:8826](http://127.0.0.1:8826/)。首次启动会准备两件零件和一段短片。可在启动前设置 `FT_DEMO_BUILDS=manual` 按需生成，用 `FT_HOME` 指定独立工作目录。出现问题请看[本地排查步骤](docs/showcase.md#启动排查)。
 
 ## 第一件作品
 
-1. 打开连接法兰，进入工业工程的孔位页，选孔 1 设为基准，再选孔 5。内置样件的孔心距应为 108 mm。
-2. 在三维视图聚焦画布，按 X、Y、Z 观察三个方向。按住 Shift 反向观察，按 Home 复位。
-3. 打开逆流换热原理示例，修改工况并检查受影响的镜头。在精剪页核对画面、旁白与字幕，导出成片和工程。
+在「连接法兰 → 工业工程 → 孔位」选孔 1 作基准，再选孔 5。将 108 mm 与图上分度圆直径对照。聚焦三维画布后按 `X`、`Y`、`Z` 切换观察方向，按 `Home` 回到默认机位。
 
-## 使用边界
+[![连接法兰的标称尺寸和三维视图](assets/workbench.png)](docs/industrial.md)
 
-当前面向单用户本机运行，每个项目目录只开一个服务进程。请勿将本地服务暴露到公网。图纸直接导入限镜证生成的 SVG 或参数 JSON。模型回读是标称值，实物量测与制造审核另行完成。Blender 和外部生成服务按需配置，使用第三方服务前请核对素材授权、传输范围与费用。
+打开「逆流换热原理 → 精剪制作 → 四轨剪辑」，在同一帧检查屏幕数字、讲稿和推导。将工况变化保存在新修订里，复核后再交付。
 
-[MIT](LICENSE) 适用于本项目原创代码。第三方软件和素材遵循各自许可，见 [依赖声明](THIRD_PARTY.txt)。
+[![四条轨道在同一播放头位置上的对应关系](assets/timeline.png)](docs/film.md)
+
+## 部署与能力范围
+
+- **本地优先**　一个工作目录只开一个服务进程。仅绑定本机回环地址。多用户上线前需另行设计身份与隔离。不要公开本机端口。
+- **可换服务**　[工序和端点配置](docs/pipeline-registry.md)区分本机、内网和云端。外部生成需另配连接器、授权和预算。此仓库提供应用源码与合成样例，不附模型权重或云服务额度。
+- **工程复核**　[工业工程](docs/industrial.md)可读镜证 SVG 和参数 JSON。示例按标称值校验。任意扫描图自动建模、实物精度与制造签字均需另行验证。
+- **交接**　[资料成片](docs/film.md) · [双人复核](docs/handoff.md) · [服务回执](docs/meter-recovery.md) · [版本记录](CHANGELOG.md) · [安全报告](SECURITY.md)
+
+[MIT](LICENSE) 适用于项目原创代码。第三方软件及素材各自遵循原有许可，见[依赖说明](THIRD_PARTY.txt)。

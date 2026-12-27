@@ -1,0 +1,25 @@
+name: "问题复现 / Bug"
+description: "报告可重复出现的问题 / Report a reproducible problem"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "请仅用合成数据，勿上传客户资料或凭据。Use synthetic data only. [私密安全报告 / Security](https://github.com/ChrisChen667788/FrameTrace-Studio/security/advisories/new)"
+  - type: textarea
+    id: field0
+    attributes:
+      label: "平台、浏览器、版本 / Environment"
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "最小复现步骤与合成输入 / Reproduction"
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "预期与实际结果 / Expected and observed"
+    validations:
+      required: true

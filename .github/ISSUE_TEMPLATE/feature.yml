@@ -1,0 +1,25 @@
+name: "功能提案 / Feature"
+description: "描述希望改进的工程或创作流程 / Improve a workflow"
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "请仅用合成数据，勿上传客户资料或凭据。Use synthetic data only. [私密安全报告 / Security](https://github.com/ChrisChen667788/FrameTrace-Studio/security/advisories/new)"
+  - type: textarea
+    id: field0
+    attributes:
+      label: "用户与任务 / Task"
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "当前障碍 / Current friction"
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "可复核的验收示例 / Acceptance example"
+    validations:
+      required: true
