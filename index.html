@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1015">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="镜证是一款本地开源的工程可视化工作台。在三维模型中核对零件尺寸，沿着技术资料修改镜头、旁白和讲解视频。">
+  <title>镜证 FrameTrace Studio · 工程可视化工作台</title>
+  <link rel="canonical" href="https://chrischen667788.github.io/FrameTrace-Studio/">
+  <link rel="icon" href="assets/frametrace-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/frametrace-mark.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://chrischen667788.github.io/FrameTrace-Studio/">
+  <meta property="og:title" content="镜证 FrameTrace Studio · 工程可视化工作台">
+  <meta property="og:description" content="从设备参数到三维模型，从技术资料到可改稿的讲解视频。在本机体验 8.6 RC2 源码预览。">
+  <meta property="og:image" content="https://chrischen667788.github.io/FrameTrace-Studio/assets/frametrace-social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="镜证的三维法兰模型、候选图与四轨剪辑工作区">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://chrischen667788.github.io/FrameTrace-Studio/assets/frametrace-social.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.7a.8.8 0 0 1 1.2-.7l12 7.3a.8.8 0 0 1 0 1.4L8.2 20a.8.8 0 0 1-1.2-.7Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="model" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12m9-5-9 5-9-5m5-2.8 9 5"/></symbol>
+  <symbol id="tracks" viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="5" rx="1"/><rect x="8" y="14" width="13" height="5" rx="1"/><path d="M17 7.5h4m-18 9h2M11 2v20"/></symbol>
+  <symbol id="compare" viewBox="0 0 24 24"><path d="M9 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m6 0h5a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-5M12 2v20M2 16l5-5 2 2m6 2 3-3 4 4"/><circle cx="17" cy="8.5" r="1"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+</svg>
+<div class="page">
+  <header>
+    <div class="brand"><img width="33" height="33" alt="" src="assets/frametrace-mark.svg">FrameTrace<span class="studio">Studio</span><span class="name" lang="zh-CN">镜证</span></div>
+    <nav aria-label="项目" data-en-label="Project">
+      <a class="release" href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases/tag/v8.6.0-rc.2" target="_blank" rel="noopener noreferrer"><span data-en="Release notes">版本说明</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a href="https://github.com/ChrisChen667788/FrameTrace-Studio" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#code"/></svg>GitHub</a>
+      <button id="language" type="button" aria-label="Switch to English" lang="en">EN</button>
+    </nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="headline">
+      <a class="version" href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases/tag/v8.6.0-rc.2" target="_blank" rel="noopener noreferrer"><b>8.6 RC2</b><span data-en="Source preview">源码预览</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+      <h1 id="headline"><span data-en="Engineering,">把工程细节</span><span data-en="in plain view.">讲清楚。</span></h1>
+      <p class="lead" data-en="Build 3D parts and technical videos. When the specs change, check the source and revise each shot and line of narration.">按参数建三维模型，把资料做成讲解视频。工况变化时，逐镜核对技术原文与旁白。</p>
+      <div class="actions">
+        <a class="primary action" id="run" href="https://github.com/ChrisChen667788/FrameTrace-Studio#本机启动"><svg aria-hidden="true"><use href="#terminal"/></svg><span data-en="Run locally">本机运行</span></a>
+        <button class="action" type="button" id="watch" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#play"/></svg><span data-en="Watch demo">播放样片</span><span class="duration">0:24</span></button>
+      </div>
+      <p class="scope" data-en="Offline examples after setup. No API key needed.">首次安装需联网，离线样例无需模型密钥。</p>
+    </section>
+    <section class="gallery" aria-label="工作台截图" data-en-label="Studio screenshots">
+      <div class="controls">
+        <div role="tablist" aria-label="切换界面" data-en-label="Choose a view">
+          <button type="button" id="view-model" role="tab" aria-selected="true" aria-controls="studio"><svg aria-hidden="true"><use href="#model"/></svg><span data-en="3D model">三维建模</span></button>
+          <button type="button" id="view-timeline" role="tab" aria-selected="false" tabindex="-1" aria-controls="studio"><svg aria-hidden="true"><use href="#tracks"/></svg><span data-en="Timeline">四轨剪辑</span></button>
+          <button type="button" id="view-art" role="tab" aria-selected="false" tabindex="-1" aria-controls="studio"><svg aria-hidden="true"><use href="#compare"/></svg><span data-en="Art review">配景评审</span></button>
+        </div>
+        <button type="button" id="expand-view" class="icon" aria-label="放大截图" data-en-label="Enlarge screenshot" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+      </div>
+      <div role="tabpanel" id="studio" aria-labelledby="view-model">
+        <button type="button" id="preview" aria-haspopup="dialog" aria-describedby="caption">
+          <img src="assets/workbench.png" width="1440" height="940" fetchpriority="high" alt="放大连接法兰的三维视图和尺寸面板">
+        </button>
+        <div class="caption"><span class="count" aria-hidden="true"><b id="index">01</b> / 03</span><span id="caption" aria-live="polite" aria-atomic="true">连接法兰 · 核对 1 号与 5 号孔的 108 mm 中心距。</span></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span data-en="Open source · Single user · Chinese UI · Nominal sizes">本地开源　/　单人使用　/　仅核对标称尺寸</span>
+    <div>
+      <a id="guide" href="https://github.com/ChrisChen667788/FrameTrace-Studio/blob/main/docs/showcase.md" target="_blank" rel="noopener noreferrer"><span data-en="Quick guide">操作图解</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/issues" target="_blank" rel="noopener noreferrer"><span data-en="Feedback">反馈问题</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT<svg aria-hidden="true"><use href="#external"/></svg></a>
+    </div>
+  </footer>
+</div>
+<dialog id="install" aria-labelledby="install-title">
+  <div class="dialog-head">
+    <h2 id="install-title" data-en="Run FrameTrace locally">在本机运行镜证</h2>
+    <button class="icon dismiss" type="button" aria-label="关闭" data-en-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <div class="dialog-body">
+    <p data-en="Start on macOS. Install Python 3.12, uv, Node.js 22.18+ or 24 LTS, FFmpeg with ffprobe, Chinese fonts and a WebGL 2 browser. Setup needs an internet connection.">建议使用 macOS。先准备 Python 3.12、uv、Node.js 22.18+ 或 24 LTS、FFmpeg 和 ffprobe、中文字体及支持 WebGL 2 的浏览器。首次安装需联网。</p>
+    <div class="shell">
+      <div><span data-en="Terminal · macOS">终端 · macOS</span><button id="copy-command" type="button"><svg aria-hidden="true"><use href="#copy"/></svg><span data-en="Copy commands">复制命令</span></button></div>
+      <pre><code id="commands">git clone https://github.com/ChrisChen667788/FrameTrace-Studio.git
+cd FrameTrace-Studio
+uv sync --locked --python 3.12
+(cd client &amp;&amp; npm ci &amp;&amp; npm run build)
+.venv/bin/python -m uvicorn frametrace.app:app --host 127.0.0.1 --port 8826</code></pre>
+    </div>
+    <div id="status" role="status"></div>
+    <p data-en="Once the server starts, open the local app and select the flange or heat exchanger. The interface is in Chinese. Run one process per workspace and keep the port private. External generation requires separate access and budget.">启动成功后打开本机工作台，选择「连接法兰」或「逆流换热原理」。一个工作目录只开一个进程，不要公开本机端口。外部生成需另配权限与预算。</p>
+    <div class="install-links">
+      <a class="primary action" href="http://127.0.0.1:8826/" target="_blank" rel="noopener noreferrer"><span data-en="Open 127.0.0.1:8826">打开 127.0.0.1:8826</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/blob/main/docs/showcase.md#启动排查" target="_blank" rel="noopener noreferrer"><span data-en="Troubleshooting (中文)">启动排查</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+    </div>
+  </div>
+</dialog>
+<dialog id="film" class="media" aria-labelledby="film-title">
+  <div class="dialog-head">
+    <h2 id="film-title" data-en="Counterflow heat exchange · Silent demo">逆流换热原理 · 无声样片</h2>
+    <button class="icon dismiss" type="button" aria-label="关闭" data-en-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <video controls playsinline muted preload="none" controlslist="nodownload" aria-labelledby="film-title" aria-describedby="synopsis"></video>
+  <p id="synopsis" data-en="Worked example · At a flow heat capacity of 1 kW/K, 20 kW of heat raises the cold stream from 30 °C to 50 °C.">示例工况 · 冷侧热容流率为 1 kW/K，吸收 20 kW 热量，温度由 30 °C 升至 50 °C。</p>
+</dialog>
+<dialog id="lightbox" class="media" aria-labelledby="light-title">
+  <div class="dialog-head">
+    <h2 id="light-title"></h2>
+    <button type="button" id="scale" aria-pressed="false" data-en="Actual size">原始尺寸</button>
+    <button class="icon dismiss" type="button" aria-label="关闭" data-en-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <div class="pan" role="region" aria-labelledby="light-title" tabindex="0"><img alt=""></div>
+</dialog>
+</body>
+</html>
