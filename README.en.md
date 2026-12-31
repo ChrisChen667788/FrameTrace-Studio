@@ -14,6 +14,14 @@
 
 FrameTrace is a local-first technical visualization agent for engineers and technical storytellers. Review a dimensioned flange, edit a heat-exchanger explainer or compare three illustrations against the same brief. The interface and example scripts are in Chinese.
 
+## What happens when the grinding balls strike?
+
+[![Watch a 30-second wet mill demonstration](assets/studio/poster.jpg)](https://chrischen667788.github.io/FrameTrace-Studio/lab/)
+
+[Play by chapter](https://chrischen667788.github.io/FrameTrace-Studio/lab/) · [Silent 4K master](https://github.com/ChrisChen667788/FrameTrace-Studio/releases/download/v8.6.0-rc.3/FrameTrace-Mill-4K.mp4) · [Workflow](assets/studio/workflow.svg) · [16 more engineering examples](https://chrischen667788.github.io/FrameTrace-Studio/showcase/)
+
+Follow one bonded cluster through impact in slow motion. This independent sample couples 54 particles to 400 fluid cells through drag. Breakage thresholds are illustrative. [Reproduce on macOS](examples/mill-film/README.md) from the main branch. The original RC3 archives are unchanged.
+
 ## Industrial walkthrough
 
 [Desktop gallery](docs/gallery.md) · [Local workshop](docs/production-workshop/README.md) · [Verification scope](docs/batch-review.md)

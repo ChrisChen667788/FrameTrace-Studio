@@ -206,9 +206,13 @@ def offset(params, proposal):
     return controls(adjusted) if adjusted != params else None
 
 
-def produce(folder, task, *, source=None, ollama=None, replay=None, retry=False):
+def produce(
+    folder, task, *, source=None, ollama=None, replay=None, retry=False, port=11434
+):
     shot = task["shot"]
     validate_route(ollama, replay)
+    if type(port) is not int or not 1024 <= port <= 65535:
+        raise ValueError("请指定有效本地端口")
     original, checksum = source_scene(shot, source)
     n = task["frames"]
     if retry and (not ollama or replay or len(task["selected"]) > 3):
@@ -226,7 +230,7 @@ def produce(folder, task, *, source=None, ollama=None, replay=None, retry=False)
             if len(indices) > 3
             else frames
         )
-        analysis = review(shot, keys, ollama=ollama, replay=repeat)
+        analysis = review(shot, keys, ollama=ollama, replay=repeat, port=port)
         save(dest / "vision.json", analysis)
         guard = json.loads(_read(dest, "cinema-check.json")).get("rotor", {})
         if guard.get("inspect"):
@@ -266,6 +270,7 @@ def main(argv=None):
     p.add_argument("--device", choices=DEVICES, default="CPU")
     p.add_argument("--width", type=int)
     p.add_argument("--samples", type=int)
+    p.add_argument("--port", type=int, default=11434, help="本机 Ollama 端口")
     group = p.add_mutually_exclusive_group()
     group.add_argument("--ollama", help="只用本机已安装的视觉模型")
     group.add_argument("--replay", type=Path)
@@ -282,6 +287,7 @@ def main(argv=None):
             ollama=args.ollama,
             replay=args.replay,
             retry=args.retry,
+            port=args.port,
         )
     except (
         OSError,

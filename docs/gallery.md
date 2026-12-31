@@ -4,6 +4,16 @@
 
 下面使用随附的法兰、逆流换热和独立湿磨算例。点击任意一张静帧查看高清原图。工作台截图采自 macOS 上本机运行的 Chrome 159，原样保留采集时的 RC2 界面标识。湿磨画面是程序生成的独立工程。
 
+## 新增 · 三维湿磨、程序化材质与复核
+
+[![六个 4K 镜头](../assets/studio/shots.jpg)](https://chrischen667788.github.io/FrameTrace-Studio/lab/)
+
+[逐段播放](https://chrischen667788.github.io/FrameTrace-Studio/lab/) · [技术假设](production-workshop/mill-3d.md) · [多尺度材质试片](production-workshop/surface-study.md) · [复算代码](../examples/mill-film/README.md) · [镜头合集](https://chrischen667788.github.io/FrameTrace-Studio/showcase/)
+
+[![球磨机与汽轮机转子的原制作路径、审片与独立实验](../assets/studio/workflow.svg)](https://chrischen667788.github.io/FrameTrace-Studio/lab/workflow.png)
+
+原片的整机和转子基于非公开资产。这里保留制作方法，另行制作了可公开的独立样件和数值演示。新例的流体双向交换仅指拖曳项，下方早期湿磨片仍是单向近似。视觉盲测只公开聚合结果，不提供原工程、对照图或模型权重。
+
 ## 01　核对零件 · Geometry
 
 先转动模型，再选孔位核对位置。画面由 34 张操作截图串联，以 6 fps 展示操作顺序。

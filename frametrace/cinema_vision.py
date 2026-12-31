@@ -253,7 +253,7 @@ def _decode(data):
 def _post(client, method, payload):
     with client.stream(
         "POST",
-        "http://127.0.0.1:11434/api/" + method,
+        "/api/" + method,
         json=payload,
         headers={"Accept-Encoding": "identity"},
     ) as response:
@@ -418,8 +418,10 @@ def _replay(file, manifest, inputs):
     return doc["proposal"]
 
 
-def review(shot, paths, *, ollama=None, replay=None):
+def review(shot, paths, *, ollama=None, replay=None, port=11434):
     """Only explicit ollama= uses loopback. Otherwise make a manifest or replay bound findings."""
+    if type(port) is not int or not 1024 <= port <= 65535:
+        raise ValueError("请指定有效本地端口")
     text = prompt(shot)
     if ollama is not None and replay is not None:
         raise ValueError("本机模型与回放只能选择一条路径")
@@ -441,6 +443,7 @@ def review(shot, paths, *, ollama=None, replay=None):
         timings = []
         try:
             with httpx.Client(
+                base_url=f"http://127.0.0.1:{port}",
                 trust_env=False,
                 follow_redirects=False,
                 timeout=httpx.Timeout(150, connect=4),

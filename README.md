@@ -14,6 +14,14 @@
 
 镜证是面向工程师、技术方案团队和动画制作者的本地开源可视化 Agent。客户改了一处工况，你可以沿着原文找到对应的镜头、检查计算和旁白，再生成新修订。几何尺寸、模型、镜头、旁白和知识依据分别保存，便于交接。
 
+## 从转动到断键 · 30 秒三维湿磨演示
+
+[![观看球磨机三维演示](assets/studio/poster.jpg)](https://chrischen667788.github.io/FrameTrace-Studio/lab/)
+
+[分段播放与盲测结果](https://chrischen667788.github.io/FrameTrace-Studio/lab/) · [4K 无声原片](https://github.com/ChrisChen667788/FrameTrace-Studio/releases/download/v8.6.0-rc.3/FrameTrace-Mill-4K.mp4) · [制作架构图](assets/studio/workflow.svg) · [另看 16 件工程素材](https://chrischen667788.github.io/FrameTrace-Studio/showcase/)
+
+6 个磨球撞击 12 组矿团，镜头跟随其中一组，观察连接在什么时候断开。三维粒元和满筒单相流体双向交换拖曳冲量。影片含慢放与回看，断键阈值为示例值，未按实机标定。[在 Mac 上复算并渲染](examples/mill-film/README.md)。此独立算例随主分支更新，原 RC3 压缩包保持不变。
+
 ## 查看工业工作流
 
 [实机画廊](docs/gallery.md) · [基础](docs/production-lab/README.md) · [进阶](docs/production-plus/README.md) · [工坊](docs/production-workshop/README.md) · [本机复验说明](docs/batch-review.md)

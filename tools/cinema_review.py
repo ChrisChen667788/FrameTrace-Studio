@@ -16,6 +16,7 @@ def main(argv=None):
     )
     parser.add_argument("--shot", choices=sorted(SUBJECTS), required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--port", type=int, default=11434, help="本机 Ollama 端口")
     route = parser.add_mutually_exclusive_group()
     route.add_argument("--ollama", help="已安装的本机视觉模型，例如 qwen3.5:0.8b")
     route.add_argument("--replay", type=Path, help="与镜头和图片顺序绑定的审片文件")
@@ -27,7 +28,13 @@ def main(argv=None):
         parser.error("无法独占新输出文件，请检查路径或改用新文件名")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as out:
-            doc = review(args.shot, args.images, ollama=args.ollama, replay=args.replay)
+            doc = review(
+                args.shot,
+                args.images,
+                ollama=args.ollama,
+                replay=args.replay,
+                port=args.port,
+            )
             json.dump(doc, out, allow_nan=False, ensure_ascii=False, indent=2)
             out.write("\n")
     except (OSError, ValueError, Image.DecompressionBombError):
