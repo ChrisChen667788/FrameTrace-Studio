@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1015">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="镜证的四段真实演示与八张定帧。从多机位法兰到旋流器分级、蒸汽能量收支。">
+<title>镜证 · 工程镜头集 | FrameTrace Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1015;--surface:#10181f;--edge:#293640;--mint:#8af2d7;--sub:#b0c0cb;--fg:#f1f6fb;--num:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;margin:0;line-height:1.55;-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+a,button{font:inherit;color:inherit;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button{background:none;border:0;padding:0;text-align:inherit}
+button:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+a:hover,button:hover{color:var(--mint)}
+svg{display:block;flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}
+p{color:var(--sub)}
+.outer{width:min(1344px,92%);margin:auto}
+header{border-bottom:1px solid var(--edge)}
+.bar,.brand,nav,.dl,.row,.lab,.rail,.actions,footer{display:flex;align-items:center;gap:16px}
+.bar,footer,.row,.lab,.rail{justify-content:space-between}
+.bar{padding:17px 0}
+.brand{font-weight:660;font-size:18px;letter-spacing:-.025em;gap:10px}
+.brand svg{width:30px;height:30px;stroke:none}
+nav{color:var(--sub);font-size:14px;gap:24px}
+nav a,.dl a,.link{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px}
+#language{padding:6px 12px;border:1px solid var(--edge);border-radius:6px;background:var(--surface);font-size:13px;min-height:36px}
+#language:hover{border-color:#55877e}
+main{padding:40px 0 20px}
+h1{font-size:clamp(32px,3.2vw,47px);line-height:1.22;letter-spacing:-.04em;font-weight:660}
+.intro p{font-size:16px;margin-top:10px;max-width:76ch}
+.exhibit{margin:28px 0 44px;display:grid;grid-template-columns:minmax(0,1fr) clamp(295px,27vw,360px);gap:24px}
+.viewer{border:1px solid var(--edge);border-radius:12px;background:var(--surface);overflow:hidden}
+video{display:block;width:100%;aspect-ratio:16/9;background:#050709;object-fit:contain}
+.meta{padding:20px 22px 22px}
+.meta h2{font-size:21px;font-weight:640;letter-spacing:-.018em}
+.meta p{margin-top:6px;font-size:15px;max-width:82ch}
+.dl{gap:14px;flex:none;color:var(--mint)}
+.dl a{min-height:30px;font-size:13px;gap:4px}
+.dl svg{width:15px;height:15px}
+.dl a:hover{text-decoration:underline}
+.num,.mark{font:12px/1.45 var(--num);letter-spacing:.07em;color:var(--sub);font-variant-numeric:tabular-nums}
+.mark{color:var(--mint)}
+.rail{min-height:30px;margin:0 0 12px;gap:8px}
+.rail h2{font-size:16px;font-weight:600}
+#choices{display:grid;gap:10px}
+.choice{display:grid;grid-template-columns:38% minmax(0,1fr);gap:14px;padding:10px;align-items:center;border:1px solid transparent;border-radius:9px;width:100%;text-align:left}
+.choice[aria-pressed=true]{background:#122825;border-color:#376257;color:var(--mint)}
+.choice:hover,.thumb:hover{background:#172630}
+.choice img,.thumb img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:#0e141a;border-radius:5px}
+.choice strong{display:block;font-size:15px;font-weight:580;line-height:1.35}
+.choice .num{display:block;margin-top:6px;font-size:11px;letter-spacing:0}
+.annotation{font-size:13px;color:var(--sub);border-top:1px solid var(--edge);padding-top:17px;margin:18px 0}
+.annotation a,footer a{text-decoration:underline;text-underline-offset:4px}
+.annotation a{display:inline-block;margin-top:10px}
+h2{font-size:24px;line-height:1.4;letter-spacing:-.022em}
+.row>span{color:var(--sub);font-size:14px}
+div#stills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:20px 0 40px}
+.thumb{border-radius:8px;overflow:hidden;background:var(--surface);border:1px solid var(--edge)}
+.thumb:hover{border-color:#588379}
+.thumb img{border-radius:0}
+.thumb span{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;font-size:14px;gap:8px}
+.thumb svg{width:16px;height:16px}
+.lab{padding:24px 28px;background:linear-gradient(105deg,#112829,#101c24);border:1px solid #2a4145;border-radius:10px}
+.lab h3{font-size:20px;letter-spacing:-.015em}
+.lab p{font-size:14px;margin-top:6px}
+.link{color:#092b24;font-weight:600;background:var(--mint);border-radius:7px;padding:9px 17px;white-space:nowrap}
+.link:hover{color:#0b2221;background:#b6ffea}
+footer{color:var(--sub);font-size:13px;gap:14px;padding:12px 0 34px}
+dialog{margin:auto;width:min(94vw,1450px);background:#101820;color:var(--fg);border:1px solid #425563;border-radius:12px;padding:0}
+dialog::backdrop{background:#03080ceb}
+dialog .row{padding:10px 18px}
+dialog .row h2{font-size:17px}
+dialog img{display:block;width:100%;height:auto;max-height:73vh;max-height:73dvh;object-fit:contain;background:#05080b}
+dialog button{display:grid;place-items:center;width:42px;height:42px;background:#1d2934;border-radius:7px}
+dialog a{color:var(--mint);font-size:14px}
+.actions{gap:9px}
+@media(max-width:1050px){.exhibit{grid-template-columns:1fr;gap:20px;margin-bottom:26px}#choices{grid-template-columns:1fr 1fr}.choice{grid-template-columns:30% minmax(0,1fr)}.annotation{margin:14px 0 0;padding-top:12px}.annotation a{margin-left:8px}.annotation a:dir(ltr){margin-top:0}div#stills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px){.bar{gap:8px;padding:12px 0}.brand{font-size:15px;gap:6px}.brand svg{width:24px;height:24px}nav{gap:10px}nav a,#language{font-size:12px}nav a svg{display:none}#language{padding:5px 8px}.brand span{display:none}main{padding-top:25px}.intro p{font-size:14px}.exhibit{margin-top:20px}.meta{padding:15px}.meta .row,.lab,footer{flex-direction:column;align-items:flex-start;gap:5px}.meta h2{font-size:19px}.meta p{font-size:14px}.lab{padding:18px;gap:16px}.choice{grid-template-columns:1fr;padding:7px;gap:8px}.choice strong{font-size:14px}.choice .num{font-size:11px}.choice>span{padding:0 3px 4px}#choices{gap:6px}.annotation{font-size:13px}.row{flex-wrap:wrap;gap:6px}.rail{margin-bottom:6px}.rail .num{font-size:10px}div#stills{gap:10px;margin:12px 0 25px}.thumb span{font-size:13px;padding:10px;align-items:flex-start}.thumb svg{width:13px;height:13px}.thumb{display:flex;flex-direction:column;text-align:left}.thumb span{width:100%}dialog .row{padding:10px}dialog .row h2{font-size:15px;max-width:80%}dialog .row .num{font-size:11px}dialog button{width:36px;height:36px}}
+</style></head>
+<body>
+<svg width="0" height="0" style="display:none" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</defs></svg>
+<header><div class="outer bar">
+<a class="brand" href="../" aria-label="FrameTrace Studio"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#8af2d7" d="m16 1 14 7.7-5.6 3.1L16 7.2 7.5 12v10L2 25V8.8z"/><path fill="#50bfae" d="m10 13.8 6-3.4 5.8 3.2-6.2 3.6V24L10 27.2z"/><path fill="#a2d5fa" d="m18 18.6 12-6.8v6.1l-6.6 3.8v5.8L18 31z"/></svg>FrameTrace<span>Studio</span></a>
+<nav><a href="../lab/"><span data-t="lab"></span><svg aria-hidden="true"><use href="#out"/></svg></a>
+<a href="../gallery/"><svg aria-hidden="true"><use href="#back"/></svg><span data-t="gallery"></span></a><button id="language" type="button">English</button></nav>
+</div></header>
+<main class="outer"><section class="intro"><h1 data-t="title"></h1><p data-t="intro"></p></section>
+<section class="exhibit"><div class="viewer">
+<video controls playsinline muted preload="metadata" id="hero" poster="flange-reveal.png" src="flange-reveal.mp4"></video>
+<div class="meta"><div class="row"><h2 aria-live="polite" id="clipTitle"></h2><div class="dl">
+<a download id="mp4"><svg aria-hidden="true"><use href="#down"/></svg>MP4</a><a download id="gif"><svg aria-hidden="true"><use href="#down"/></svg>GIF</a></div></div>
+<p id="clipNote"></p></div></div>
+<aside><div class="rail"><h2 data-t="clips"></h2><span class="num" id="progress"></span></div>
+<div id="choices"></div>
+<div class="annotation"><p data-t="note"></p><a href="lab-media.json" data-t="hashes"></a></div>
+</aside></section>
+<section><div class="row"><h2 data-t="picks"></h2><span data-t="zoom"></span></div><div id="stills"></div></section>
+<section class="lab"><div><h3 data-t="next"></h3><p data-t="try"></p></div><a class="link" href="../lab/"><span data-t="visit"></span><svg aria-hidden="true"><use href="#arrow"/></svg></a></section></main>
+<footer class="outer"><span data-t="boundary"></span><a href="sources.md" data-t="credits"></a></footer>
+<dialog id="zoom" aria-labelledby="largeTitle"><div class="row"><h2 id="largeTitle"></h2><button data-label="close" id="dismiss"><svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+<img id="full" alt="">
+<div class="row"><div class="actions"><button id="prev" data-label="prev"><svg aria-hidden="true"><use href="#back"/></svg></button><button id="next" data-label="forward"><svg aria-hidden="true"><use href="#arrow"/></svg></button></div><div class="num" id="size"></div><a download id="download" data-t="download"></a></div></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const language=new URLSearchParams(location.search).get('lang');
+let en=Number(language==='en'||(!language&&navigator.language.startsWith('en'))),current=0,still=0;
+const copy={
+ lab:['实验室','Lab'],gallery:['实机展厅','Gallery'],title:['让镜头讲清工程原理','Engineering in motion'],
+ intro:['同一件法兰，换个角度能看清几个孔？对照两段运镜，再沿着图中的流向，核对固液分流与轴功率。','Compare two views of one flange. Then follow the flow through a cyclone and trace shaft power back to the steam table.'],
+ clips:['短片目录','Clips'],note:['四段无声短片均为 720p、24 fps。定帧独立渲染，视频封面与起始画面会有差异。','Four silent clips at 720p and 24 fps. Separately rendered covers may differ from opening frames. Labels inside the clips are in Chinese.'],
+ hashes:['核对 16 件素材的 SHA-256','Check all 16 file hashes'],picks:['精选定帧','Frame studies'],zoom:['点开查看原图，左右键切换','Open a still and use ← → to browse'],
+ next:['从画面追到制作过程','Behind the frames'],try:['查看工作流、试片与视觉审片证据。','Explore the workflow, test films and visual review evidence.'],visit:['打开实验室','Visit the lab'],
+ boundary:['全部为教学算例。尺寸、流量和能量数据仅用于演示。','Educational examples only. Dimensions, flow and power values are illustrative.'],credits:['来源与适用范围','Sources and limits'],
+ prev:['上一张','Previous image'],forward:['下一张','Next image'],close:['关闭','Close'],download:['下载原图','Download'],pick:['选择短片','Select clip']
+};
+const clips=[
+ ['flange-reveal','png',3,['从侧面转到轴向','Flange · axial view'],['镜头沿接管抬升。六个螺栓孔的中心在独立渲染的封面上同时可见。细看孔壁，孔心可见并不意味着出口完全敞开。','Watch the camera rise over the neck. All six bolt-hole centres are visible in the cover still. The hole walls can still hide part of the openings.']],
+ ['flange-side','png',3,['低机位看盘厚','Flange · low angle'],['同一份几何模型，换成偏低机位与深色展台。侧视能读出接管和底盘的高度关系，封面上有两个孔心被遮住。','The same geometry with a lower camera and a dark plinth. The neck and base are easy to distinguish, but the cover hides two hole centres.']],
+ ['cyclone','jpg',5,['旋流分级与回流','Cyclone · recirculation'],['金色颗粒代表固体，青色短线代表水。每秒 100 kg 入料分成 40 kg 底流与 60 kg 溢流。底流返回球磨机，图中可分别核对固体和水的质量流量。','The cyclone splits 100 kg/s into 40 kg/s underflow and 60 kg/s overflow. Solids appear in amber and water in cyan. Follow the return line back to the mill.']],
+ ['steam-energy','jpg',4,['蒸汽能量收支','Steam · shaft power'],['沿三级焓降逐段计算。在稳态绝热示例中，流量为 2 kg/s，比总焓从 3200 降至 2870 kJ/kg。忽略高差和机械损失，轴功率为 660 kW。','At 2 kg/s, the total specific enthalpy falls from 3,200 to 2,870 kJ/kg across three stages. In this steady, adiabatic example, neglecting elevation and mechanical losses gives 660 kW.']]
+];
+const photos=[
+ ['flange-neutral.png','法兰 · 中性布光','Flange · neutral light'],['flange-first.png','法兰 · 侧上方','Flange · oblique view'],
+ ['flange-reveal.png','法兰 · 六孔同框','Flange · six holes'],['flange-side.png','法兰 · 盘厚与反射','Flange · reflections'],
+ ['tubesheet-side.png','管板 · 孔深','Tube sheet · depth'],['tubesheet-reveal.png','管板 · 交错孔阵列','Tube sheet · staggered rows'],
+ ['cyclone.jpg','磨矿与旋流分级','Cyclone balance'],['steam-energy.jpg','三级焓降','Three-stage expansion']
+];
+function icon(name){return '<svg aria-hidden="true"><use href="#'+name+'"/></svg>'}
+function choose(i,load=true){
+ current=i;const [stem,ext,seconds,title,note]=clips[i];
+ if(load){$('hero').pause();$('hero').poster=stem+'.'+ext;$('hero').src=stem+'.mp4';$('hero').load()}
+ $('hero').setAttribute('aria-label',title[en]);$('clipTitle').textContent=title[en];$('clipNote').textContent=note[en];
+ $('progress').textContent='0'+(i+1)+' / 04';for(const kind of ['mp4','gif']){$(kind).href=stem+'.'+kind;$(kind).setAttribute('aria-label',title[en]+' · '+kind.toUpperCase())}
+ Array.from($('choices').children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+}
+function see(i){
+ still=(i+photos.length)%photos.length;
+ const [file,...t]=photos[still];$('full').src=file;$('full').alt=t[en];$('download').href=file;
+ $('largeTitle').textContent=t[en];$('size').textContent=file.endsWith('png')?'1920 × 1080':'1280 × 720';
+ if(!$('zoom').open){$('hero').pause();$('zoom').showModal()}
+}
+function build(){
+ document.documentElement.lang=en?'en':'zh-CN';
+ document.title=copy.title[en]+' · FrameTrace Studio';
+ $('language').textContent=en?'中文':'English';
+ $('language').lang=en?'zh-CN':'en';
+ document.querySelectorAll('[data-t]').forEach(n=>n.textContent=copy[n.dataset.t][en]);
+ document.querySelectorAll('[data-label]').forEach(n=>n.setAttribute('aria-label',copy[n.dataset.label][en]));
+ $('choices').replaceChildren();
+ clips.forEach(([stem,ext,s,t],i)=>{
+ const b=document.createElement('button');b.className='choice';
+ b.innerHTML='<img alt="" src="'+stem+'.'+ext+'"><span><strong>'+t[en]+'</strong><span class="num">00:0'+s+' · '+(s*24)+' '+(en?'frames':'帧')+'</span></span>';
+ b.onclick=()=>choose(i);$('choices').append(b);
+ });
+ $('stills').replaceChildren();
+ photos.forEach(([file,...t],i)=>{const b=document.createElement('button');b.className='thumb';
+ b.innerHTML='<img loading="lazy" alt="" src="'+file+'"><span>'+t[en]+icon('out')+'</span>';
+ b.onclick=()=>see(i);$('stills').append(b)});
+ choose(current,false);
+}
+$('language').onclick=()=>{en=1-en;build()};
+$('dismiss').onclick=()=>$('zoom').close();$('prev').onclick=()=>see(still-1);$('next').onclick=()=>see(still+1);
+$('zoom').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();see(still+(e.key==='ArrowRight'?1:-1))}});
+build();
+</script></body></html>

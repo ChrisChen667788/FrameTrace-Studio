@@ -1,0 +1,295 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1250" viewBox="0 0 1920 1250" role="img" aria-labelledby="title desc">
+<title id="title">球磨机与汽轮机转子 · 工业动画工作流</title>
+<desc id="desc">上方为七秒三镜头原片，整机和转子使用装配模型，湿磨使用二维颗粒和一维浅水求解。中部展示 Qwen3.5 的 0.8B、4B、9B 及 Gemma 4 E4B 同题盲测，另有旧版 0.8B 试片重渲与成片抽查。下方是独立的三维湿磨实验，用双向冲量耦合及 Metal 解析几何制作三十秒原生4K 演示片。全部为示意参数，未标定。</desc>
+<defs>
+<linearGradient id="main" x1="0" y1="0" x2="1" y2=".9"><stop stop-color="#14323C"/><stop offset="1" stop-color="#10232F"/></linearGradient>
+<linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#356173"/><stop offset=".35" stop-color="#678E9F"/><stop offset=".53" stop-color="#2B4B5E"/><stop offset="1" stop-color="#102433"/></linearGradient>
+<pattern id="pat" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.2" fill="#A6DCE0" opacity=".11"/></pattern>
+</defs><g font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,Source Han Sans SC,Arial,sans-serif"><rect x="0" y="0" width="1920" height="1250" rx="0" fill="#0A131C" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1920" height="98" rx="0" fill="#0D1923" stroke="none" stroke-width="1.5"/>
+<path d="M0 98 H1920" fill="none" stroke="#2B4050" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(56 26) scale(1.9)"><path d="M0 20V6L12 0L24 6L19 9L12 5L5 9V17Z" fill="#7FEBD9"/><path d="M7 20V10L13 7L18 10L12 13V18Z" fill="#58CFC0"/><path d="M14 24V14L24 9V14L19 17V21Z" fill="#9AC6DE"/></g>
+<text x="122" y="66" font-size="40" fill="#F3F7F9" font-weight="650" text-anchor="start">球磨机与汽轮机转子的动画工作流</text>
+<text x="1864" y="47" font-size="23" fill="#70E2D4" font-weight="600" text-anchor="end">FrameTrace  /  镜证</text>
+<text x="1864" y="77" font-size="19.5" fill="#B3C6CF" font-weight="450" text-anchor="end">工业动画制作与视觉复核</text>
+<rect x="56" y="121" width="39" height="37" rx="8" fill="#193540" stroke="#2B535D" stroke-width="1.5"/>
+<text x="75.5" y="148" font-size="22" fill="#70E2D4" font-weight="650" text-anchor="middle">A</text>
+<text x="111" y="148" font-size="27" fill="#F3F7F9" font-weight="600" text-anchor="start" data-limit="153">原片制作</text>
+<path d="M275,139H1490" fill="none" stroke="#2B4050" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1864" y="147" font-size="20" fill="#B3C6CF" font-weight="450" text-anchor="end">3 个镜头     /     7 秒     /     24 fps</text>
+<rect x="56" y="176" width="532" height="122" rx="14" fill="#12212C" stroke="#2B4050" stroke-width="1.5"/>
+<g transform="translate(68 188)">
+<rect x="0" y="0" width="110" height="98" rx="9" fill="#0D1B25" stroke="#243B49" stroke-width="1.5"/>
+<rect x="0" y="0" width="110" height="98" rx="14" fill="url(#pat)" stroke="none" stroke-width="1.5"/>
+<path d="M14 44H98 M10 80H101 M24 67L17 80H34L31 69 M76 62L72 80H90L84 67" fill="none" stroke="#809CAA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="rotate(-7 55 48)">
+<path d="M10 47H99" fill="none" stroke="#70E2D4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26 23H77A13 25 0 0 1 77 73H26Z" fill="url(#shell)" stroke="#B3C6CF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M69 23a12.2 25 0 0 1 0 50" fill="none" stroke="#70E2D4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60 23a12.2 25 0 0 1 0 50" fill="none" stroke="#70E2D4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M39 23a12.2 25 0 0 1 0 50" fill="none" stroke="#70E2D4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="26" cy="48" rx="13.5" ry="25" fill="#1C3E4E" stroke="#A8DDE0" stroke-width="2"/>
+<ellipse cx="26" cy="48" rx="9" ry="19.5" fill="none" stroke="#70E2D4" stroke-width="1.8"/>
+<path d="M8 43H24A3 5 0 0 1 24 53H8Z" fill="url(#shell)" stroke="#B3C6CF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<text x="196" y="212" font-size="25" fill="#F3F7F9" font-weight="600" text-anchor="start">01    球磨机整机</text>
+<text x="196" y="248" font-size="20.5" fill="#B3C6CF" font-weight="450" text-anchor="start" data-limit="378">装配模型  ·  厂房横移与抬升</text>
+<text x="196" y="280" font-size="20" fill="#70E2D4" font-weight="450" text-anchor="start" data-limit="378">40 mm    f/1.85     ·     0–2 秒    48 帧</text>
+<circle cx="588" cy="241" r="4.3" fill="#70E2D4" stroke="none" stroke-width="1.6"/>
+<path d="M588,241 H694" fill="none" stroke="#70E2D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M692 235l12 6 -12 6Z" fill="#70E2D4" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="646" y="228" font-size="19.5" fill="#70E2D4" font-weight="500" text-anchor="middle" data-limit="110">场景</text>
+<rect x="56" y="314" width="532" height="122" rx="14" fill="#12212C" stroke="#2B4050" stroke-width="1.5"/>
+<g transform="translate(68 326)">
+<rect x="0" y="0" width="110" height="98" rx="9" fill="#0D1B25" stroke="#243B49" stroke-width="1.5"/>
+<rect x="0" y="0" width="110" height="98" rx="14" fill="url(#pat)" stroke="none" stroke-width="1.5"/>
+<circle cx="55" cy="49" r="37" fill="#112938" stroke="#B3C6CF" stroke-width="2"/>
+<circle cx="55" cy="49" r="33" fill="#0C1923" stroke="#477283" stroke-width="1"/>
+<path d="M24 59Q38 63 52 56T88 47Q91 76 58 82Q33 83 24 59Z" fill="#1B5664" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 59Q38 63 52 56T88 47" fill="none" stroke="#70E2D4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="39" cy="66" r="6" fill="url(#shell)" stroke="#809CAA" stroke-width="1.2"/>
+<circle cx="51" cy="72" r="5" fill="#8AD2D4" stroke="#BAECEA" stroke-width="1.2"/>
+<circle cx="63" cy="72" r="5.5" fill="url(#shell)" stroke="#809CAA" stroke-width="1.2"/>
+<circle cx="74" cy="63" r="5" fill="#8AD2D4" stroke="#BAECEA" stroke-width="1.2"/>
+<circle cx="81" cy="54" r="3" fill="url(#shell)" stroke="#809CAA" stroke-width="1.2"/>
+<circle cx="55" cy="62" r="3.7" fill="#8AD2D4" stroke="#BAECEA" stroke-width="1.2"/>
+<circle cx="47" cy="52" r="5" fill="url(#shell)" stroke="#809CAA" stroke-width="1.2"/>
+<circle cx="67" cy="59" r="3" fill="#8AD2D4" stroke="#BAECEA" stroke-width="1.2"/>
+<circle cx="62" cy="40" r="5" fill="url(#shell)" stroke="#809CAA" stroke-width="1.2"/>
+<circle cx="69" cy="31" r="3" fill="#8AD2D4" stroke="#BAECEA" stroke-width="1.2"/>
+<circle cx="34" cy="49" r="3" fill="url(#shell)" stroke="#809CAA" stroke-width="1.2"/>
+<circle cx="54" cy="33" r="2.4" fill="#8AD2D4" stroke="#BAECEA" stroke-width="1.2"/>
+<circle cx="73" cy="47" r="2.5" fill="url(#shell)" stroke="#809CAA" stroke-width="1.2"/>
+<path d="M23 31A38 38 0 0 1 48 13M42 10L48 13 44 19" fill="none" stroke="#70E2D4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="196" y="350" font-size="25" fill="#F3F7F9" font-weight="600" text-anchor="start">02    湿磨剖面</text>
+<text x="196" y="386" font-size="20.5" fill="#B3C6CF" font-weight="450" text-anchor="start" data-limit="378">二维颗粒碰撞与破碎驱动一维浅水流</text>
+<text x="196" y="418" font-size="20" fill="#70E2D4" font-weight="450" text-anchor="start" data-limit="378">42 mm    f/6.3       ·     2–5 秒    72 帧</text>
+<circle cx="588" cy="379" r="4.3" fill="#70E2D4" stroke="none" stroke-width="1.6"/>
+<path d="M588,379 H694" fill="none" stroke="#70E2D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M692 373l12 6 -12 6Z" fill="#70E2D4" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="646" y="366" font-size="19.5" fill="#70E2D4" font-weight="500" text-anchor="middle" data-limit="110">轨迹与液面</text>
+<rect x="56" y="452" width="532" height="122" rx="14" fill="#12212C" stroke="#2B4050" stroke-width="1.5"/>
+<g transform="translate(68 464)">
+<rect x="0" y="0" width="110" height="98" rx="9" fill="#0D1B25" stroke="#243B49" stroke-width="1.5"/>
+<rect x="0" y="0" width="110" height="98" rx="14" fill="url(#pat)" stroke="none" stroke-width="1.5"/>
+<g transform="rotate(-13 55 49)">
+<path d="M8 44H99Q105 49 99 54H8Z" fill="url(#shell)" stroke="#B3C6CF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="79" cy="49" rx="5.76" ry="18" fill="#173641" stroke="#78B0BA" stroke-width="1.7"/>
+<path d="M84.76 49L80.8915662484687 51.39371367395685" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M84.32154610726501 55.88830178257162L80.52365978105296 54.17279378851096" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M83.07293505963452 61.72792206135786L79.92378992398221 56.16436294025674" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M81.20425657042291 65.62983158520316L79.18328142516168 57.0652227794602" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M79 67L78.41486999081054 56.73822556191741" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M76.79574342957709 65.62983158520316L77.73553929614177 55.23315364976209" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74.92706494036548 61.72792206135786L77.24871128127057 52.77914059810903" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M73.67845389273499 55.88830178257162L77.02850109835417 49.749787648388704" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M73.24 49L77.1084337515313 46.606286326043154" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M73.67845389273499 42.11169821742838L77.47634021894704 43.82720621148904" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74.92706494036548 36.27207793864214L78.07621007601779 41.83563705974326" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M76.79574342957707 32.370168414796844L78.81671857483832 40.9347772205398" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M79 31L79.58513000918946 41.26177443808259" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M81.20425657042291 32.37016841479684L80.26446070385823 42.76684635023791" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M83.07293505963452 36.27207793864214L80.75128871872943 45.22085940189097" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M84.32154610726501 42.11169821742837L80.97149890164583 48.250212351611296" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="77" cy="49" rx="3.06" ry="8.280000000000001" fill="url(#shell)" stroke="#B5D7DC"/>
+<ellipse cx="66" cy="49" rx="6.752000000000001" ry="21.1" fill="#173641" stroke="#78B0BA" stroke-width="1.7"/>
+<path d="M72.752 49L68.21733599126053 51.80596436224942" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72.23803460351621 57.07462042290339L67.78606785445652 55.063663829865625" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70.77438498657158 63.91995308303615L67.08288707755692 57.398225446634285" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M68.58387853532909 68.49385813598815L66.21484655949509 58.45423336925613" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M66 70.1L65.31409760033903 58.07091996424763" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M63.416121464670915 68.49385813598815L64.51777106381063 56.30664122277667" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M61.22561501342843 63.919953083036155L63.947100446378286 53.42999259000558" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M59.76196539648379 57.07462042290339L63.68896517640406 49.87891774338898" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M59.248 49L63.78266400873947 46.19403563775058" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M59.76196539648379 40.92537957709661L64.21393214554348 42.936336170134375" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M61.22561501342843 34.08004691696385L64.91711292244308 40.601774553365715" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M63.41612146467091 29.506141864011852L65.78515344050491 39.54576663074388" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M66 27.9L66.68590239966097 39.92908003575237" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M68.58387853532909 29.506141864011852L67.48222893618937 41.69335877722333" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70.77438498657156 34.080046916963845L68.05289955362171 44.57000740999441" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72.23803460351621 40.92537957709659L68.31103482359595 48.12108225661102" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="64" cy="49" rx="3.5870000000000006" ry="9.706000000000001" fill="url(#shell)" stroke="#B5D7DC"/>
+<ellipse cx="53" cy="49" rx="7.744" ry="24.2" fill="#173641" stroke="#78B0BA" stroke-width="1.7"/>
+<path d="M60.744 49L55.54310573405236 52.218215050541986" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60.1545230997674 58.26093906323517L55.04847592786008 55.95453387122029" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M58.47583491350862 66.11198410471445L54.24198423113163 58.63208795301183" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M55.963500500235256 71.35788468677313L53.246411693828485 59.843243959052046" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M53 73.2L52.21332520986751 59.40361436657785" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M50.036499499764744 71.35788468677313L51.30000283147949 57.38012879579125" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47.52416508649138 66.11198410471445L50.645489611486 54.08084458190214" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M45.8454769002326 58.26093906323518L50.349429254453945 50.00804783838925" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M45.256 49L50.45689426594764 45.781784949458014" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M45.8454769002326 39.73906093676483L50.95152407213992 42.045466128779715" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47.52416508649137 31.88801589528555L51.75801576886837 39.36791204698817" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M50.03649949976474 26.642115313226867L52.753588306171515 38.156756040947954" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M53 24.8L53.78667479013249 38.596385633422145" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M55.963500500235256 26.642115313226864L54.69999716852052 40.61987120420875" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M58.47583491350862 31.888015895285548L55.354510388514 43.91915541809786" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60.1545230997674 39.739060936764815L55.650570745546055 47.99195216161074" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="51" cy="49" rx="4.114" ry="11.132" fill="url(#shell)" stroke="#B5D7DC"/>
+<ellipse cx="40" cy="49" rx="8.736" ry="27.3" fill="#173641" stroke="#78B0BA" stroke-width="1.7"/>
+<path d="M48.736000000000004 49L42.868875476844195 52.63046573883456" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48.0710115960186 59.44725770356695L42.310884001263645 56.84540391257495" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M46.17728484044568 68.30401512639274L41.401081384706345 59.86595045938938" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M43.34312246514143 74.22191123755813L40.27797682816188 61.232254548847976" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 76.3L39.112552819396 60.73630876890807" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36.65687753485857 74.22191123755813L38.08223459914834 58.45361636880584" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M33.82271515955432 68.30401512639276L37.343878776593705 54.73169657379869" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31.9289884039814 59.447257703566954L37.00989333250383 50.13717793338953" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31.264 49L37.131124523155805 45.36953426116545" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31.9289884039814 38.55274229643305L37.68911599873635 41.15459608742505" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M33.82271515955432 29.695984873607255L38.598918615293655 38.13404954061062" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36.65687753485857 23.77808876244188L39.72202317183811 36.76774545115203" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 21.7L40.887447180604 37.263691231091926" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M43.34312246514143 23.778088762441875L41.91776540085166 39.54638363119417" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M46.17728484044568 29.695984873607248L42.656121223406295 43.2683034262013" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48.0710115960186 38.55274229643303L42.99010666749617 47.86282206661046" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="38" cy="49" rx="4.641" ry="12.558000000000002" fill="url(#shell)" stroke="#B5D7DC"/>
+<ellipse cx="27" cy="49" rx="9.728" ry="30.4" fill="#173641" stroke="#78B0BA" stroke-width="1.7"/>
+<path d="M36.728 49L30.194645219636026 53.042716427127125" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35.9875000922698 60.63357634389873L29.57329207466721 57.73627395392962" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M33.87873476738274 70.49604614807104L28.56017853828106 61.09981296576693" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30.722744430047594 77.08593778834312L27.309541962495285 62.62126513864389" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M27 79.4L26.01178042892448 62.06900317123829" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.27725556995241 77.08593778834312L24.864466366817204 59.527103941820414" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20.121265232617265 70.49604614807104L24.042267941701418 55.38254856569525" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.012499907730202 60.63357634389873L23.670357410553713 50.26630802838981" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M17.272 49.00000000000001L23.805354780363974 44.95728357287288" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.012499907730202 37.366423656101276L24.426707925332785 40.26372604607039" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20.121265232617265 27.50395385192896L25.43982146171894 36.90018703423307" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23.277255569952402 20.91406221165689L26.690458037504712 35.37873486135611" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26.999999999999996 18.6L27.98821957107552 35.93099682876171" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30.722744430047594 20.914062211656887L29.135533633182796 38.472896058179586" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M33.87873476738273 27.50395385192895L29.957732058298582 42.61745143430475" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35.9875000922698 37.366423656101254L30.329642589446287 47.733691971610185" fill="none" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="25" cy="49" rx="5.168" ry="13.984" fill="url(#shell)" stroke="#B5D7DC"/>
+<path d="M6 44H23Q26 49 23 54H6Z" fill="url(#shell)" stroke="#B3C6CF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<text x="196" y="488" font-size="25" fill="#F3F7F9" font-weight="600" text-anchor="start">03    汽轮机转子</text>
+<text x="196" y="524" font-size="20.5" fill="#B3C6CF" font-weight="450" text-anchor="start" data-limit="378">装配模型  ·  沿动叶横移跟焦</text>
+<text x="196" y="556" font-size="20" fill="#70E2D4" font-weight="450" text-anchor="start" data-limit="378">62 mm    f/3.4       ·     5–7 秒    48 帧</text>
+<circle cx="588" cy="517" r="4.3" fill="#70E2D4" stroke="none" stroke-width="1.6"/>
+<path d="M588,517 H694" fill="none" stroke="#70E2D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M692 511l12 6 -12 6Z" fill="#70E2D4" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="646" y="504" font-size="19.5" fill="#70E2D4" font-weight="500" text-anchor="middle" data-limit="110">场景</text>
+<rect x="704" y="176" width="482" height="398" rx="14" fill="url(#main)" stroke="#35616A" stroke-width="1.5"/>
+<text x="730" y="217" font-size="27" fill="#70E2D4" font-weight="600" text-anchor="start">Blender 5.3   /   Cycles Metal</text>
+<path d="M730 236H1160" fill="none" stroke="#31525F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="737" cy="266" r="5" fill="#70E2D4" stroke="none" stroke-width="1.6"/>
+<text x="757" y="273" font-size="22.5" fill="#F3F7F9" font-weight="600" text-anchor="start">材质与布光</text>
+<text x="757" y="305" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="415">金属粗糙度、体积雾、冷暖轮廓光</text>
+<circle cx="737" cy="346" r="5" fill="#70E2D4" stroke="none" stroke-width="1.6"/>
+<text x="757" y="353" font-size="22.5" fill="#F3F7F9" font-weight="600" text-anchor="start">运镜与景深</text>
+<text x="757" y="385" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="415">逐帧跟焦，按镜头设置光圈与运动模糊</text>
+<circle cx="737" cy="426" r="5" fill="#70E2D4" stroke="none" stroke-width="1.6"/>
+<text x="757" y="433" font-size="22.5" fill="#F3F7F9" font-weight="600" text-anchor="start">缓存复核</text>
+<text x="757" y="465" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="415">湿磨逐帧核对颗粒位置与 192 列液面</text>
+<circle cx="737" cy="506" r="5" fill="#FFB365" stroke="none" stroke-width="1.6"/>
+<text x="757" y="513" font-size="22.5" fill="#FFB365" font-weight="600" text-anchor="start">异常修复</text>
+<text x="757" y="545" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="415">修正转角跨 ±π 的重影，重渲首镜 48 帧</text>
+<circle cx="1186" cy="306" r="4.3" fill="#70E2D4" stroke="none" stroke-width="1.6"/>
+<path d="M1186,306 H1304" fill="none" stroke="#70E2D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1302 300l12 6 -12 6Z" fill="#70E2D4" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1250" y="293" font-size="19.5" fill="#70E2D4" font-weight="500" text-anchor="middle" data-limit="122">三镜源帧</text>
+<circle cx="1186" cy="522" r="4.3" fill="#70E2D4" stroke="none" stroke-width="1.6"/>
+<path d="M1186,522 H1304" fill="none" stroke="#70E2D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1302 516l12 6 -12 6Z" fill="#70E2D4" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1250" y="509" font-size="19.5" fill="#70E2D4" font-weight="500" text-anchor="middle" data-limit="122">各镜中帧</text>
+<rect x="1314" y="176" width="550" height="260" rx="14" fill="#12212C" stroke="#2B4050" stroke-width="1.5"/>
+<text x="1340" y="217" font-size="26" fill="#F3F7F9" font-weight="600" text-anchor="start">FFmpeg 合成   /   1080p 无声片</text>
+<text x="1340" y="255" font-size="21" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="492">1920 × 1080    ·    10 采样    ·    共 168 帧</text>
+<rect x="1340" y="279" width="139.28571428571428" height="36" rx="5" fill="#28635F" stroke="none" stroke-width="1.5"/>
+<text x="1409.642857142857" y="304" font-size="19.5" fill="#F3F7F9" font-weight="550" text-anchor="middle">整机  2 s</text>
+<rect x="1482.2857142857142" y="279" width="210.42857142857142" height="36" rx="5" fill="#1A474D" stroke="none" stroke-width="1.5"/>
+<text x="1587.5" y="304" font-size="19.5" fill="#F3F7F9" font-weight="550" text-anchor="middle">剖面  3 s</text>
+<rect x="1695.7142857142856" y="279" width="139.28571428571428" height="36" rx="5" fill="#305663" stroke="none" stroke-width="1.5"/>
+<text x="1765.3571428571427" y="304" font-size="19.5" fill="#F3F7F9" font-weight="550" text-anchor="middle">转子  2 s</text>
+<text x="1340" y="356" font-size="22.5" fill="#70E2D4" font-weight="600" text-anchor="start">编码后逐帧复查</text>
+<text x="1340" y="391" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="496">核对时间戳、解码色差和局部闪变</text>
+<text x="1340" y="419" font-size="20.5" fill="#FFB365" font-weight="500" text-anchor="start">复查通过，仍须人工审片</text>
+<rect x="1314" y="452" width="550" height="122" rx="14" fill="#12212C" stroke="#2B4050" stroke-width="1.5"/>
+<text x="1340" y="493" font-size="25" fill="#F3F7F9" font-weight="600" text-anchor="start">独立输出   /   3 张 4K 定帧</text>
+<text x="1340" y="539" font-size="21" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="502">3840 × 2160    ·    20 采样    ·    每镜 1 张</text>
+<rect x="56" y="603" width="39" height="37" rx="8" fill="#193540" stroke="#2B535D" stroke-width="1.5"/>
+<text x="75.5" y="630" font-size="22" fill="#70E2D4" font-weight="650" text-anchor="middle">B</text>
+<text x="111" y="630" font-size="27" fill="#F3F7F9" font-weight="600" text-anchor="start" data-limit="228">审片与同题复测</text>
+<path d="M350,621H1490" fill="none" stroke="#2B4050" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1864" y="629" font-size="20" fill="#B3C6CF" font-weight="450" text-anchor="end">各项独立执行     /     模型无自动签收权</text>
+<rect x="56" y="660" width="895" height="208" rx="14" fill="#0F1C27" stroke="#2B4050" stroke-width="1.5"/>
+<text x="80" y="698" font-size="24.5" fill="#F3F7F9" font-weight="600" text-anchor="start">本轮同题盲测   /   4 组</text>
+<text x="80" y="736" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start">1 张对照，4 张故障试片</text>
+<text x="80" y="769" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start">穿模、材质异常、失焦、过曝</text>
+<text x="80" y="802" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start">每个模型对每张图仅测一次</text>
+<text x="80" y="842" font-size="20" fill="#70E2D4" font-weight="450" text-anchor="start">0.8B 复测，另增 3 组对照</text>
+<path d="M416 681V846" fill="none" stroke="#2B4050" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="443" y="696" font-size="21" fill="#B3C6CF" font-weight="500" text-anchor="start">统一试片、提示词和顺序</text>
+<rect x="443" y="716" width="230" height="38" rx="6" fill="#16313B" stroke="#2C444F" stroke-width="1.5"/>
+<text x="558" y="742" font-size="20.5" fill="#70E2D4" font-weight="600" text-anchor="middle">Qwen3.5 0.8B</text>
+<rect x="688" y="716" width="230" height="38" rx="6" fill="#16313B" stroke="#2C444F" stroke-width="1.5"/>
+<text x="803" y="742" font-size="20.5" fill="#70E2D4" font-weight="600" text-anchor="middle">Qwen3.5 4B</text>
+<rect x="443" y="763" width="230" height="38" rx="6" fill="#16313B" stroke="#2C444F" stroke-width="1.5"/>
+<text x="558" y="789" font-size="20.5" fill="#70E2D4" font-weight="600" text-anchor="middle">Qwen3.5 9B</text>
+<rect x="688" y="763" width="230" height="38" rx="6" fill="#16313B" stroke="#2C444F" stroke-width="1.5"/>
+<text x="803" y="789" font-size="20.5" fill="#70E2D4" font-weight="600" text-anchor="middle">Gemma 4 E4B</text>
+<text x="443" y="842" font-size="19.5" fill="#B3C6CF" font-weight="450" text-anchor="start" data-limit="491">按故障类别计分，另统计扣除对照误报后的命中数</text>
+<rect x="971" y="660" width="470" height="208" rx="14" fill="#0F1C27" stroke="#2B4050" stroke-width="1.5"/>
+<text x="995" y="698" font-size="24" fill="#F3F7F9" font-weight="600" text-anchor="start">原片转子试渲   /   0.8B</text>
+<text x="995" y="738" font-size="21" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="423">按建议将粗糙度下调 0.035</text>
+<text x="995" y="772" font-size="21" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="423">重渲后复审仍有构图疑点</text>
+<path d="M995 798H1417" fill="none" stroke="#2B4050" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="995" y="842" font-size="21" fill="#FFB365" font-weight="500" text-anchor="start">保留原稿，两个版本交人工比对</text>
+<rect x="1461" y="660" width="403" height="208" rx="14" fill="#0F1C27" stroke="#2B4050" stroke-width="1.5"/>
+<text x="1485" y="698" font-size="24" fill="#F3F7F9" font-weight="600" text-anchor="start">原片抽审   /   0.8B</text>
+<text x="1485" y="738" font-size="21" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="365">3 镜各抽 3 帧，共 9 帧</text>
+<text x="1485" y="772" font-size="21" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="365">4 处过曝提示缺少像素支持</text>
+<path d="M1485 798H1840" fill="none" stroke="#2B4050" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1485" y="842" font-size="21" fill="#FFB365" font-weight="500" text-anchor="start">3 个镜头均待人工复核</text>
+<rect x="56" y="897" width="39" height="37" rx="8" fill="#193540" stroke="#2B535D" stroke-width="1.5"/>
+<text x="75.5" y="924" font-size="22" fill="#70E2D4" font-weight="650" text-anchor="middle">C</text>
+<text x="111" y="924" font-size="27" fill="#F3F7F9" font-weight="600" text-anchor="start" data-limit="324">独立实验   /   三维湿磨</text>
+<path d="M446,915H1490" fill="none" stroke="#2B4050" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1864" y="923" font-size="20" fill="#B3C6CF" font-weight="450" text-anchor="end">6 个段落     /     30 秒     /     24 fps</text>
+<rect x="56" y="952" width="900" height="181" rx="14" fill="url(#main)" stroke="#35616A" stroke-width="1.5"/>
+<text x="80" y="993" font-size="24" fill="#F3F7F9" font-weight="600" text-anchor="start">三维离散元   DEM</text>
+<text x="80" y="1030" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="316">54 个粒元  ·  3,840 Hz</text>
+<text x="80" y="1064" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="316">12 个四球矿团与 6 个钢球</text>
+<text x="80" y="1098" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="316">弹簧连接随拉伸断开</text>
+<circle cx="399" cy="1017" r="4.3" fill="#70E2D4" stroke="none" stroke-width="1.6"/>
+<path d="M399,1017 H574" fill="none" stroke="#70E2D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M572 1011l12 6 -12 6Z" fill="#70E2D4" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="491.5" y="1004" font-size="19.5" fill="#70E2D4" font-weight="500" text-anchor="middle" data-limit="179">反向冲量</text>
+<circle cx="584" cy="1093" r="4.3" fill="#70E2D4" stroke="none" stroke-width="1.6"/>
+<path d="M584,1093 H409" fill="none" stroke="#70E2D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M411 1087l-12 6 12 6Z" fill="#70E2D4" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="491.5" y="1080" font-size="19.5" fill="#70E2D4" font-weight="500" text-anchor="middle" data-limit="179">局部流速</text>
+<text x="619" y="993" font-size="24" fill="#F3F7F9" font-weight="600" text-anchor="start">格子玻尔兹曼法   LBM</text>
+<text x="619" y="1030" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="317">D3Q19  ·  400 格  ·  192 Hz</text>
+<text x="619" y="1064" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="317">单相载液充满筒体</text>
+<text x="619" y="1098" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="317">逐帧核对质量与动量</text>
+<circle cx="956" cy="1056" r="4.3" fill="#70E2D4" stroke="none" stroke-width="1.6"/>
+<path d="M956,1056 H1076" fill="none" stroke="#70E2D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1074 1050l12 6 -12 6Z" fill="#70E2D4" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1021" y="1043" font-size="19.5" fill="#70E2D4" font-weight="500" text-anchor="middle" data-limit="124">状态序列</text>
+<rect x="1086" y="952" width="338" height="181" rx="14" fill="#12212C" stroke="#2B4050" stroke-width="1.5"/>
+<text x="1109" y="993" font-size="24" fill="#F3F7F9" font-weight="600" text-anchor="start">Metal 解析几何</text>
+<text x="1109" y="1030" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="300">插值回放颗粒与流速</text>
+<text x="1109" y="1064" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="300">碰撞与断键分段慢放</text>
+<text x="1109" y="1098" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="300">每像素 4 次采样</text>
+<circle cx="1424" cy="1056" r="4.3" fill="#70E2D4" stroke="none" stroke-width="1.6"/>
+<path d="M1424,1056 H1518" fill="none" stroke="#70E2D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1516 1050l12 6 -12 6Z" fill="#70E2D4" stroke="#70E2D4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1476" y="1043" font-size="19.5" fill="#70E2D4" font-weight="500" text-anchor="middle" data-limit="98">画面</text>
+<rect x="1528" y="952" width="336" height="181" rx="14" fill="#12212C" stroke="#2B4050" stroke-width="1.5"/>
+<text x="1551" y="993" font-size="24" fill="#70E2D4" font-weight="600" text-anchor="start">原生 4K 动画</text>
+<text x="1551" y="1030" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="296">3840 × 2160</text>
+<text x="1551" y="1064" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="296">30 秒   ·   720 帧</text>
+<text x="1551" y="1098" font-size="20.5" fill="#B3C6CF" font-weight="400" text-anchor="start" data-limit="296">含慢放与重复观察</text>
+<path d="M56 1164H1864" fill="none" stroke="#2B4050" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="64" cy="1205" r="6" fill="#FFB365" stroke="none" stroke-width="1.6"/>
+<text x="83" y="1213" font-size="21" fill="#B3C6CF" font-weight="450" text-anchor="start">湿磨采用示意参数，尚未按真实矿样标定。试片规模有限，模型表现仅反映本组测试。</text>
+<text x="1864" y="1213" font-size="19.5" fill="#B3C6CF" font-weight="400" text-anchor="end">青色箭头表示数据传递，橙色标出异常或人工复核。</text>
+</g></svg>

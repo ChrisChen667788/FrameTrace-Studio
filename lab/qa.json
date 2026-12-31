@@ -1,0 +1,106 @@
+{
+  "schema": "frametrace.pair-qc.v1",
+  "fps": 24,
+  "seconds": 30,
+  "audio_tracks": 0,
+  "frame_index": "zero-based",
+  "timebase": "1/12288",
+  "ticks_per_frame": 512,
+  "expected_boundaries": [
+    0,
+    96,
+    216,
+    360,
+    504,
+    624,
+    720
+  ],
+  "method": {
+    "black": "At least 98% of native Y below 32 (TV range)",
+    "jump": "Mean absolute change in 320x180 Y over 18 code values",
+    "repeat": "SHA-256 of native decoded YUV420P",
+    "near_hold": "Mean absolute change in 320x180 Y below 0.2 code values"
+  },
+  "clips": {
+    "uhd": {
+      "file": "FrameTrace-Mill-4K.mp4",
+      "sha256": "06530a62bd3233e16a264885967c216a358cb25228f51442e02c603e60d3738b",
+      "pixels": [
+        3840,
+        2160
+      ],
+      "decoded_frames": 720,
+      "interval_errors": 0,
+      "distinct_native_frames": 720,
+      "duplicate_adjacent": 0,
+      "black_ranges": [
+        [
+          0,
+          0
+        ],
+        [
+          718,
+          719
+        ]
+      ],
+      "detected_cuts": [
+        96,
+        216,
+        360,
+        504,
+        624
+      ],
+      "unexpected_jump_frames": [],
+      "unexpected_black_frames": [],
+      "near_hold_frames": [],
+      "max_in_shot_mad": 11.1763,
+      "min_cut_mad": 25.4364,
+      "fade_monotone": true
+    },
+    "hd": {
+      "file": "mill.mp4",
+      "sha256": "bf3a9c07508d0b5870d886609d97edccbdd6fe92f314d2e377de0b936e24aba4",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "decoded_frames": 720,
+      "interval_errors": 0,
+      "distinct_native_frames": 720,
+      "duplicate_adjacent": 0,
+      "black_ranges": [
+        [
+          0,
+          0
+        ],
+        [
+          718,
+          719
+        ]
+      ],
+      "detected_cuts": [
+        96,
+        216,
+        360,
+        504,
+        624
+      ],
+      "unexpected_jump_frames": [],
+      "unexpected_black_frames": [],
+      "near_hold_frames": [],
+      "max_in_shot_mad": 11.1116,
+      "min_cut_mad": 25.4267,
+      "fade_monotone": true
+    }
+  },
+  "comparison": {
+    "alignment": "UHD to HD, Lanczos, all YUV channels, FFmpeg SSIM",
+    "mean_ssim": 0.992085,
+    "min_ssim": 0.988478,
+    "min_ssim_frame": 594,
+    "offset_method": "UHD to HD nearest 320x180 luma frame within ±2 frames, mean absolute error",
+    "unique_zero_offset_matches": 720,
+    "total_pairs": 720
+  },
+  "scope": "Technical playback and preview matching only. Does not validate simulation, render provenance or aesthetic quality."
+}

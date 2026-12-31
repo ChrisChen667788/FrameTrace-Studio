@@ -1,0 +1,156 @@
+{
+  "cyclone.gif": {
+    "bytes": 682766,
+    "duration_ms": 5010,
+    "frames": 40,
+    "pixels": [
+      560,
+      316
+    ],
+    "sha256": "808428aad19d4cd435478ad70c0f857b0d775c11f6b8d0836e11fb509f866e1a"
+  },
+  "cyclone.jpg": {
+    "bytes": 128351,
+    "pixels": [
+      1280,
+      720
+    ],
+    "sha256": "a07b52f02c8966f3de065c18d21b2531a2bcaa0e21f6bebfa4851570ffda2dfe"
+  },
+  "cyclone.mp4": {
+    "audio": false,
+    "bytes": 1837048,
+    "fps": 24,
+    "frames": 120,
+    "pixels": [
+      1280,
+      720
+    ],
+    "sha256": "bb10565ab32985b644371a20e8c3511068e8b436d93a46c781e69a3c9ae06eae"
+  },
+  "flange-first.png": {
+    "bytes": 1763299,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "samples": 32,
+    "sha256": "ce7d23ca5c5e2028fc54c11566963320a4f02bc619a070d0586a80f5594740ea"
+  },
+  "flange-neutral.png": {
+    "bytes": 1683257,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "samples": 32,
+    "sha256": "02ad46e44effec9d25bb3adf85034f63dea7461c3a6f2e99de7e019a03b0362b"
+  },
+  "flange-reveal.gif": {
+    "bytes": 2004370,
+    "duration_ms": 3010,
+    "frames": 24,
+    "pixels": [
+      560,
+      316
+    ],
+    "sha256": "745077288860f3d4888c36992a9084182fd59e4b4c22262bf7dd2f4c25a31779"
+  },
+  "flange-reveal.mp4": {
+    "audio": false,
+    "bytes": 818775,
+    "fps": 24,
+    "frames": 72,
+    "pixels": [
+      1280,
+      720
+    ],
+    "sha256": "a4175ee2e631d37c98d2aab767e3c33453113bbc799e029bd0ea736cfcdd638f"
+  },
+  "flange-reveal.png": {
+    "bytes": 1876404,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "samples": 32,
+    "sha256": "b61577f27ce582696a40c15386ae1423e7d7c946f443c5826d60a820e6b8c504"
+  },
+  "flange-side.gif": {
+    "bytes": 2064510,
+    "duration_ms": 3010,
+    "frames": 24,
+    "pixels": [
+      560,
+      316
+    ],
+    "sha256": "5830bb9307ae11fc5bf8fdd98c67533cdb049c1fc7f3d1810928c087699a0701"
+  },
+  "flange-side.mp4": {
+    "audio": false,
+    "bytes": 749672,
+    "fps": 24,
+    "frames": 72,
+    "pixels": [
+      1280,
+      720
+    ],
+    "sha256": "60a2590b5dcecd249b3eabe53383960de449f7dbc91c7a28a4ce1a9879f62351"
+  },
+  "flange-side.png": {
+    "bytes": 1769685,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "samples": 32,
+    "sha256": "949c8a8fef673304331f6dbfc49604190bec247cd1d238e3639e58fff670acd2"
+  },
+  "steam-energy.gif": {
+    "bytes": 49832,
+    "duration_ms": 4010,
+    "frames": 32,
+    "pixels": [
+      560,
+      316
+    ],
+    "sha256": "9fc97b5e1902fbc7b8576531dfc5befe94996d80201a711828a10afbf8de0067"
+  },
+  "steam-energy.jpg": {
+    "bytes": 70012,
+    "pixels": [
+      1280,
+      720
+    ],
+    "sha256": "256f977bb3bbb196d976ee2f6690c0127db3865293732fd99c92fdb99c26e1be"
+  },
+  "steam-energy.mp4": {
+    "audio": false,
+    "bytes": 73298,
+    "fps": 24,
+    "frames": 96,
+    "pixels": [
+      1280,
+      720
+    ],
+    "sha256": "aa652daa9c9d79fc13738637399e17f77f9f6625c8b4d783fe2adeaec6b2e239"
+  },
+  "tubesheet-reveal.png": {
+    "bytes": 1727275,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "samples": 32,
+    "sha256": "0c70b25c34362026b5b0a2315736d8de73e51c8485b2b1608e888d0fac287cd8"
+  },
+  "tubesheet-side.png": {
+    "bytes": 1748431,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "samples": 32,
+    "sha256": "ca0ef2ba210db9674298aba6d7bf6e59e4131d3618d38302e311397726e50949"
+  }
+}
