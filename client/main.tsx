@@ -1,8 +1,19 @@
+import {pinReview} from "./ReviewPins";
+import { composing, protectComposition } from "./EditKeys";
+import { DockPanel } from "./PanelGroups";
+import {
+  forgetSession,
+  preference,
+  remember,
+  targetRun,
+} from "./NavigationStorage";
 import { workspaceKey } from "./WorkspaceKeys";
 import { DockSurface } from "./Dock";
-import { Blueprint, SourceFile } from "./Starter";
+import { NewForm } from "./Starter";
 import { ToolHints, Shortcuts } from "./WorkbenchControls";
 import Director from "./Director";
+const Specialist = React.lazy(() => import("./Specialist"));
+import { EntryCases, type CasePreview } from "./EntryCases";
 import { Keyboard, Workflow } from "lucide-react";
 import type { ProductionView } from "./Production";
 import { QuickJump, command, type Destination } from "./QuickJump";
@@ -15,6 +26,7 @@ import {
   Camera,
   Ruler,
   ListChecks,
+  Music2,
   PanelLeftOpen,
   ChevronDown as FoldIcon,
 } from "lucide-react";
@@ -50,7 +62,6 @@ import {
   LockKeyholeOpen,
   MonitorPlay,
   MousePointer2,
-  Orbit,
   PanelLeft,
   Play,
   Plus,
@@ -84,9 +95,9 @@ import {
 import "./style.css";
 import "./workbench.css";
 import { Appearance, useAppearance } from "./Appearance";
-import { estimateShots } from "./ShotEstimate";
 import { Contrast } from "lucide-react";
 import "./finish.css";
+import "./entry.css";
 import Desk from "./Desk";
 import { VERSION } from "./version";
 const Production = React.lazy(() => import("./Production"));
@@ -124,7 +135,11 @@ function Modal({
     const dialog = ref.current!;
     const launcher = document.activeElement;
     dialog.showModal();
-    dialog.querySelector<HTMLInputElement>('[role="combobox"]')?.focus();
+    dialog
+      .querySelector<HTMLElement>(
+        '[role="combobox"], .templates button[aria-pressed="true"]',
+      )
+      ?.focus({ preventScroll: true });
     return () => {
       dialog.close();
       if (
@@ -161,175 +176,6 @@ function Modal({
     </dialog>
   );
 }
-function NewForm({
-  create,
-  busy,
-}: {
-  create: (form: FormData) => void;
-  busy: boolean;
-}) {
-  const [k, choose] = useState("film");
-  const [source, changeSource] = useState("");
-  const [hasFile, setHasFile] = useState(false);
-  const [choice, selectSource] = useState("");
-  const [name, rename] = useState("");
-  const film = k === "film";
-  const multiple = film && hasFile && !!source.trim();
-  const shots = React.useMemo(() => estimateShots(source), [source]);
-  const useText = film && (!hasFile || (multiple && choice === "text"));
-  const invalid = useText && (!shots || shots > 24);
-  const ambiguous = multiple && !choice;
-  return (
-    <form
-      className="startProject"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (e.currentTarget.querySelector(".sourceDrop[data-error=true]")) {
-          e.currentTarget
-            .querySelector<HTMLInputElement>("input[type=file]")
-            ?.focus();
-          return;
-        }
-        if (invalid || ambiguous || busy) return;
-        const data = new FormData(e.currentTarget);
-        data.delete("sourceChoice");
-        if (film) data.delete(useText ? "file" : "text");
-        create(data);
-      }}
-    >
-      <div
-        className="choose templates"
-        onKeyDown={navigateSections}
-        role="group"
-        aria-label="项目模板"
-      >
-        {[
-          ["film", "资料成片"],
-          ["flange", "连接法兰"],
-          ["panel", "仪器面板"],
-          ["sleeve", "机械轴套"],
-          ["rail", "多孔仪表板"],
-          ["drawing", "参数图纸"],
-          ["heat", "换热算例"],
-        ].map(([key, n]) => {
-          return (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={k === key}
-              onClick={() => {
-                if (k !== key) {
-                  choose(key);
-                  setHasFile(false);
-                  selectSource("");
-                }
-              }}
-            >
-              <Blueprint kind={key} />
-              <span>{n}</span>
-            </button>
-          );
-        })}
-      </div>
-      <input type="hidden" name="kind" value={k} />
-      <label>
-        <span className="startLabel">
-          项目名称<small aria-hidden="true">{name.length} / 18</small>
-        </span>
-        <input
-          name="title"
-          aria-label="项目名称"
-          value={name}
-          onChange={(e) => rename(e.target.value)}
-          maxLength={18}
-          placeholder="留空使用默认名称"
-        />
-      </label>
-      {k === "film" && (
-        <label>
-          <span className="startLabel">
-            讲解原文
-            <small
-              id="shotEstimate"
-              aria-live="polite"
-              data-warn={shots > 24 && useText}
-            >
-              {shots > 24
-                ? "超过 24 镜，请按章节拆分"
-                : shots
-                  ? "预计 " + shots + " / 24 镜"
-                  : "输入原文或导入资料"}
-            </small>
-          </span>
-          <textarea
-            aria-label="讲解原文"
-            aria-describedby="shotEstimate"
-            aria-invalid={useText && !!source.trim() && (!shots || shots > 24)}
-            name="text"
-            value={source}
-            onChange={(e) => {
-              if (!e.target.value.trim()) selectSource("");
-              changeSource(e.target.value);
-            }}
-            rows={5}
-            placeholder="输入一句讲解词或粘贴讲义。按行和标点提取分镜，每批最多 24 镜。"
-          />
-        </label>
-      )}
-      {k === "film" || k === "drawing" ? (
-        <SourceFile
-          key={k}
-          film={film}
-          onFile={(v) => {
-            setHasFile(v);
-            selectSource("");
-          }}
-        />
-      ) : (
-        <p>
-          {k === "heat"
-            ? "使用固定换热量下的四镜教学算例。"
-            : "采用示例尺寸，创建后请对照原图逐项核实。只建直通孔。"}
-        </p>
-      )}
-      {multiple && (
-        <fieldset className="sourcePick">
-          <legend>检测到两份资料，请选择本次使用的来源</legend>
-          <label>
-            <input
-              type="radio"
-              name="sourceChoice"
-              value="text"
-              checked={choice === "text"}
-              onChange={() => selectSource("text")}
-            />
-            讲解原文
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="sourceChoice"
-              value="file"
-              checked={choice === "file"}
-              onChange={() => selectSource("file")}
-            />
-            导入文件
-          </label>
-        </fieldset>
-      )}
-      {useText && !!source.trim() && !shots && (
-        <p role="alert">未读到文字，请补充原文。</p>
-      )}
-      <button
-        className="primary full"
-        disabled={busy || invalid || ambiguous || (k === "drawing" && !hasFile)}
-      >
-        {busy ? "正在创建…" : "创建项目"} <ArrowRight />
-      </button>
-    </form>
-  );
-}
-
 function Quality({ p, go }: { p: Project; go: (n: number) => void }) {
   const r = p.report;
   return (
@@ -434,7 +280,20 @@ function Quality({ p, go }: { p: Project; go: (n: number) => void }) {
   );
 }
 
-import { DraftBar, Compare, Snap } from "./Revision";
+import { DraftBar, Compare, type Snap as BaseSnap } from "./Revision";
+import {
+  canTransfer,
+  compareRequests,
+  rememberPlace,
+  restorePlace,
+  currentAdvice,
+  stopped,
+  dispatchHistory,
+  type Place,
+} from "./EditingPlace";
+import { RequestReview } from "./RequestReview";
+type Snap = BaseSnap & { place?: Place };
+
 function App() {
   const [audience, setAudience] = useState("internal");
   const [proposal, preview] = useState<any>(null);
@@ -444,8 +303,18 @@ function App() {
   });
   const [resumeDraft, recover] = useState<Snap>();
   const revisionKey = (p: Project) => "frametrace.draft." + p.pid + "." + p.v;
+  const recentField = useRef<Place | undefined>(undefined);
   function snapshot(): Snap {
     const el = document.activeElement as HTMLInputElement;
+    const place = rememberPlace(fold, collapsed);
+    if (recentField.current && !el?.matches("textarea,input,select")) {
+      const prev = recentField.current;
+      Object.assign(place, prev, {
+        groups: collapsed,
+        folded: fold,
+        attachments: Math.max(prev.attachments, place.attachments),
+      });
+    }
     return {
       data: d!,
       tab,
@@ -455,6 +324,7 @@ function App() {
       time: player.current?.currentTime || 0,
       focus: el?.id || "",
       caret: el?.selectionStart ?? null,
+      place,
     };
   }
   function restoreAt(x: Snap) {
@@ -465,8 +335,17 @@ function App() {
     point(x.feature);
     scale(x.zoom);
     stop();
+    const epoch = generation.current;
+    if (x.place) {
+      if (typeof x.place.folded === "boolean") collapse(x.place.folded);
+      if (x.place.groups && typeof x.place.groups === "object")
+        setCollapsed(x.place.groups);
+      if (x.place.attachments) tell("附件权限不可恢复，请重新选择所需文件");
+    }
     requestAnimationFrame(() => {
+      if (epoch !== generation.current) return;
       if (player.current) player.current.currentTime = x.time;
+      if (x.place) return restorePlace(x.place);
       const el = document.getElementById(x.focus) as HTMLInputElement;
       el?.focus();
       if (el && x.caret !== null && el.selectionStart !== null)
@@ -475,6 +354,7 @@ function App() {
   }
   function move(n: number) {
     if (!p || !d || busy || review || proposal) return;
+    if (dispatchHistory(window, n)) return;
     const { past, future } = stack.current;
     const x = (n === -1 ? past : future).pop();
     if (x) {
@@ -509,9 +389,14 @@ function App() {
     [modal, show] = useState(""),
     [error, warn] = useState(""),
     [note, tell] = useState("");
+  const [casePreview, setCasePreview] = useState<CasePreview>();
+  function showDirector(sample?: CasePreview) {
+    setCasePreview(sample);
+    show("director");
+  }
   const appearance = useAppearance();
   const [tab, tabTo] = useState("production"),
-    [mode, level] = useState(localStorage.ftMode || "工作室"),
+    [mode, level] = useState(() => preference("ftMode") || "工作室"),
     [idx, select] = useState(0);
   const productionView = useRef<ProductionView | null>(null);
   const routes = useRef<string[]>([]);
@@ -532,6 +417,33 @@ function App() {
   const loading = p?.status === "running" || p?.status === "queued";
   const generation = useRef(0);
   const [choices, suggest] = useState<{ title: string; id: string }[]>([]);
+  useEffect(() => {
+    function record() {
+      const el = document.activeElement;
+      if (
+        el?.matches("input,textarea,select") &&
+        !el.closest(".assistant,dialog,.toast") &&
+        el.closest(".shell")
+      ) {
+        recentField.current = rememberPlace(fold, collapsed);
+      }
+    }
+    function leaveAdvice(e: FocusEvent) {
+      if ((e.target as Element)?.closest?.(".assistant")) return;
+      generation.current++;
+      plan(undefined);
+      mark("");
+      suggest([]);
+    }
+    document.addEventListener("selectionchange", record);
+    document.addEventListener("focusin", record);
+    document.addEventListener("focusin", leaveAdvice);
+    return () => {
+      document.removeEventListener("selectionchange", record);
+      document.removeEventListener("focusin", record);
+      document.removeEventListener("focusin", leaveAdvice);
+    };
+  }, [fold, collapsed, tab]);
   function hush() {
     generation.current++;
     window.speechSynthesis?.cancel();
@@ -540,13 +452,19 @@ function App() {
       .forEach((x) => x.pause());
   }
   useEffect(() => {
-    const hide = () => {
-      if (document.hidden) hush();
+    const dismiss = () => {
+      hush();
+      plan(undefined);
+      suggest([]);
+      mark("");
     };
-    window.addEventListener("blur", hush);
+    const hide = () => {
+      if (document.hidden) dismiss();
+    };
+    window.addEventListener("blur", dismiss);
     document.addEventListener("visibilitychange", hide);
     return () => {
-      window.removeEventListener("blur", hush);
+      window.removeEventListener("blur", dismiss);
       document.removeEventListener("visibilitychange", hide);
     };
   }, []);
@@ -571,8 +489,9 @@ function App() {
     tabTo("production");
   }
   function load(v: Project) {
+    recentField.current = undefined;
     if (p && p.pid === v.pid && v.v > p.v && !resumeDraft)
-      sessionStorage.removeItem(revisionKey(p));
+      forgetSession(revisionKey(p));
     stack.current = { past: [], future: [] };
     recover(undefined);
     try {
@@ -591,7 +510,7 @@ function App() {
     saved.current = v.pid;
     set(v);
     edit(v.data);
-    localStorage.ftLast = v.pid;
+    remember("ftLast", v.pid);
     stop();
   }
   async function run(job: () => Promise<void>) {
@@ -629,16 +548,21 @@ function App() {
       }),
     );
   }
-  useEffect(() => {
+  const [emptyLibrary, setEmptyLibrary] = useState(false);
+  function openLibrary() {
     run(async () => {
       const all = await refresh();
-      load(
-        await api(
-          "p/" + (all.find((x) => x.pid === localStorage.ftLast) || all[0]).pid,
-        ),
-      );
+      setEmptyLibrary(!all.length);
+      if (!all.length) return;
+      const last = preference("ftLast");
+      const current =
+        all.find((x) => !x.archived && x.pid === last) ??
+        all.find((x) => !x.archived) ??
+        all[0];
+      load(await api("p/" + current.pid));
     });
-  }, []);
+  }
+  useEffect(openLibrary, []);
   useEffect(() => {
     if (!loading || !p) return;
     let active = true;
@@ -681,10 +605,11 @@ function App() {
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
+        !p ||
         modal ||
         proposal ||
         document.fullscreenElement ||
-        e.isComposing ||
+        composing(e) ||
         e.defaultPrevented ||
         document.querySelector("dialog[open]")
       )
@@ -694,7 +619,7 @@ function App() {
         e.preventDefault();
         if (["dock", "detach", "reset"].includes(action)) {
           if (!document.querySelector("#dockTarget button"))
-            tell("请在宽屏制作中心、模型视图或镜头设置中使用面板布局。");
+            tell("请使用宽屏，在有可停靠面板的页面调整布局。");
           else
             window.dispatchEvent(
               new CustomEvent("ft-layout", { detail: action }),
@@ -714,7 +639,8 @@ function App() {
       }
       if (
         (e.metaKey || e.ctrlKey) &&
-        e.key.toLowerCase() === "z" &&
+        (e.key.toLowerCase() === "z" ||
+          (e.ctrlKey && !e.metaKey && e.key.toLowerCase() === "y")) &&
         !busy &&
         !review
       ) {
@@ -725,7 +651,7 @@ function App() {
         )
           return;
         e.preventDefault();
-        move(e.shiftKey ? 1 : -1);
+        move(e.shiftKey || e.key.toLowerCase() === "y" ? 1 : -1);
         return;
       }
       if (
@@ -793,13 +719,74 @@ function App() {
         sessionStorage.setItem(revisionKey(p), JSON.stringify(snapshot()));
       else sessionStorage.removeItem(revisionKey(p));
     } catch {
-      tell("本标签页暂存不足，请导出草稿");
+      if (dirty) tell("本标签页暂存不足，请导出草稿");
     }
-  }, [p?.pid, p?.v, d, dirty, idx, feature, tab, resumeDraft]);
+  }, [
+    p?.pid,
+    p?.v,
+    d,
+    dirty,
+    idx,
+    feature,
+    tab,
+    resumeDraft,
+    zoom,
+    fold,
+    collapsed,
+  ]);
   if (!p || !d)
     return (
-      <main className="splash">
-        <Orbit /> {error || "正在打开本机工作区"}
+      <main className="splash entryBoot">
+        <img
+          src={new URL("./mark.svg", import.meta.url).href}
+          width={44}
+          height={44}
+          alt=""
+        />
+        {emptyLibrary ? (
+          <>
+            <h1>创建第一个项目</h1>
+            <p>从零件模板、参数图纸或讲解原文开始。项目保存在本机。</p>
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() => {
+                warn("");
+                show("new");
+              }}
+            >
+              <Plus />
+              新建项目
+            </button>
+            {modal === "new" && (
+              <Modal
+                title="新建项目"
+                close={() => {
+                  show("");
+                  warn("");
+                }}
+              >
+                {error && <p role="alert">{error}</p>}
+                <NewForm busy={busy} create={newItem} />
+              </Modal>
+            )}
+          </>
+        ) : error ? (
+          <>
+            <h1>未能打开工作区</h1>
+            <p role="alert">
+              {error === "Failed to fetch"
+                ? "无法连接到本机服务，请确认服务正在运行。"
+                : error}
+            </p>
+            <button className="primary" disabled={busy} onClick={openLibrary}>
+              <RefreshCcw />
+              重新连接
+            </button>
+          </>
+        ) : (
+          <p role="status">正在打开本机工作区…</p>
+        )}
       </main>
     );
   const cad = !!d.params,
@@ -1052,19 +1039,88 @@ function App() {
       tell("已加入草稿，保存后生效");
     });
   }
+  function transferCamera(q: string, item: Item) {
+    if (
+      !p ||
+      !d ||
+      lock ||
+      resumeDraft ||
+      proposal ||
+      item.kind !== "cad" ||
+      item.archived
+    )
+      return;
+    const request = { from: p.pid, to: item.pid, revision: item.v };
+    const epoch = generation.current;
+    const origin = p;
+    run(async () => {
+      if (dirty) {
+        try {
+          sessionStorage.setItem(
+            revisionKey(origin),
+            JSON.stringify(snapshot()),
+          );
+        } catch {
+          throw Error("未能保留当前草稿，本次切换已取消。");
+        }
+      }
+      const next: Project = await api("p/" + item.pid);
+      if (
+        !currentAdvice(
+          epoch,
+          generation.current,
+          !document.hidden,
+          origin.pid,
+          saved.current,
+        )
+      )
+        return;
+      if (!canTransfer(request, next))
+        throw Error("目标工程或修订已变化，请刷新列表重新选择。");
+      const review = await api(
+        "changes/" + next.pid + "/" + next.v + "/suggest",
+        "POST",
+        { text: q },
+      );
+      if (
+        !currentAdvice(
+          epoch,
+          generation.current,
+          !document.hidden,
+          origin.pid,
+          saved.current,
+        )
+      )
+        return;
+      reset();
+      load(next);
+      tabTo("main");
+      type(q);
+      plan({
+        title:
+          "请复核目标 · " + next.data.title + " · R" + next.v + " · 仅预览",
+      });
+      suggest(review.choices);
+    });
+  }
   async function ask(q: string) {
     stop();
     if (!q.trim()) return;
-    if (
-      /停止|暂停|取消|别动|停下|不要|不许|\b(stop|cancel|pause|quit|never|abort)\b/i.test(
-        q,
-      )
-    ) {
+    if (stopped(q)) {
       hush();
       tell("已停止播放，未执行修改");
       return;
     }
     const ticket = generation.current;
+    const rows = compareRequests(q, d!, interpret);
+    if (rows.length > 1 || (rows[0]?.camera && !d!.params)) {
+      type(q);
+      plan({
+        title:
+          rows.length > 1 ? "逐项核对，未执行任何操作" : "请先选择摄影目标",
+      });
+      return;
+    }
     const a = interpret(q, d!);
     if (a.go) {
       go(a.go === "stop" ? tab : a.go, a.shot);
@@ -1072,7 +1128,7 @@ function App() {
     }
     if (a.title.startsWith("未识别")) {
       try {
-        if (p && !lock && !dirty && q.length <= 700) {
+        if (p && !lock && !dirty && q.length <= 700 && !rows[0]?.camera) {
           const match = await api(
             "advisor/" + p.pid + "/" + p.v + "/plan",
             "POST",
@@ -1274,11 +1330,18 @@ function App() {
         ["check", "检查"],
       ];
   const destinations: Destination[] = [
+    { title:"专项复核 · 装配、镜头、电力与金融",icon:ListChecks,scope:"工程",run:()=>show("specialist") },
     {
       title: "制作管线 · 三家同题与分镜",
       icon: Workflow,
       scope: "工程",
-      run: () => show("director"),
+      run: () => showDirector(),
+    },
+    {
+      title: "ACE Music v1 Flash BF16 · 本地配乐",
+      icon: Music2,
+      scope: "工程",
+      run: () => show("aceMusic"),
     },
     ...workspaceTabs.map(([key, title, icon]) => ({
       title,
@@ -1420,7 +1483,10 @@ function App() {
           </button>
           <button
             onClick={() => {
-              sessionStorage.removeItem(revisionKey(p));
+              if (!forgetSession(revisionKey(p))) {
+                tell("无法移除暂存草稿，原稿仍保留");
+                return;
+              }
               recover(undefined);
             }}
           >
@@ -1484,7 +1550,7 @@ function App() {
               onClick={() => {
                 stop();
                 level(m);
-                localStorage.ftMode = m;
+                remember("ftMode", m);
               }}
             >
               {m === "引导" ? (
@@ -1543,7 +1609,10 @@ function App() {
         </nav>
         <div className="library">{projects}</div>
         <div className="asideFooter">
-          <button onClick={() => show("director")}>
+          <button onClick={()=>show("specialist")}>
+            <ListChecks />专项复核<ChevronRight />
+          </button>
+          <button onClick={() => showDirector()}>
             <Workflow />
             制作管线
             <ChevronRight />
@@ -1693,6 +1762,38 @@ function App() {
               </span>
             </span>
           </div>
+          {tab === "production" && <EntryCases preview={showDirector} />}
+          {mode === "引导" && (
+            <nav className="entryGuide" aria-label="项目引导">
+              <span>
+                <Compass /> {cad ? "工业资产" : "技术视频"}
+              </span>
+              {[
+                cad ? ["engineering", "核对尺寸"] : ["film", "编辑分镜"],
+                [
+                  "main",
+                  ready && !dirty
+                    ? cad
+                      ? "查看模型"
+                      : "查看成片"
+                    : "生成设置",
+                ],
+                ["check", cad ? "几何回读" : "成片检查"],
+                ["handoff", "复核交接"],
+              ].map(([key, label], i) => (
+                <React.Fragment key={key}>
+                  {i > 0 && <ChevronRight />}
+                  <button
+                    aria-current={tab === key ? "step" : undefined}
+                    onClick={() => go(key)}
+                  >
+                    <b aria-hidden="true">0{i + 1}</b>
+                    {label}
+                  </button>
+                </React.Fragment>
+              ))}
+            </nav>
+          )}
           {!extended && !pro && !review && (
             <div className="guide">
               <MousePointer2 />
@@ -1792,13 +1893,17 @@ function App() {
                     }}
                   />
                 ) : tab === "handoff" ? (
-                  <Handoff
-                    key={p.pid + ":" + p.v}
-                    p={p}
-                    d={d}
-                    locked={lock || dirty}
-                    open={open}
-                  />
+                  <DockSurface name="workspace" title="交接面板" scope={"handoff." + d.kind}>
+                    <DockPanel title="交接复核">
+                      <Handoff
+                        key={p.pid + ":" + p.v}
+                        p={p}
+                        d={d}
+                        locked={lock || dirty}
+                        open={open}
+                      />
+                    </DockPanel>
+                  </DockSurface>
                 ) : tab === "film" ? (
                   <EditFilm
                     key={p.pid + ":" + p.v}
@@ -2000,20 +2105,44 @@ function App() {
                   <Square />
                 </button>
               </div>
+              <RequestReview
+                text={cmd}
+                data={d}
+                items={items}
+                busy={lock || !!resumeDraft || !!proposal}
+                select={ask}
+                transfer={transferCamera}
+              />
               <div className="samples">
                 {choices.map((x) => (
                   <button
                     key={x.id}
                     onClick={() => {
-                      localStorage["ws." + d.kind] = x.id;
+                      remember(`ws.${d.kind}`, x.id);
+                      targetRun(p.pid, null);
                       window.history.replaceState(null, "", location.pathname);
                       if (tab === "workshop") tabTo("production");
-                      window.setTimeout(() => go("workshop"), 25);
+                      const epoch = generation.current;
+                      window.setTimeout(() => {
+                        if (
+                          currentAdvice(
+                            epoch,
+                            generation.current,
+                            !document.hidden,
+                            p.pid,
+                            saved.current,
+                          )
+                        )
+                          go("workshop");
+                      }, 25);
                     }}
                   >
                     {x.title} <ArrowUpRight />
                   </button>
                 ))}
+                {!choices.length && cad && /棚拍|产品摄影/.test(cmd) && (
+                  <button onClick={() => go("photo")}>前往棚拍预览</button>
+                )}
                 {!choices.length &&
                   help.map((q) => (
                     <button key={q} onClick={() => ask(q)}>
@@ -2082,7 +2211,7 @@ function App() {
               </button>
             )}
           </div>
-          <div className="scroll" id="inspect">
+          <DockPanel title="编辑参数"><div className="scroll" id="inspect">
             <fieldset disabled={lock}>
               {pro && (
                 <label className="titleField">
@@ -2222,6 +2351,14 @@ function App() {
                       </label>
                     )}
                   </fieldset>
+                </>
+              )}
+            </fieldset>
+          </div>
+          </DockPanel>
+          {!cad && (
+            <DockPanel title="全片设置">
+              <fieldset disabled={lock} className="filmOptions">
                   {d.heat && (
                     <div className="heat" id="heat">
                       <h3>
@@ -2260,10 +2397,10 @@ function App() {
                     {d.voice ? <Volume2 /> : <VolumeX />}
                     {d.voice ? "使用本地中文旁白" : "无声预演"}
                   </button>
-                </>
-              )}
-            </fieldset>
-          </div>
+              </fieldset>
+            </DockPanel>
+          )}
+          <DockPanel title="草稿与交付">
           <div className="cta">
             {!review && (
               <DraftBar
@@ -2302,6 +2439,7 @@ function App() {
               </button>
             )}
           </div>
+          </DockPanel>
         </section>
       </DockSurface>
       <footer>
@@ -2326,6 +2464,9 @@ function App() {
             (
               {
                 director: "制作管线",
+                specialist: "专项复核",
+                reviewEvidence: "专项复核 · 审片依据",
+                aceMusic: "专项复核",
                 keys: "键盘快捷键",
                 appearance: "界面偏好",
                 jump: "快速前往",
@@ -2345,8 +2486,24 @@ function App() {
           }}
         >
           {modalError}
+          {(modal === "specialist" || modal === "reviewEvidence" || modal === "aceMusic") && <React.Suspense fallback={<p role="status">正在打开专项复核…</p>}>
+            <Specialist
+              locate={cad || dirty ? undefined : (group) => {
+                pinReview(p, group, () => show("reviewEvidence"));
+                show("");
+                go("film");
+              }}
+              key={p.pid + "-" + p.v}
+              pid={p.pid}
+              v={p.v}
+              dirty={dirty}
+              startAtMusic={modal === "aceMusic"}
+              startAtReview={modal === "reviewEvidence"}
+            />
+          </React.Suspense>}
           {modal === "director" && (
             <Director
+              initialBrief={casePreview}
               p={p}
               blocked={!!(dirty || busy || review)}
               accept={(v) => {
@@ -2363,10 +2520,10 @@ function App() {
               items={destinations}
               kind={p.data.kind}
               openTool={(id) => {
-                localStorage["ws." + p.data.kind] = id;
+                remember(`ws.${p.data.kind}`, id);
                 if (location.hash)
                   window.history.replaceState(null, "", location.pathname);
-                sessionStorage.removeItem("ft.run." + p.pid);
+                targetRun(p.pid, null);
                 show("");
                 remount((n) => n + 1);
                 go("workshop");
@@ -2385,7 +2542,7 @@ function App() {
                 新建项目
               </button>
               {projects}
-              <button onClick={() => show("director")}>
+              <button onClick={() => showDirector()}>
                 <Workflow />
                 制作管线
               </button>
@@ -2496,7 +2653,8 @@ function App() {
               <button onClick={() => show("")}>继续编辑</button>
               <button
                 onClick={() => {
-                  sessionStorage.removeItem(revisionKey(p));
+                  if (!forgetSession(revisionKey(p)))
+                    tell("无法清除浏览器暂存，重新打开时请核对旧草稿");
                   stack.current = { past: [], future: [] };
                   edit(p.data);
                   show("");
@@ -2541,4 +2699,5 @@ function App() {
     </div>
   );
 }
+protectComposition(window);
 createRoot(document.getElementById("root")!).render(<App />);

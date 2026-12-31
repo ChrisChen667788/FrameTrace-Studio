@@ -9,12 +9,37 @@ export function rankedMatches<T>(
   query: string,
   fields: (item: T) => readonly (string | number | undefined | null)[],
 ): T[] {
+  return search(items, query, (item) => normalized(fields(item)));
+}
+
+const normalized = (fields: readonly (string | number | undefined | null)[]) =>
+  fields.map((value) => normalize(String(value ?? "")));
+
+// Keep one index per immutable catalogue, never cache visibility or rights.
+export function catalogueSearch<T>(
+  items: readonly T[],
+  fields: (item: T) => readonly (string | number | undefined | null)[],
+) {
+  const index = new Map(items.map((item) => [item, normalized(fields(item))]));
+  return (visible: readonly T[], query: string) =>
+    search(
+      visible.filter((item) => index.has(item)),
+      query,
+      (item) => index.get(item)!,
+    );
+}
+
+function search<T>(
+  items: readonly T[],
+  query: string,
+  fields: (item: T) => string[],
+): T[] {
   const phrase = normalize(query);
   if (!phrase) return [...items];
   const terms = [...new Set(phrase.split(" "))];
   const matches: { item: T; score: number }[] = [];
   for (const item of items) {
-    const values = fields(item).map((value) => normalize(String(value ?? "")));
+    const values = fields(item);
     if (!terms.every((term) => values.some((value) => value.includes(term))))
       continue;
     const score = values.reduce((best, value, i) => {

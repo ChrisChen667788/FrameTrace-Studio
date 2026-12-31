@@ -1,0 +1,22 @@
+[
+  {"id":"E01","source":{"kind":"analogue"},"issue":"analogue"},
+  {"id":"E02","source":{"kind":"vendor"},"issue":"grade"},
+  {"id":"E03","source":{"kind":"site"},"claim":{"claim":"internal","text":"内置旁通管。"},"issue":"exterior"},
+  {"id":"E04","source":{"kind":"drawing"},"claim":{"claim":"internal","text":"内部设有旁通管。"},"issue":"grade"},
+  {"id":"E05","source":{"kind":"measurement"},"issue":"grade"},
+  {"id":"E06","source":{"equipment":"P02"},"issue":"equipment"},
+  {"id":"E07","source":{"revision":"R1"},"issue":"revision"},
+  {"id":"E08","source":{"until":"2001-01-01"},"issue":"date"},
+  {"id":"E09","source":{"since":"2099-01-01"},"issue":"date"},
+  {"id":"E10","claim":{"refs":["A99"]},"issue":"missing"},
+  {"id":"E11","claim":{"refs":[]},"issue":"no_source"},
+  {"id":"E12","source":{"page":0},"issue":"anchor"},
+  {"id":"E13","source":{"line":0},"issue":"anchor"},
+  {"id":"E14","source":{"sha256":""},"issue":"digest"},
+  {"id":"E15","access":{"scope":"仅内部"},"issue":"rights"},
+  {"id":"E16","access":{"scope":"撤回","until":""},"issue":"revoked"},
+  {"id":"E17","access":{"until":"2001-01-01"},"issue":"expired"},
+  {"id":"E18","access":{"pid":"another"},"issue":"rights"},
+  {"id":"E19","source":{"kind":"analogue"},"claim":{"claim":"principle","text":"演示矿区现场实装该型号。"},"issue":"text"},
+  {"id":"E20","source":{"kind":"site"},"claim":{"claim":"exterior","text":"内部装有两台电机。"},"issue":"text"}
+]

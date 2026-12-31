@@ -1,3 +1,5 @@
+import { DockPanel } from "./PanelGroups";
+import { preference, remember, targetRun } from "./NavigationStorage";
 import { DockSurface } from "./Dock";
 import { MasterMonitor } from "./MasterMonitor";
 import { SplitHandle } from "./WorkbenchControls";
@@ -12,6 +14,7 @@ import { navigateSections } from "./Revision";
 import { rankedMatches } from "./ToolSearch";
 import Advisor from "./Advisor";
 import Acceptance from "./Acceptance";
+import LabLauncher from "./LabLauncher";
 import { useEffect, useState, useRef } from "react";
 import {
   DraftingCompass,
@@ -175,7 +178,7 @@ export default function Production({
       last?.track ?? (review ? 6 : cad && !guide ? 1 : 0),
     ),
     [q, filter] = useState(last?.q ?? ""),
-    [dense, density] = useState(localStorage["ft.density"] || "标准");
+    [dense, density] = useState(() => preference("ft.density") || "标准");
   const cache = "ft.favorites." + p.data.kind;
   const [stars, update] = useState<string[]>(() => {
     try {
@@ -195,7 +198,8 @@ export default function Production({
   const [cursor, highlight] = useState(-1);
   const [showHistory, toggle] = useState(last?.showHistory ?? false),
     [shot, pick] = useState(0);
-  const input = useRef<HTMLInputElement>(null),
+  const cuts = useRef<HTMLDivElement>(null),
+    input = useRef<HTMLInputElement>(null),
     screen = useRef<HTMLVideoElement>(null),
     scroll = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -348,7 +352,7 @@ export default function Production({
     scroll.current?.scrollTo(0, 0);
   };
   const launch = (id: string, rid?: string) => {
-    if (id === "x602" && rid) {
+    if (["x602", "slurry", "circuit"].includes(id) && rid) {
       setRecord(rid);
       return;
     }
@@ -361,9 +365,8 @@ export default function Production({
       closed,
       scroll: scroll.current?.scrollTop || 0,
     };
-    localStorage["ws." + p.data.kind] = id;
-    if (rid) sessionStorage["ft.run." + p.pid] = rid;
-    else sessionStorage.removeItem("ft.run." + p.pid);
+    remember(`ws.${p.data.kind}`, id);
+    targetRun(p.pid, rid || null);
     if (location.hash) window.history.replaceState(null, "", location.pathname);
     go("workshop");
   };
@@ -427,6 +430,8 @@ export default function Production({
       : tools.filter((t) => selected(t, first));
   const titles = new Map(tools.map((tool) => [tool.id, tool.title]));
   titles.set("x602", "制作经验助手");
+  titles.set("slurry", "物料衡算与讲解");
+  titles.set("circuit", "工艺回路动效");
   const records = showHistory
     ? rankedMatches(runs, q, (r) => [
         "#" + r.seq,
@@ -528,6 +533,7 @@ export default function Production({
               恢复原片
             </button>
           )}
+          <LabLauncher key={p.pid + ":" + p.v} p={p} disabled={dirty || review || p.status === "running" || p.status === "queued"} />
           <Acceptance
             key={"evidence-" + p.pid + "-" + p.v}
             p={p}
@@ -551,7 +557,7 @@ export default function Production({
             value={dense}
             onChange={(e) => {
               density(e.target.value);
-              localStorage["ft.density"] = e.target.value;
+              remember("ft.density", e.target.value);
             }}
           >
             {["宽松", "标准", "紧凑"].map((k) => (
@@ -577,6 +583,12 @@ export default function Production({
         </div>
       </div>
       <div className="prodLayout" data-wide={wide}>
+        <DockSurface
+          name="production"
+          title="制作面板"
+          scope={p.data.kind}
+          restore={() => focus(false)}
+          before={<>
         <div className="prodLeft">
           <div className="prodView">
             {ready && p.report ? (
@@ -597,9 +609,7 @@ export default function Production({
                       ).length - 1;
                     if (i >= 0 && i < p.data.shots.length && i !== shot) {
                       pick(i);
-                      const btn = screen.current
-                        ?.closest(".prodLeft")
-                        ?.querySelectorAll<HTMLElement>(".prodCuts button")[i];
+                      const btn = cuts.current?.querySelectorAll<HTMLElement>("button")[i];
                       if (btn?.parentElement)
                         btn.parentElement.scrollLeft =
                           btn.offsetLeft - btn.parentElement.offsetLeft - 5;
@@ -620,8 +630,8 @@ export default function Production({
             )}
           </div>
           {!cad && s && (
-            <div
-              className="prodCuts"
+            <DockPanel title="镜头索引"><div
+              className="prodCuts" ref={cuts}
               onKeyDown={navigateSections}
               role="group"
               aria-label="镜头索引"
@@ -668,9 +678,9 @@ export default function Production({
                   </span>
                 </button>
               ))}
-            </div>
+            </div></DockPanel>
           )}
-          <div className="prodStats">
+          <DockPanel title="项目概况"><div className="prodStats">
             {labels.map(([I, k, v]: any, i) => (
               <button
                 key={k}
@@ -688,8 +698,8 @@ export default function Production({
                 <b>{v}</b>
               </button>
             ))}
-          </div>
-          <div className="prodContext">
+          </div></DockPanel>
+          <DockPanel title="来源摘录"><div className="prodContext">
             <span>{cad ? "尺寸来源" : s?.source || "原文摘录"}</span>
             <p>
               {cad
@@ -703,17 +713,13 @@ export default function Production({
             >
               {cad ? "查看图纸" : "查看原文"} <ArrowRight />
             </button>
-          </div>
+          </div></DockPanel>
         </div>
         <SplitHandle kind={cad ? "cad" : "film"} />
-        <DockSurface
-          name="production"
-          title="制作面板"
-          scope={p.data.kind}
-          restore={() => focus(false)}
+        </>}
         >
           <div className="prodRight" id="productionTools">
-            <div className="prodTop">
+            <DockPanel title="流程与收藏"><div className="prodTop">
               <button
                 aria-pressed={!showHistory && !favorites}
                 onClick={() => {
@@ -758,8 +764,8 @@ export default function Production({
                 专业工坊
                 <ArrowUpRight />
               </button>
-            </div>
-            <div className="prodFind">
+            </div></DockPanel>
+            <DockPanel title="工具搜索"><div className="prodFind">
               <Search />
               <input
                 ref={input}
@@ -790,8 +796,7 @@ export default function Production({
                       (suggested + total + (e.key === "ArrowDown" ? 1 : -1)) %
                       total;
                     highlight(next);
-                    e.currentTarget.ownerDocument
-                      .getElementById("found-" + next)
+                    scroll.current?.querySelector<HTMLElement>("#found-" + next)
                       ?.scrollIntoView({ block: "nearest" });
                   }
                 }}
@@ -833,7 +838,8 @@ export default function Production({
                 <kbd>/</kbd>
               )}
             </div>
-            <Advisor
+            </DockPanel>
+            <DockPanel title="经验助手"><Advisor
               p={p}
               key={p.pid + "-" + p.v}
               dirty={dirty || review}
@@ -851,6 +857,8 @@ export default function Production({
                   .catch((e) => fail(e.message))
               }
             />
+            </DockPanel>
+            <DockPanel title="工具与记录">
             {!showHistory && !q && !favorites && (
               <div
                 className="prodTracks"
@@ -1050,6 +1058,7 @@ export default function Production({
                 </div>
               )}
             </div>
+            </DockPanel>
           </div>
         </DockSurface>
       </div>

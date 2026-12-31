@@ -147,6 +147,10 @@ def run(ctx, d):
     from ..intake86 import metadata
 
     extra = metadata(d["source_name"], d["source"])
+    if extra.get("quarantine"):
+        for record in r:
+            record["mode"] = "隔离"
+        extra["warnings"].append("整份文档已隔离，请在原软件审阅并另存清洁副本后重新导入。")
     obj = dict(
         container=extra, alias=slug(d["volume"]), records=r, signature=fingerprint(r)
     )

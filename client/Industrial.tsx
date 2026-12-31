@@ -1,6 +1,10 @@
-import { useEffect, useState, useRef } from "react";
+import { DockSurface } from "./Dock";
+import { DockPanel } from "./PanelGroups";
+import { useEffect, useLayoutEffect, useState, useRef } from "react";
 import {
   ArrowRight,
+  ArrowRightLeft,
+  Hash,
   Crosshair,
   X,
   ArrowDownToLine,
@@ -16,6 +20,12 @@ import {
 } from "lucide-react";
 import { Data, Project, api, labels } from "./model";
 import { navigateSections } from "./Revision";
+import {
+  nominal,
+  offset,
+  nominalOffsetsCsv,
+  type CylinderReading,
+} from "./IndustrialReadback";
 import "./industrial.css";
 
 type Props = {
@@ -153,15 +163,14 @@ function Diagram({ base, overlay }: { base: Point[]; overlay: Point[] }) {
     </svg>
   );
 }
-type CylinderReading = {
-  feature: string;
-  centre_mm: [number, number];
-  diameter_mm: number;
-};
 
 function HoleReadback({
   report,
+  project,
+  revision,
 }: {
+  project: string;
+  revision: number;
   report: { cylinders: CylinderReading[]; bbox_mm?: number[] };
 }) {
   const table = useRef<HTMLDivElement>(null);
@@ -173,9 +182,25 @@ function HoleReadback({
   const current = holes[selected] ?? holes[0];
   const [focusHole, setFocusHole] = useState(false);
   const [numbers, toggleNumbers] = useState(false);
+  const [relative, setRelative] = useState(false);
+  // Signed offsets can wrap to another line on small screens. Position the
+  // focused row only after the updated readout and its sticky header have laid out.
+  const followFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (!followFocus.current) return;
+    followFocus.current = false;
+    const button = table.current?.querySelector<HTMLButtonElement>(
+      'tr[data-chosen="true"] button',
+    );
+    button?.focus({ preventScroll: true });
+    button?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [selected, origin]);
   if (!current) return <p role="status">回读结果不含可显示的孔位。</p>;
-  const deltaX = base ? current.centre_mm[0] - base.centre_mm[0] : 0;
-  const deltaY = base ? current.centre_mm[1] - base.centre_mm[1] : 0;
+  const delta = base && base !== current ? offset(base, current) : null;
+  function changeDatum(index: number | null) {
+    pin(index);
+    if (index === null) setRelative(false);
+  }
   const extent = Math.max(
     1,
     ...holes.map(
@@ -204,19 +229,22 @@ function HoleReadback({
     const list = table.current;
     const button = list?.querySelectorAll("button")[i];
     if (!list || !button) return;
-    if (focus) button.focus({ preventScroll: true });
+    followFocus.current = focus && i !== selected;
     const y =
       button.getBoundingClientRect().top - list.getBoundingClientRect().top;
     if (y < 38 || y + button.offsetHeight > list.clientHeight)
       list.scrollTop += y - list.clientHeight / 2;
-    if (focus) button.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
   return (
     <div className="ieReadback">
       <figure>
         <svg
           role="img"
-          aria-label={"STEP 孔位投影，已选" + feature(current.feature)}
+          aria-label={
+            "STEP 孔位投影，已选" +
+            feature(current.feature) +
+            (base ? "，基准为" + feature(base.feature) : "")
+          }
           viewBox="-166 -129 332 258"
         >
           <g transform={`translate(${dx} ${dy}) scale(${scale} ${-scale})`}>
@@ -277,6 +305,14 @@ function HoleReadback({
               />
             )}
           </g>
+          {delta && !focusHole && delta.distance * scale > 32 && (
+            <path
+              d="M-4 -3 L3 0 L-4 3"
+              className="ieSpanDirection"
+              transform={`translate(${tx - (delta.dx * scale) / 2} ${ty + (delta.dy * scale) / 2}) rotate(${(Math.atan2(-delta.dy, delta.dx) * 180) / Math.PI})`}
+              pointerEvents="none"
+            />
+          )}
           {numbers &&
             holes.map(
               (h) =>
@@ -323,6 +359,7 @@ function HoleReadback({
             aria-pressed={numbers}
             onClick={() => toggleNumbers((v) => !v)}
           >
+            <Hash aria-hidden="true" />
             显示孔号
           </button>
           <button
@@ -336,7 +373,7 @@ function HoleReadback({
       </figure>
       <div className="iePair">
         <label>
-          定位
+          <span>定位</span>
           <select
             aria-label="定位孔位"
             value={holes.indexOf(current)}
@@ -353,92 +390,181 @@ function HoleReadback({
           type="button"
           disabled={holes.length < 2}
           aria-pressed={!!base}
-          onClick={() => pin(base ? null : holes.indexOf(current))}
+          title="在下表中按 Shift + Enter 设置或清除基准"
+          onClick={() => changeDatum(base ? null : holes.indexOf(current))}
         >
           {base ? <X /> : <Crosshair />}
           {base ? "清除基准" : "设为基准"}
         </button>
+        {base && (
+          <button
+            type="button"
+            className="ieSwapDatum"
+            aria-label="互换基准孔与选孔"
+            title="互换基准孔与选孔"
+            disabled={!delta}
+            onClick={() => {
+              changeDatum(selected);
+              choose(holes.indexOf(base));
+            }}
+          >
+            <ArrowRightLeft aria-hidden="true" />
+          </button>
+        )}
         <div role="status">
           {!base ? (
-            <span>设置基准孔后可比较孔心距</span>
-          ) : base === current ? (
+            <span>
+              {holes.length < 2
+                ? "至少需要两个孔才能比较孔心距"
+                : "选一个孔设为基准，可比较全部孔心距"}
+            </span>
+          ) : !delta ? (
             <span>基准为{feature(base.feature)}，请选择另一个孔</span>
           ) : (
             <>
-              <span>
-                {feature(base.feature)} → {feature(current.feature)}
+              <span className="iePairNames">
+                <span>{feature(base.feature)}</span> →{" "}
+                {feature(current.feature)}
               </span>
-              <b>孔心距 {decimal(Math.hypot(deltaX, deltaY), 6)} mm</b>
+              <b>孔心距 {nominal(delta.distance)} mm</b>
               <span>
-                ΔX {decimal(deltaX, 6)} · ΔY {decimal(deltaY, 6)} mm
+                ΔX {nominal(delta.dx)} · ΔY {nominal(delta.dy)} mm
               </span>
             </>
           )}
         </div>
       </div>
-      <div
-        className="ieTable"
-        ref={table}
-        tabIndex={0}
-        role="region"
-        aria-label="理论孔心坐标与孔径"
-        onKeyDown={(e) => {
-          if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-          const i =
-            e.key === "ArrowDown"
-              ? (selected + 1) % holes.length
-              : e.key === "ArrowUp"
-                ? (selected + holes.length - 1) % holes.length
-                : e.key === "Home"
-                  ? 0
-                  : e.key === "End"
-                    ? holes.length - 1
-                    : -1;
-          if (i < 0) return;
-          e.preventDefault();
-          e.stopPropagation();
-          choose(i, true);
-        }}
-      >
-        <table>
-          <thead>
-            <tr>
-              <th>特征</th>
-              <th>X</th>
-              <th>Y</th>
-              <th>直径</th>
-            </tr>
-          </thead>
-          <tbody>
-            {holes.map((h, i) => (
-              <tr
-                key={h.feature}
-                onClick={() => choose(i)}
-                data-chosen={h === current}
-                data-pinned={h === base}
-              >
-                <td>
-                  <button
-                    type="button"
-                    tabIndex={h === current ? 0 : -1}
-                    aria-pressed={h === current}
-                    aria-label={
-                      "在投影上定位" +
-                      feature(h.feature) +
-                      (h === base ? "，基准孔" : "")
-                    }
-                    title="使用 ↑ ↓ 切换孔位"
-                  >
-                    {feature(h.feature)}
-                  </button>
-                </td>
-                <td>{decimal(h.centre_mm[0], 6)}</td>
-                <td>{decimal(h.centre_mm[1], 6)}</td>
-                <td>{decimal(h.diameter_mm, 6)}</td>
+      <div className="ieMatrix">
+        <div className="ieMatrixHeader">
+          <div role="group" aria-label="孔位表读数">
+            <button
+              type="button"
+              aria-pressed={!relative}
+              onClick={() => setRelative(false)}
+            >
+              坐标
+            </button>
+            <button
+              type="button"
+              aria-pressed={relative}
+              disabled={!base}
+              onClick={() => setRelative(true)}
+              title={
+                base
+                  ? "从" + feature(base.feature) + "到其他各孔的标称距离"
+                  : "请先设置基准孔"
+              }
+            >
+              相对基准
+            </button>
+          </div>
+          <span>mm</span>
+          <button
+            type="button"
+            title={
+              base
+                ? "导出以" + feature(base.feature) + "为基准的全部标称孔距 CSV"
+                : "请先设置基准孔"
+            }
+            disabled={!base}
+            onClick={() =>
+              base &&
+              download(
+                new Blob([nominalOffsetsCsv(project, revision, base, holes)], {
+                  type: "text/csv;charset=utf-8",
+                }),
+                `nominal-distances-${project}-r${revision}-${base.feature}.csv`,
+              )
+            }
+          >
+            <ArrowDownToLine aria-hidden="true" />
+            导出孔距
+          </button>
+        </div>
+        <div
+          className="ieTable"
+          ref={table}
+          tabIndex={-1}
+          role="region"
+          aria-label={
+            relative && base
+              ? "相对" + feature(base.feature) + "的标称偏移与孔心距，单位毫米"
+              : "理论孔心坐标与孔径"
+          }
+          onKeyDown={(e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey || e.nativeEvent.isComposing)
+              return;
+            if (e.shiftKey && e.key === "Enter" && holes.length > 1) {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!e.repeat) {
+                followFocus.current = true;
+                changeDatum(base === current ? null : selected);
+              }
+              return;
+            }
+            if (e.shiftKey) return;
+            const i =
+              e.key === "ArrowDown"
+                ? (selected + 1) % holes.length
+                : e.key === "ArrowUp"
+                  ? (selected + holes.length - 1) % holes.length
+                  : e.key === "Home"
+                    ? 0
+                    : e.key === "End"
+                      ? holes.length - 1
+                      : -1;
+            if (i < 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            choose(i, true);
+          }}
+        >
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">特征</th>
+                <th scope="col">{relative ? "ΔX" : "X"}</th>
+                <th scope="col">{relative ? "ΔY" : "Y"}</th>
+                <th scope="col">{relative ? "孔心距" : "直径"}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {holes.map((h, i) => {
+                const row = base && relative ? offset(base, h) : null;
+                return (
+                  <tr
+                    key={h.feature}
+                    onClick={() => choose(i)}
+                    data-chosen={h === current}
+                    data-pinned={h === base}
+                  >
+                    <td>
+                      <button
+                        type="button"
+                        tabIndex={h === current ? 0 : -1}
+                        aria-pressed={h === current}
+                        aria-label={
+                          "在投影上定位" +
+                          feature(h.feature) +
+                          (h === base ? "，基准孔" : "")
+                        }
+                        aria-keyshortcuts="ArrowUp ArrowDown Home End Shift+Enter"
+                        title="↑ ↓ 切换孔位，Shift + Enter 设为基准或取消"
+                      >
+                        {h === base && <Crosshair aria-hidden="true" />}
+                        {feature(h.feature)}
+                      </button>
+                    </td>
+                    <td>{nominal(row?.dx ?? h.centre_mm[0])}</td>
+                    <td>{nominal(row?.dy ?? h.centre_mm[1])}</td>
+                    <td>{nominal(row?.distance ?? h.diameter_mm)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
@@ -600,6 +726,7 @@ function Workbench({ p, d, locked, apply }: Props) {
     ? Object.keys(preview).filter((k) => preview[k] !== params[k])
     : [];
   return (
+    <DockSurface name="workspace" title="工业工程面板" scope={"engineering." + p.data.kind} groupClass="ie ieBody">
     <div className="ie" aria-label="工业工程工具" role="region">
       <nav aria-label="工程任务" onKeyDown={navigateSections}>
         {controls.map(({ name, icon: Icon }, n) => (
@@ -657,7 +784,7 @@ function Workbench({ p, d, locked, apply }: Props) {
           </div>
         ) : page === 0 ? (
           <>
-            <div className="ieTitle">
+            <DockPanel title="材料余量与备料"><div className="ieTitle">
               <b>材料余量与备料</b>
               <small>{changed ? "草稿估算" : "R" + p.v + " · 标称估算"}</small>
             </div>
@@ -731,11 +858,11 @@ function Workbench({ p, d, locked, apply }: Props) {
                   </table>
                 </div>
               </>
-            )}
+            )}</DockPanel>
           </>
         ) : page === 1 ? (
           <>
-            <div className="ieTitle">
+            <DockPanel title="尺寸表录入"><div className="ieTitle">
               <b>尺寸表录入</b>
               <button
                 onClick={() =>
@@ -857,11 +984,11 @@ function Workbench({ p, d, locked, apply }: Props) {
                 </button>
                 <button onClick={() => stage(null)}>放弃预览</button>
               </>
-            )}
+            )}</DockPanel>
           </>
         ) : page === 2 ? (
           <>
-            <div className="ieTitle">
+            <DockPanel title="孔轴极限配合"><div className="ieTitle">
               <b>孔轴极限配合</b>
               <small>单位 mm</small>
             </div>
@@ -912,11 +1039,11 @@ function Workbench({ p, d, locked, apply }: Props) {
                   {fit.shaft.join(" ~ ")} mm。负间隙表示过盈。
                 </p>
               </>
-            )}
+            )}</DockPanel>
           </>
         ) : page === 3 ? (
           <>
-            <div className="ieTitle">
+            <DockPanel title="孔位与量测复核"><div className="ieTitle">
               <b>孔位与量测复核</b>
               <button disabled={busy} onClick={() => pull("holes.csv")}>
                 <ArrowDownToLine />
@@ -927,12 +1054,17 @@ function Workbench({ p, d, locked, apply }: Props) {
               正视中心为原点，X 向右，Y 向上。使用 STEP 回读值，单位
               mm。外圆不参与孔位检查。
             </p>
-            <HoleReadback key={p.pid + "-" + p.v} report={p.report} />
+            <HoleReadback
+              key={p.pid + "-" + p.v}
+              project={p.pid}
+              revision={p.v}
+              report={p.report}
+            />
             <p className="ieKeyHint">
-              点击投影或表格定位孔位，聚焦表格后可用 ↑ ↓
-              切换。读数为标称几何，非实物量测。
-            </p>
-            <div className="ieTitle">
+              点击投影或表格定位孔位。表内按 ↑ ↓ 切换，按 Shift + Enter
+              设置或取消基准。孔距表仅含 STEP 标称值，不能用作实测记录。
+            </p></DockPanel>
+            <DockPanel title="量测 CSV"><div className="ieTitle">
               <b>量测 CSV</b>
               <button
                 disabled={busy}
@@ -1020,7 +1152,7 @@ function Workbench({ p, d, locked, apply }: Props) {
                   </table>
                 </div>
               </>
-            )}
+            )}</DockPanel>
           </>
         ) : page === 4 ? (
           params.kind !== "flange" ? (
@@ -1035,7 +1167,7 @@ function Workbench({ p, d, locked, apply }: Props) {
             </div>
           ) : (
             <>
-              <div className="ieTitle">
+              <DockPanel title="法兰转位检查"><div className="ieTitle">
                 <b>法兰转位检查</b>
                 <small>同轴 · 正视投影</small>
               </div>
@@ -1128,12 +1260,12 @@ function Workbench({ p, d, locked, apply }: Props) {
                     </div>
                   </div>
                 </>
-              )}
+              )}</DockPanel>
             </>
           )
         ) : (
           <>
-            <div className="ieTitle">
+            <DockPanel title="派生文件"><div className="ieTitle">
               <b>派生文件</b>
               <small>R{p.v} · 毫米</small>
             </div>
@@ -1157,8 +1289,8 @@ function Workbench({ p, d, locked, apply }: Props) {
                   {n}
                 </button>
               ))}
-            </div>
-            <div className="ieTitle">
+            </div></DockPanel>
+            <DockPanel title="多规格小批量"><div className="ieTitle">
               <b>多规格小批量</b>
               <small>上限 5 件</small>
             </div>
@@ -1201,10 +1333,11 @@ function Workbench({ p, d, locked, apply }: Props) {
             >
               <Boxes />
               生成并下载 ZIP
-            </button>
+            </button></DockPanel>
           </>
         )}
       </div>
     </div>
+    </DockSurface>
   );
 }

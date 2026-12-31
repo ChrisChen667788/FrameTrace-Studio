@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 from .guard import clean, need, normalized
 
+ACE = "ace-music-v1-flash-bf16"
 ART = ("codex", "seedream", "minimax")
 STEPS = {
     "route": ("任务分流", "application/json", "builtin"),
@@ -70,7 +71,10 @@ def location(address, zone, protocol):
         "地址不能携带令牌、参数或片段",
     )
     if protocol in ("builtin", "import", "binary"):
-        need(zone == "machine" and address in LOCAL, "本机程序须来自已审查的程序目录")
+        need(
+            zone == "machine" and (address in LOCAL or address == ACE),
+            "本机程序须来自已审查的程序目录",
+        )
         return address
     need(protocol in ("http", "rpc", "job", "sse"), "不支持此协议")
     try:
@@ -84,7 +88,7 @@ def location(address, zone, protocol):
         and u.scheme in ("http", "https")
         and port != 0
         and ".." not in u.path.split("/")
-        and all(ord(c) > 31 for c in address),
+        and all(c.isprintable() for c in address),
         "服务地址无效",
     )
     try:
@@ -133,6 +137,7 @@ def local_defaults():
         ("blender", "Blender", "binary", ["prop", "camera", "motion", "render"]),
         ("speech", "本机语音", "builtin", ["voice"]),
         ("library", "授权素材", "import", ["prop", "voice", "music", "motion"]),
+        (ACE, "ACE Music v1 Flash BF16", "binary", ["music"]),
         ("ffprobe", "FFprobe", "binary", ["qc"]),
         ("ffmpeg", "FFmpeg", "binary", ["mix"]),
         ("codex", "Codex Image", "import", ["still"]),
@@ -148,7 +153,8 @@ def local_defaults():
                     zone="machine",
                     address=key,
                     model=key,
-                    version="local-v1",
+                    version="mlx-bf16-v1" if key == ACE else "local-v1",
+                    timeout_s=1200 if key == ACE else 60,
                     steps=stages,
                     **({"provider": key} if key in ART else {}),
                 ),
@@ -260,5 +266,22 @@ def capabilities():
     ]
 
 
+def probe_kind(record):
+    if record.get("binding_conflict"):
+        return None
+    if record["protocol"] == "binary" and record["id"] in {"ffmpeg", "ffprobe"}:
+        return "binary"
+    if record["protocol"] == "http" and record["zone"] in {"machine", "lan"}:
+        return "http_head"
+    return None
+
+
 def public(record):
-    return {k: v for k, v in record.items() if k not in ("address", "auth_ref")}
+    return {
+        **{k: v for k, v in record.items() if k not in ("address", "auth_ref")},
+        "source": "builtin"
+        if record["protocol"] in ("binary", "builtin", "import")
+        else "admin",
+        "media": list(dict.fromkeys(STEPS[s][1] for s in record["steps"])),
+        "probe": probe_kind(record),
+    }

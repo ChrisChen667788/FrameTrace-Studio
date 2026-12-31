@@ -1,0 +1,304 @@
+{
+  "releases": [
+    {
+      "n": 2,
+      "suite": "test_desk.py",
+      "test": "test_brief",
+      "title": "交付简报与受众"
+    },
+    {
+      "n": 3,
+      "suite": "test_desk.py",
+      "test": "test_search",
+      "title": "跨项目查找依据"
+    },
+    {
+      "n": 4,
+      "suite": "test_desk.py",
+      "test": "test_fork",
+      "title": "带素材的版本分支"
+    },
+    {
+      "n": 5,
+      "suite": "test_desk.py",
+      "test": "test_archive",
+      "title": "项目归档与恢复"
+    },
+    {
+      "n": 6,
+      "suite": "test_desk.py",
+      "test": "test_diff",
+      "title": "任意两版逐项比较"
+    },
+    {
+      "n": 7,
+      "suite": "test_desk.py",
+      "test": "test_impact",
+      "title": "保存前预估影响"
+    },
+    {
+      "n": 8,
+      "suite": "test_desk.py",
+      "test": "test_drafts",
+      "title": "可跨刷新恢复的草稿架"
+    },
+    {
+      "n": 9,
+      "suite": "test_desk.py",
+      "test": "test_merge",
+      "title": "冲突三方合并"
+    },
+    {
+      "n": 10,
+      "suite": "test_desk.py",
+      "test": "test_evidence",
+      "title": "来源与使用许可登记"
+    },
+    {
+      "n": 11,
+      "suite": "test_desk.py",
+      "test": "test_links",
+      "title": "引用变更追踪"
+    },
+    {
+      "n": 12,
+      "suite": "test_desk.py",
+      "test": "test_asof",
+      "title": "业务时间与已知时间演练"
+    },
+    {
+      "n": 13,
+      "suite": "test_desk.py",
+      "test": "test_batch",
+      "title": "批量渲染与任务台"
+    },
+    {
+      "n": 14,
+      "suite": "test_industrial.py",
+      "test": "test_dimension_csv",
+      "title": "图纸尺寸表转参数草稿"
+    },
+    {
+      "n": 15,
+      "suite": "test_industrial.py",
+      "test": "test_sleeve_solid",
+      "title": "机械轴套实体交付"
+    },
+    {
+      "n": 16,
+      "suite": "test_industrial.py",
+      "test": "test_rail_array",
+      "title": "成排安装孔的仪表板"
+    },
+    {
+      "n": 17,
+      "suite": "test_industrial.py",
+      "test": "test_holes_table",
+      "title": "读回孔位与量测坐标表"
+    },
+    {
+      "n": 18,
+      "suite": "test_industrial.py",
+      "test": "test_ligament",
+      "title": "最薄材料区定位"
+    },
+    {
+      "n": 19,
+      "suite": "test_industrial.py",
+      "test": "test_fit_limits",
+      "title": "配合公差极限核算"
+    },
+    {
+      "n": 20,
+      "suite": "test_industrial.py",
+      "test": "test_stock_estimate",
+      "title": "净重、毛坯与备料估算"
+    },
+    {
+      "n": 21,
+      "suite": "test_industrial.py",
+      "test": "test_profile_dxf",
+      "title": "毫米 DXF 平面轮廓交换"
+    },
+    {
+      "n": 22,
+      "suite": "test_industrial.py",
+      "test": "test_stl_scale",
+      "title": "毫米 STL 检视网格"
+    },
+    {
+      "n": 23,
+      "suite": "test_industrial.py",
+      "test": "test_mating_pattern",
+      "title": "法兰对接的角向孔位检查"
+    },
+    {
+      "n": 24,
+      "suite": "test_industrial.py",
+      "test": "test_measurements",
+      "title": "量测清单逐孔偏差复核"
+    },
+    {
+      "n": 25,
+      "suite": "test_industrial.py",
+      "test": "test_variant_pack",
+      "title": "同族多规格小批量交接"
+    },
+    {
+      "n": 26,
+      "suite": "test_film.py",
+      "test": "test_cut_sequence",
+      "title": "独立剪辑序列"
+    },
+    {
+      "n": 27,
+      "suite": "test_film.py",
+      "test": "test_cut_clause",
+      "title": "按原文断句切镜"
+    },
+    {
+      "n": 28,
+      "suite": "test_film.py",
+      "test": "test_caption_track",
+      "title": "显示字幕与送读分轨"
+    },
+    {
+      "n": 29,
+      "suite": "test_film.py",
+      "test": "test_lexicon_and_rate",
+      "title": "专业术语与语速"
+    },
+    {
+      "n": 30,
+      "suite": "test_film.py",
+      "test": "test_frame_budget",
+      "title": "帧级留白与超窗拦截"
+    },
+    {
+      "n": 31,
+      "suite": "test_film.py",
+      "test": "test_reveal_steps",
+      "title": "按节奏揭示要点"
+    },
+    {
+      "n": 32,
+      "suite": "test_film.py",
+      "test": "test_indexer_projection",
+      "title": "八工位转盘双视图"
+    },
+    {
+      "n": 33,
+      "suite": "test_film.py",
+      "test": "test_insert_trim",
+      "title": "视频插片入点与补帧"
+    },
+    {
+      "n": 34,
+      "suite": "test_film.py",
+      "test": "test_cuts_sheet",
+      "title": "场记与定剪交接表"
+    },
+    {
+      "n": 35,
+      "suite": "test_film.py",
+      "test": "test_web_tracks",
+      "title": "播放器字幕与章节索引"
+    },
+    {
+      "n": 36,
+      "suite": "test_film.py",
+      "test": "test_voice_master",
+      "title": "无损旁白母带"
+    },
+    {
+      "n": 37,
+      "suite": "test_film.py",
+      "test": "test_caption_readability",
+      "title": "字幕可读性审校"
+    },
+    {
+      "n": 38,
+      "suite": "test_film.py",
+      "test": "test_contact_sheet",
+      "title": "逐镜三帧接触表"
+    },
+    {
+      "n": 39,
+      "suite": "test_handoff.py",
+      "test": "test_receive_grades",
+      "title": "来件分级与逐件核验"
+    },
+    {
+      "n": 40,
+      "suite": "test_handoff.py",
+      "test": "test_import_bundle",
+      "title": "镜证工程包恢复为独立项目"
+    },
+    {
+      "n": 41,
+      "suite": "test_handoff.py",
+      "test": "test_relink_drawing",
+      "title": "离线图纸缺件重连"
+    },
+    {
+      "n": 42,
+      "suite": "test_handoff.py",
+      "test": "test_issue_anchors",
+      "title": "按帧和零件特征提审"
+    },
+    {
+      "n": 43,
+      "suite": "test_handoff.py",
+      "test": "test_issue_lifecycle",
+      "title": "问题关闭、复开与处理留痕"
+    },
+    {
+      "n": 44,
+      "suite": "test_handoff.py",
+      "test": "test_review_gate",
+      "title": "技术、媒体和权属三项本地复核"
+    },
+    {
+      "n": 45,
+      "suite": "test_handoff.py",
+      "test": "test_display_copy",
+      "title": "只含展示图的对外交付候选"
+    },
+    {
+      "n": 46,
+      "suite": "test_handoff.py",
+      "test": "test_offline_course",
+      "title": "讲师离线复课包"
+    },
+    {
+      "n": 47,
+      "suite": "test_handoff.py",
+      "test": "test_quiz_audiences",
+      "title": "逐镜练习题和独立答案册"
+    },
+    {
+      "n": 48,
+      "suite": "test_handoff.py",
+      "test": "test_receipt_scope",
+      "title": "本地交付证据册"
+    },
+    {
+      "n": 49,
+      "suite": "test_handoff.py",
+      "test": "test_offline_verifier",
+      "title": "接收方离线验包与缺件清单"
+    },
+    {
+      "n": 50,
+      "suite": "test_desk.py",
+      "test": "test_vault",
+      "title": "完整本地工作区快照与异目录恢复"
+    },
+    {
+      "n": 51,
+      "suite": "test_desk.py",
+      "test": "test_guidance",
+      "title": "按任务带路与改口保护"
+    }
+  ]
+}

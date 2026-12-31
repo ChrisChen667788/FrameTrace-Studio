@@ -1,3 +1,5 @@
+import { flushSync } from "react-dom";
+import { interrupt, holdKey } from "./CaptureGuard";
 import { useState, useRef, useEffect } from "react";
 import {
   Users,
@@ -69,7 +71,12 @@ export function Session({
         {panel === "团队与渲染" ? (
           <Team p={p} blocked={blocked} />
         ) : panel ? (
-          <Voice p={p} blocked={blocked} refresh={refresh} />
+          <Voice
+            key={p.pid + "/" + p.v}
+            p={p}
+            blocked={blocked}
+            refresh={refresh}
+          />
         ) : null}
       </dialog>
     </>
@@ -335,15 +342,21 @@ function Voice({
     editor = useRef<HTMLInputElement>(null);
   const dismiss = () => {
     seq.current++;
+    preparing.current = false;
     set(undefined);
     wait(false);
     void api(path + "dismiss", "POST", { window: win.current }).catch(() => {});
   };
+  const holding = useRef(false),
+    preparing = useRef(false);
   function stop() {
-    recording.current?.abort();
+    holding.current = false;
+    preparing.current = false;
+    const previous = recording.current;
     recording.current = null;
+    previous?.abort();
     mic(false);
-    speechSynthesis?.cancel();
+    window.speechSynthesis?.cancel();
   }
   useEffect(() => {
     const close = () => {
@@ -356,9 +369,23 @@ function Voice({
       window.removeEventListener("blur", close);
     };
   }, []);
-  async function start(multi: boolean) {
-    if (recording.current) return;
+  function release() {
+    if (!holding.current) return;
+    holding.current = false;
+    if (!recording.current) {
+      stop();
+      dismiss();
+      say("已松开，未开始收音");
+      return;
+    }
+    recording.current.stop();
+    say("已松开，等候本机转写");
+  }
+  async function start(multi: boolean, hold = false) {
+    if (recording.current || preparing.current || busy) return;
     dismiss();
+    preparing.current = true;
+    holding.current = hold;
     say("");
     const epoch = seq.current;
     try {
@@ -378,7 +405,8 @@ function Voice({
       r.continuous = multi;
       r.interimResults = false;
       r.onspeechstart = () => {
-        speechSynthesis.cancel();
+        if (recording.current !== r) return;
+        window.speechSynthesis?.cancel();
         document
           .querySelectorAll("video,audio")
           .forEach((v) => (v as HTMLMediaElement).pause());
@@ -386,20 +414,28 @@ function Voice({
       r.onresult = (e: any) => {
         if (recording.current !== r) return;
         const t = e.results[e.results.length - 1][0].transcript.trim();
-        if (/停止|取消|别改|不要|stop/i.test(t)) {
+        if (interrupt(t)) {
           stop();
           dismiss();
           say("已停止，未保存");
           return;
         }
-        write(t);
-        set(undefined);
+        // Do not leave a queued ASR write competing with subsequent typing.
+        flushSync(() => {
+          say("");
+          write(t);
+          set(undefined);
+        });
       };
       r.onerror = () => {
-        if (recording.current === r) say("未能识别，可直接输入含单位的数值");
+        if (recording.current === r) {
+          stop();
+          say("未能识别，可直接输入含单位的数值");
+        }
       };
       r.onend = () => {
         if (recording.current === r) {
+          holding.current = false;
           recording.current = null;
           mic(false);
         }
@@ -408,8 +444,11 @@ function Voice({
       r.start();
       mic(true);
     } catch (e: any) {
-      recording.current = null;
+      if (seq.current !== epoch) return;
+      stop();
       say(e.message);
+    } finally {
+      if (seq.current === epoch) preparing.current = false;
     }
   }
   const params = p.data.params;
@@ -481,6 +520,7 @@ function Voice({
           value={field}
           onChange={(e) => {
             dismiss();
+            stop();
             select(e.target.value);
             write("");
           }}
@@ -505,16 +545,47 @@ function Voice({
           value={phrase}
           placeholder="16 毫米改为 18 毫米"
           onChange={(e) => {
+            const value = e.currentTarget.value;
             stop();
             dismiss();
-            write(e.target.value);
+            write(value);
           }}
           onSelect={() => {
             if (preview) dismiss();
           }}
         />
       </label>
-      <div>
+      <div className="voice-controls">
+        <button
+          type="button"
+          disabled={busy}
+          onPointerDown={(e) => {
+            if (e.isPrimary && e.button === 0) {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              void start(false, true);
+            }
+          }}
+          onPointerUp={release}
+          onLostPointerCapture={release}
+          onPointerCancel={() => {
+            if (holding.current) {
+              stop();
+              dismiss();
+            }
+          }}
+          onKeyDown={(e) => {
+            if (holdKey(e.key) && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              if (!e.repeat) void start(false, true);
+            }
+          }}
+          onBlur={release}
+          onKeyUp={(e) => {
+            if (holdKey(e.key)) release();
+          }}
+        >
+          按住说话
+        </button>
         <button disabled={live || busy} onClick={() => start(false)}>
           <Mic />
           单句

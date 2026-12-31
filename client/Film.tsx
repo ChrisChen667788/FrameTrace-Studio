@@ -1,3 +1,5 @@
+import {useReview} from "./ReviewPins";
+import { DockPanel } from "./PanelGroups";
 import { DockSurface } from "./Dock";
 import { navigateSections } from "./Revision";
 import { CutBrowser, ShotMonitor } from "./CutBrowser";
@@ -400,6 +402,7 @@ export default function Film({
   const [panel, inspect] = useState(0);
   const [cue, setCue] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const sceneKey = (shot: Shot) => JSON.stringify([p.pid, p.v, shot.id]);
   const pending = d.shots.filter(
@@ -407,11 +410,13 @@ export default function Film({
   );
   const s = d.shots[idx];
   const [visited, setVisited] = useState(false);
+  const review=useReview(p);
+  useEffect(()=>{if(review?.pending)navigate(review.target==="master"?1:3)},[review]);
   useEffect(() => {
     if (section === 0) setCue(0);
   }, [section, idx]);
   useEffect(() => {
-    const el = scroller.current?.querySelector<HTMLElement>(".ft6-strip");
+    const el = strip.current;
     const active = el?.children[idx] as HTMLElement | undefined;
     if (!el || !active || section !== 0) return;
     const item = active.getBoundingClientRect(),
@@ -503,6 +508,12 @@ export default function Film({
         ))}
       </div>
       <div className="ft6-page ft6-cut" hidden={section !== 0}>
+        <DockSurface
+          name="shot"
+          title="镜头属性"
+          scope="film"
+          active={section === 0}
+          before={<>
         <div className="ft6-screen">
           <div className="ft6-heading">
             <button
@@ -546,8 +557,8 @@ export default function Film({
               select={select}
             />
           )}
-          <div
-            className="ft6-strip"
+          <DockPanel title="镜头条"><div
+            className="ft6-strip" ref={strip}
             aria-label="本片镜头索引"
             role="group"
             onKeyDown={navigateSections}
@@ -564,13 +575,9 @@ export default function Film({
                 {row.locked && <LockKeyhole aria-label="已锁定" />}
               </button>
             ))}
-          </div>
+          </div></DockPanel>
         </div>
-        <DockSurface
-          name="shot"
-          title="镜头属性"
-          scope="film"
-          active={section === 0}
+        </>}
         >
           <div className="ft6-inspect">
             <div
@@ -615,8 +622,7 @@ export default function Film({
                 　已锁定。在分镜属性解锁并保存后编辑。
               </p>
             )}
-            <fieldset disabled={disabled}>
-              <div className="ft6-box" hidden={panel !== 0}>
+            <DockPanel title="字幕与送读" hidden={panel !== 0} reveal={() => inspect(0)}><fieldset disabled={disabled}><div className="ft6-box">
                 <label>
                   <span className="ft6-label">
                     独立字幕 · 留空跟随送读
@@ -660,7 +666,8 @@ export default function Film({
                   <p>当前为无声预演。打开本地旁白后启用术语替换与语速。</p>
                 )}
               </div>
-              <div className="ft6-box" hidden={panel !== 1}>
+              </fieldset></DockPanel>
+              <DockPanel title="镜内时间" hidden={panel !== 1} reveal={() => inspect(1)}><fieldset disabled={disabled}><div className="ft6-box">
                 <h3>
                   <AudioLines />
                   镜内时间 · 24 fps
@@ -710,7 +717,8 @@ export default function Film({
                   {total > 0 ? "色条为可用范围，未定窗时参照已渲染时长。" : ""}
                 </p>
               </div>
-              <div className="ft6-box" hidden={panel !== 2}>
+              </fieldset></DockPanel>
+              <DockPanel title="画面调度" hidden={panel !== 2} reveal={() => inspect(2)}><fieldset disabled={disabled}><div className="ft6-box">
                 {s.asset?.endsWith(".mp4") ? (
                   <>
                     {amount(
@@ -763,17 +771,19 @@ export default function Film({
                   />
                 </label>
               </div>
-            </fieldset>
-            <div className="ft6-evidence">
+            </fieldset></DockPanel>
+            <DockPanel title="原文依据"><div className="ft6-evidence">
               <small>原文 · {s.source || "来源待核"}</small>
               <p>{s.quote || s.narration}</p>
             </div>
+            </DockPanel>
           </div>
         </DockSurface>
       </div>
+      <DockSurface name="workspace" title="原片面板" scope="source.film" active={section === 1} groupClass="ft6-edit ft6-page">
       <div className="ft6-page" hidden={section !== 1}>
         {section === 1 && (
-          <CutBrowser
+          <DockPanel title="原片浏览"><CutBrowser
             key={"source-" + p.pid + p.v}
             p={p}
             initial={idx}
@@ -782,22 +792,25 @@ export default function Film({
               select(i);
               navigate(0);
             }}
-          />
+          /></DockPanel>
         )}
-        <TakeOrder
+        <DockPanel title="镜头顺序与说明卡"><TakeOrder
           key={p.pid + p.v}
           p={p}
           dirty={changed}
           locked={locked}
           open={open}
-        />
+        /></DockPanel>
       </div>
+      </DockSurface>
+      <DockSurface name="workspace" title="四轨面板" scope="timeline.film" active={section === 3} groupClass="ft6-edit ft6-page trackPage">
       <div className="ft6-page trackPage" hidden={section !== 3}>
+        {review?.pending && review.target!=="master" && <p role="status">已附上会话标注。目标为{review.target==="mix"?"曲线合成":"四轨草剪"}，须已有对应时间线且帧号在范围内才能定位。</p>}
         {changed && (
           <p className="ft6-tip">保存或撤销原片草稿后才能写入四轨剪辑。</p>
         )}
         {visited && (
-          <Suspense fallback={<p role="status">正在打开四轨时间线…</p>}>
+          <DockPanel title="四轨时间线"><Suspense fallback={<p role="status">正在打开四轨时间线…</p>}>
             <Timeline8
               key={p.pid + p.v}
               p={p}
@@ -806,9 +819,11 @@ export default function Film({
                 scroller.current?.scrollTo(0, 0);
               }}
             />
-          </Suspense>
+          </Suspense></DockPanel>
         )}
       </div>
+      </DockSurface>
+      <DockSurface name="workspace" title="后期面板" scope="delivery.film" active={section === 2} groupClass="ft6-edit ft6-page">
       <div className="ft6-page" hidden={section !== 2}>
         {!report?.deliverables ? (
           <p className="ft6-tip">
@@ -818,7 +833,7 @@ export default function Film({
           </p>
         ) : (
           <>
-            <h3>
+            <DockPanel title="后期文件与母带"><h3>
               <Layers3 />
               后期文件 · R{p.v}
               {changed ? "（不含草稿）" : ""}
@@ -840,8 +855,8 @@ export default function Film({
                 src={fileURL(p, "narration.wav")}
                 preload="metadata"
               />
-            )}
-            <h3>
+            )}</DockPanel>
+            <DockPanel title="字幕可读性"><h3>
               <Captions />
               字幕可读性
             </h3>
@@ -870,17 +885,18 @@ export default function Film({
             <p>
               {stats.length ? "请检查上述条目。" : "未命中字幕阈值。"}仅提示少于
               12 帧或每秒超过 12 个非空白字符的区间。仍需人工核对语义和读音。
-            </p>
-            <h3>镜头接触表 · 首帧 / 中段 / 末帧</h3>
+            </p></DockPanel>
+            <DockPanel title="镜头接触表"><h3>镜头接触表 · 首帧 / 中段 / 末帧</h3>
             {section === 2 && (
               <img
                 src={fileURL(p, "contact.jpg")}
                 alt="按镜头顺序排列的真实成片解码画面"
               />
-            )}
+            )}</DockPanel>
           </>
         )}
       </div>
+      </DockSurface>
     </div>
   );
 }

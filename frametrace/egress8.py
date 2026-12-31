@@ -1,10 +1,13 @@
 """Trace local dependencies of a run. File names never grant rights."""
 
-import re, json, hashlib
+import hashlib
+import json
+import os
+import re
 from datetime import date
 from functools import lru_cache
-import os
-from .production import need, compact, digest
+
+from .production import compact, digest, need
 from .studio_ops.v102 import permission
 
 
@@ -19,6 +22,29 @@ def schema(db):
 
 def keys(p):
     return {key[:64] for key in [p.reference, *[s.asset for s in p.shots]] if key}
+
+
+def art_ancestry(db, pid, hashes):
+    """Expand the project-local source graph once per asset, even with cycles."""
+    refs = set(hashes)
+    need(len(refs) <= 2000, "原件指纹过多，请分批处理")
+    if (
+        refs
+        and db.execute(
+            "select 1 from sqlite_master where type='table' and name='art_sources'"
+        ).fetchone()
+    ):
+        pending = list(refs)
+        while pending:
+            for (src,) in db.execute(
+                "select source from art_sources where pid=? and asset=?",
+                (pid, pending.pop()),
+            ):
+                if src not in refs:
+                    refs.add(src)
+                    need(len(refs) <= 2000, "原件指纹过多，请分批处理")
+                    pending.append(src)
+    return refs
 
 
 def sources(db, r, seen=None):
@@ -122,6 +148,46 @@ def _media_digest(path, request):
     return digest(path)
 
 
+def _matches_review(db, pid, rev, name, requested, observed, run):
+    """Match the selected workbench receipt, not a sidecar near the video."""
+    if not re.fullmatch(r"[a-f0-9]{64}", requested):
+        return False
+    if run is not None:
+        # checked() already checked the program bytes on the studio route.
+        entries = [f for f in run["files"] if f["name"] == name]
+        return (
+            run["op"] == "x401"
+            and name == "program.mp4"
+            and len(entries) == 1
+            and entries[0]["sha256"] == requested
+        )
+    if not observed or requested != observed:
+        return False
+    result = db.execute(
+        "select report from build where pid=? and v=? and status='ready' and error is null",
+        (pid, rev),
+    ).fetchone()
+    if not result or not result[0]:
+        return False
+    try:
+        report = json.loads(result[0])
+    except (ValueError, TypeError):
+        return False
+    if not isinstance(report, dict):
+        return False
+    if name == "movie.mp4":
+        return requested == report.get("sha256")
+    shots = report.get("shots")
+    if not re.fullmatch(r"S\d\d\.mp4", name) or not isinstance(shots, list):
+        return False
+    matches = [
+        s.get("sha256")
+        for s in shots
+        if isinstance(s, dict) and s.get("id") == name[:-4]
+    ]
+    return matches == [requested]
+
+
 def outgoing(store, request):
     """Check the routed resource before returning the response body to the caller."""
     params = request.path_params
@@ -149,12 +215,22 @@ def outgoing(store, request):
         hashes = {params["key"][:64]}
     name = params.get("name", "")
     rid = params.get("rid")
+    review = request.headers.get("x-ft-review")
+    observed = None
+    run = None
     limits = []
     if not rid and name and path.startswith("/api/files/"):
         root = store.root / pid / str(rev)
         file = root / ("shots" if re.fullmatch(r"S\d\d\.mp4", name) else "") / name
         if file.is_file():
-            hashes.add(_media_digest(file, request))
+            actual = _media_digest(file, request)
+            if (
+                review is not None
+                and not file.is_symlink()
+                and file.resolve().is_relative_to(root.resolve())
+            ):
+                observed = actual
+            hashes.add(actual)
     audience = request.query_params.get("audience", "internal")
     need(audience in ("external", "internal"), "受众无效")
     with store.tx() as db:
@@ -167,7 +243,8 @@ def outgoing(store, request):
                 (pid, rev, rid),
             ).fetchone()
             need(item, "来源丢失")
-            inputs, limits = sources(db, unpack(item))
+            run = unpack(item)
+            inputs, limits = sources(db, run)
             hashes.update(inputs)
         if (
             hashes
@@ -187,14 +264,31 @@ def outgoing(store, request):
                 hashes.update(new)
                 pending.extend(new)
         issues = inspect(db, hashes, limits, audience == "external")
+        if review is not None and not _matches_review(
+            db, pid, rev, name, review, observed, run
+        ):
+            issues.append(("审片文件与生成回执不符", "恢复原件并重新核验"))
         if rid and stale_chain(db, rid):
             issues.append(("来源或裁决已更换", "按新版重新核稿"))
         if (
             request.headers.get("x-ft-grant")
             or request.query_params.get("permit") == "once"
+        ) and (not consume(db, request) or audience != "external"):
+            issues.append(("一次性凭据失效", "重新发起展示下载"))
+        if (
+            rid
+            and audience == "external"
+            and item["op"] == "v301"
+            and json.loads(item["result"]).get("data", {}).get("internal_only")
         ):
-            if not consume(db, request) or audience != "external":
-                issues.append(("一次性凭据失效", "重新发起展示下载"))
+            issues.append(("原生交接包", "仅限内部使用"))
+        if (
+            rid
+            and audience == "external"
+            and item["op"] in {"slurry", "circuit", "x602"}
+            and json.loads(item["result"]).get("data", {}).get("internal_only")
+        ):
+            issues.insert(0, ("物料衡算与工艺核稿", "仅限内部复核"))
         if rid and audience == "external" and name in ("private-map.json", "host.json"):
             issues.append(("主持人映射", "只发评审包"))
         if (
@@ -295,9 +389,11 @@ def consume(db, request):
 def mount(app, get_store):
     @app.post("/api/transfers/issue")
     def transfer(data: dict):
-        import time, secrets
-        from .studio_ops.v102 import prepare
+        import secrets
+        import time
         from urllib.parse import unquote
+
+        from .studio_ops.v102 import prepare
 
         path = unquote(data.get("path", ""))
         need(
@@ -320,4 +416,4 @@ def mount(app, get_store):
                     int(time.time()) + 30,
                 ),
             )
-        return dict(grant=code)
+        return {"grant": code}

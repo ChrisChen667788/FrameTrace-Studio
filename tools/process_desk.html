@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><title>镜证 · 工艺审片台</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:; base-uri 'none'; form-action 'none'"
+  />
+  <style>
+    :root {
+      color-scheme: dark;
+      --edge: #30414b;
+      --fg: #ebf0f3;
+      --dim: #a5b8c2;
+      --blue: #7bdcea;
+      --warm: #ffce85;
+      color: var(--fg);
+      font:
+        15px/1.65 -apple-system,
+        BlinkMacSystemFont,
+        "PingFang SC",
+        sans-serif;
+      background: #0c1217;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 0 clamp(14px, 4vw, 64px) 36px;
+    }
+    header,
+    .line,
+    nav,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--edge);
+      gap: 14px;
+    }
+    header b {
+      font-size: 17px;
+    }
+    svg {
+      color: var(--blue);
+    }
+    .spacer {
+      flex: 1;
+    }
+    .kicker {
+      color: var(--blue);
+      font:
+        12px ui-monospace,
+        monospace;
+      letter-spacing: 0.12em;
+    }
+    a,
+    button {
+      appearance: none;
+      background: #18232c;
+      border: 1px solid var(--edge);
+      border-radius: 7px;
+      font: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 8px 12px;
+      color: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover,
+    a:hover {
+      background: #253643;
+      border-color: #546a7a;
+    }
+    button[aria-pressed="true"] {
+      background: #153438;
+      border-color: #48878f;
+      color: var(--blue);
+    }
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--warm);
+      outline-offset: 3px;
+    }
+    #main {
+      background: var(--blue);
+      color: #102328;
+      border: 0;
+      font-weight: 600;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(25px, 2.5vw, 36px);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-top: 22px;
+    }
+    h2 {
+      font-size: 22px;
+      margin: 6px 0 12px;
+    }
+    h3 {
+      font-size: 15px;
+      font-weight: 500;
+    }
+    p,
+    small {
+      color: var(--dim);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(248px, 23vw, 340px);
+      gap: 26px;
+      margin-top: 22px;
+    }
+    video,
+    img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      display: block;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #04090c;
+    }
+    video {
+      max-height: 70vh;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin: 12px 0;
+    }
+    nav button {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border-color: transparent;
+      text-align: left;
+      background: #121b22;
+      padding: 10px;
+    }
+    nav b {
+      font-size: 13px;
+      font-family: ui-monospace, monospace;
+      color: var(--dim);
+      font-weight: 400;
+    }
+    nav button[aria-pressed="true"] b {
+      color: var(--blue);
+    }
+    .actions {
+      margin-top: 12px;
+    }
+    aside p {
+      font-size: 13px;
+    }
+    section,
+    footer {
+      border-top: 1px solid var(--edge);
+      margin-top: 29px;
+      padding-top: 20px;
+    }
+    .line {
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    #gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+      gap: 18px;
+      margin: 16px 0 12px;
+    }
+    article {
+      border: 1px solid var(--edge);
+      padding: 12px;
+      border-radius: 10px;
+      background: #131e26;
+      min-width: 0;
+    }
+    article h3 {
+      margin-bottom: 10px;
+    }
+    article small {
+      color: var(--warm);
+      float: right;
+    }
+    article .photo {
+      display: block;
+      padding: 0;
+      border: none;
+    }
+    article p {
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    article.chosen {
+      border-color: #5595a0;
+    }
+    code {
+      color: var(--blue);
+      font:
+        13px/1.65 ui-monospace,
+        monospace;
+    }
+    footer {
+      color: var(--dim);
+      font-size: 13px;
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      nav {
+        grid-template-columns: 1fr 1fr;
+      }
+      nav button {
+        padding: 8px;
+        font-size: 13px;
+      }
+      header .kicker {
+        display: none;
+      }
+      .actions {
+        gap: 7px;
+      }
+      a,
+      button {
+        font-size: 13px;
+        padding: 7px 9px;
+      }
+    }
+    @media (max-width: 410px) {
+      nav {
+        grid-template-columns: 1fr;
+      }
+      header {
+        gap: 6px;
+      }
+    }
+    #scrub {
+      accent-color: var(--blue);
+      width: 100%;
+      cursor: pointer;
+      min-height: 24px;
+      margin: 10px 0 0;
+    }
+    #play {
+      color: #061c21;
+      background: var(--blue);
+      font-weight: 600;
+      min-width: 64px;
+    }
+    video {
+      cursor: pointer;
+    }
+    #scrub:focus-visible {
+      outline: 2px solid var(--warm);
+    }
+    video::cue {
+      font-size: 14px;
+    }
+  </style>
+  <header>
+    <svg
+      width="26"
+      height="26"
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.4"
+      aria-hidden="true"
+    >
+      <path
+        d="M3 11V3h8m10 0h8v8M3 21v8h8m10 0h8v-8M16 8l7 4v8l-7 4-7-4v-8zm7 4-7 4-7-4m7 4v8"
+      /></svg
+    ><b>镜证</b><span class="kicker">PROCESS FILM　/　本机私阅</span
+    ><span class="spacer"></span
+    ><a id="photo" hidden href="calibrate/实拍标定.html">实拍取样 ↗</a
+    ><a id="main" href="cut/film.mp4" download="镜证-磨矿与汽轮机.mp4"
+      >保存样片 ↓</a
+    >
+  </header>
+  <h1>磨矿分级与汽轮机做功</h1>
+  <p>两组工业镜头　·　28 秒　·　24 fps　·　无声技术样片</p>
+  <div class="grid">
+    <div>
+      <video
+        id="v"
+        controls
+        playsinline
+        preload="metadata"
+        src="cut/film.mp4"
+        poster="cut/0120.jpg"
+      ></video>
+      <input
+        aria-label="定位帧"
+        type="range"
+        id="scrub"
+        min="0"
+        max="671"
+        value="0"
+      />
+      <div class="actions">
+        <button id="play">播放</button><button id="back">上一帧</button
+        ><button id="next">下一帧</button><span id="time" class="kicker"></span
+        ><span class="spacer"></span><button id="speed">0.5 倍慢放</button
+        ><button id="expand">全屏</button>
+      </div>
+    </div>
+    <aside>
+      <span class="kicker">01　/　镜头导航</span>
+      <nav id="toc"></nav>
+      <p>
+        点击章节定位，播放时自动标记。剖面使用教学模型，流量与功率均为示例。
+      </p>
+    </aside>
+  </div>
+  <section>
+    <span class="kicker">02　/　审片与复渲</span>
+    <h2>原稿与修改稿</h2>
+    <div class="line">
+      <div class="actions" id="shots"></div>
+      <div class="actions" id="keys"></div>
+    </div>
+    <p id="reason"></p>
+    <div id="gallery"></div>
+    <p id="post"></p>
+    <div class="actions">
+      <a id="blend" download>Blender 工程 ↓</a
+      ><a id="clip" target="_blank">看无字分镜 ↗</a
+      ><a id="verify" target="_blank">逐帧记录 ↗</a
+      ><a href="cut/review.json" target="_blank">合成记录 ↗</a>
+    </div>
+  </section>
+  <footer>
+    模型仅接收试片的灰度、边缘与亮暗区域统计。五点试片使用 640 × 360，分镜使用
+    1280 × 720，后期数值取自添加字幕之前。暗区指灰度 ≤ 10 的面积占比，亮区指灰度
+    ≥ 245。技术筛选不代替审美盲评。仅限项目持有人使用。
+  </footer>
+  <script type="application/json" id="data">
+    __REVIEW_DATA__
+  </script>
+  <script>
+    const by = (id) => document.getElementById(id),
+      db = JSON.parse(by("data").textContent),
+      v = by("v"),
+      pad = (n) => String(n).padStart(2, "0");
+    by("photo").hidden = !db.photo;
+    let current = 0,
+      key = 2;
+    function buttons(id, labels, handler) {
+      labels.forEach((text, i) => {
+        const b = document.createElement("button");
+        b.textContent = text;
+        b.onclick = () => handler(i);
+        by(id).append(b);
+      });
+    }
+    function mark(id, i) {
+      [...by(id).children].forEach((n, k) =>
+        n.setAttribute("aria-pressed", String(k === i)),
+      );
+    }
+    const times = [0, 3, 7, 11, 16, 20, 24],
+      topics = [
+        "现场实拍",
+        "磨机外部",
+        "湿磨剖面",
+        "旋流分级",
+        "转子拆检",
+        "通流原理",
+        "能量收支",
+      ];
+    function seek(i) {
+      v.pause();
+      v.currentTime = Math.min(671.5, Math.max(0.5, i + 0.5)) / 24;
+    }
+    buttons("toc", topics, (i) => seek(times[i] * 24));
+    [...by("toc").children].forEach((node, i) => {
+      let t = document.createElement("b");
+      t.textContent = "00:" + pad(times[i]);
+      node.prepend(t);
+    });
+    function tick() {
+      let n = Math.min(671, Math.floor(v.currentTime * 24));
+      by("time").textContent =
+        "00:" + pad(Math.floor(n / 24)) + ":" + pad(n % 24);
+      mark("toc", times.filter((t) => t * 24 <= n).length - 1);
+    }
+    v.controls = false;
+    const scrub = by("scrub");
+    scrub.oninput = () => seek(Number(scrub.value));
+    function update() {
+      tick();
+      scrub.value = Math.min(671, Math.floor(v.currentTime * 24));
+    }
+    function toggle() {
+      if (v.paused) {
+        v.play().catch(() => {
+          v.controls = true;
+        });
+      } else v.pause();
+    }
+    v.onclick = by("play").onclick = toggle;
+    v.onplay = () => {
+      by("play").textContent = "暂停";
+    };
+    v.onpause = () => {
+      by("play").textContent = "播放";
+      update();
+    };
+    v.ontimeupdate = v.onseeked = update;
+    by("expand").onclick = () => {
+      if (v.requestFullscreen)
+        v.requestFullscreen().catch(() => {
+          v.controls = true;
+        });
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+      else v.controls = true;
+    };
+    document.onfullscreenchange = () => {
+      v.controls = !!document.fullscreenElement;
+    };
+    document.onkeydown = (e) => {
+      if (
+        e.target.matches("input,button,a") ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey
+      )
+        return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!e.repeat) toggle();
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        seek(
+          Math.min(671, Math.floor(v.currentTime * 24)) +
+            (e.key === "ArrowLeft" ? -1 : 1),
+        );
+      }
+    };
+    tick();
+    by("back").onclick = () =>
+      seek(Math.min(671, Math.floor(v.currentTime * 24)) - 1);
+    by("next").onclick = () => seek(Math.floor(v.currentTime * 24) + 1);
+    by("speed").onclick = () => {
+      v.playbackRate = v.playbackRate === 1 ? 0.5 : 1;
+      by("speed").textContent =
+        v.playbackRate === 1 ? "0.5 倍慢放" : "恢复原速";
+    };
+    function el(tag, s) {
+      let n = document.createElement(tag);
+      n.textContent = s;
+      return n;
+    }
+    function display() {
+      const shot = db.cards[current];
+      mark("shots", current);
+      mark("keys", key);
+      by("reason").textContent = shot.pick + "　·　" + shot.diagnosis;
+      by("gallery").replaceChildren();
+      for (const take of shot.takes) {
+        const article = el("article", ""),
+          m = take.metrics,
+          c = take.settings,
+          h = el(
+            "h3",
+            {
+              initial: "首轮试片",
+              revision: "建议复渲",
+              protected: "本地高光保护",
+            }[take.label],
+          );
+        if (shot.selected === take.label) {
+          article.className = "chosen";
+          h.append(el("small", "选用"));
+        }
+        const pic = el("img", ""),
+          a = el("a", "");
+        pic.alt = h.textContent;
+        pic.src =
+          shot.id +
+          "/" +
+          take.label +
+          "/" +
+          ["0001", "0025", "0049", "0073", "0096"][key] +
+          ".png";
+        a.href = pic.src;
+        a.className = "photo";
+        a.target = "_blank";
+        a.append(pic);
+        article.append(
+          h,
+          a,
+          el(
+            "p",
+            "曝光偏移 " + c.ev + " EV　补光 ×" + c.fill + "　轮廓光 ×" + c.rim,
+          ),
+          el(
+            "code",
+            "均值 " +
+              m.mean.toFixed(1) +
+              "　暗区峰值 " +
+              m.dark.toFixed(2) +
+              "%　亮区峰值 " +
+              m.bright.toFixed(2) +
+              "%",
+          ),
+        );
+        by("gallery").append(article);
+      }
+      const summary = (m) =>
+        m.mean.toFixed(1) +
+        " / " +
+        m.delta.toFixed(1) +
+        " / " +
+        m.bright.toFixed(2) +
+        "%";
+      by("post").textContent =
+        "分镜与调色后对比（五帧平均亮度 / 最大采样间亮度差 / 亮区峰值）　" +
+        summary(shot.raw) +
+        "　→　" +
+        summary(shot.post);
+      const slug = shot.id + "/master/";
+      by("blend").href = slug + "scene.blend";
+      by("blend").download = shot.id + ".blend";
+      by("clip").href = slug + "film.mp4";
+      by("verify").href = slug + "verified.json";
+    }
+    buttons("keys", ["01", "25", "49", "73", "96"], (i) => {
+      key = i;
+      display();
+    });
+    buttons("shots", ["磨机外部", "湿磨剖面", "转子拆检", "通流原理"], (i) => {
+      current = i;
+      display();
+    });
+    display();
+  </script>
+</html>

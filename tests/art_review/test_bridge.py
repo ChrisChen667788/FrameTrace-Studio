@@ -35,6 +35,17 @@ def gateways(tmp_path, monkeypatch):
             }
             response.update(requestId="order-" + provider, image=media[provider])
             fault = state["fault"].get(provider)
+            if fault in ("rate", "unavailable", "busy_after_acceptance"):
+                # A gateway may return the same status before or after it sends
+                # a paid request upstream. The client cannot infer acceptance.
+                if fault == "busy_after_acceptance":
+                    state["simulated_acceptance"] = req["key"]
+                self.send_response(429 if fault == "rate" else 503)
+                self.send_header("Retry-After", "0")
+                self.send_header("X-Private", "synthetic-header-do-not-expose")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             if fault == "disconnect":
                 return
             if fault == "timeout":
@@ -153,7 +164,17 @@ def test_approval_binds_project_scene_budget_and_config(tmp_path, gateways):
 
 
 @pytest.mark.parametrize(
-    "fault", ["disconnect", "timeout", "mismatch", "no_receipt", "redirect"]
+    "fault",
+    [
+        "disconnect",
+        "timeout",
+        "mismatch",
+        "no_receipt",
+        "redirect",
+        "rate",
+        "unavailable",
+        "busy_after_acceptance",
+    ],
 )
 def test_ambiguous_receipt_never_retried(tmp_path, gateways, fault):
     p = approval(tmp_path, scene())
@@ -168,6 +189,12 @@ def test_ambiguous_receipt_never_retried(tmp_path, gateways, fault):
     repeat = art.dispatch(tmp_path, p)
     assert repeat["reused"] and repeat["batch"] == result["batch"]
     assert len(gateways["calls"]) == 3
+    assert "synthetic-header-do-not-expose" not in str(result)
+    if fault in ("rate", "unavailable", "busy_after_acceptance"):
+        assert any(("429" if fault == "rate" else "503") in x for x in repeat["issues"])
+        assert ("simulated_acceptance" in gateways) == (
+            fault == "busy_after_acceptance"
+        )
 
 
 def test_denied_gate_not_sent_or_leaked(tmp_path, gateways):
@@ -191,7 +218,9 @@ def test_missing_model_and_invalid_config(tmp_path, gateways):
     assert not gateways["calls"]
 
 
-@pytest.mark.parametrize("missing", [True, False])
+@pytest.mark.parametrize(
+    "missing", ["disconnect", "rate", "unavailable", "busy_after_acceptance", False]
+)
 def test_workbench_ledger_with_loopback_adapters(tmp_path, gateways, missing):
     """The service result and the project's ledger must agree, including partial acceptance."""
     import sqlite3
@@ -211,7 +240,7 @@ def test_workbench_ledger_with_loopback_adapters(tmp_path, gateways, missing):
         )
     store = Directory(tmp_path)
     if missing:
-        gateways["fault"]["minimax"] = "disconnect"
+        gateways["fault"]["minimax"] = missing
     estimate = art.plan(root, scene())
     request = approval(root, scene())
     quotes = {r["id"]: r["maxCents"] for r in estimate["providers"]}

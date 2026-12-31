@@ -1,7 +1,15 @@
+import { CircuitForm } from "./Circuit";
+import { SlurryForm } from "./Slurry";
 import { useState, useId, Fragment } from "react";
 import { ClipboardList, ChevronDown, Check } from "lucide-react";
 
 const templates: Record<string, Record<string, string>> = {
+  plant_circuit: { stages: "工序", main: "主线", recycle: "返料" },
+  plant_slurry: {
+    streams: "流股、来源与计量时间窗",
+    steady: "稳态确认",
+    tolerance_kg_s: "绝对容差",
+  },
   power_balance: {
     basis: "计量口径",
     load: "用电量 · MWh",
@@ -127,6 +135,10 @@ export default function MaterialForm({
     [err, fail] = useState({ key: "", message: "" });
   const uid = useId();
 
+  if (id === "plant_circuit")
+    return <CircuitForm seed={seed} onChange={onChange} onSave={onSave} />;
+  if (id === "plant_slurry")
+    return <SlurryForm seed={seed} onChange={onChange} onSave={onSave} />;
   const fields = formFields(id);
   if (!fields) return null;
   return (

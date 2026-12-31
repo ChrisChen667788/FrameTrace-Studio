@@ -1,0 +1,65 @@
+.assistant .suggest:has(.ftRequests) {
+  max-height: min(62dvh, 520px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ftRequests {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.ftRequests li {
+  background: var(--ft-soft);
+  padding: 12px;
+  border: 1px solid var(--ft-line);
+  border-radius: var(--ft-field);
+  overflow-wrap: anywhere;
+}
+.ftRequestTitle,
+.ftRequestDiff,
+.ftRequestActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ftRequestTitle b {
+  font-size: 13px;
+  color: var(--ft-text);
+}
+.ftRequestTitle span,
+.ftRequests small {
+  font-size: 12px;
+  color: var(--ft-muted);
+  display: block;
+}
+.ftRequestDiff {
+  font-size: 13px;
+  margin: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+.ftRequestDiff b {
+  font-weight: 500;
+  color: var(--ft-accent);
+}
+.ftRequestDiff svg,
+.ftRequestActions svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.ftRequestActions button {
+  margin-top: 8px;
+  background: var(--ft-raised);
+  border: 1px solid var(--ft-edge);
+  font-size: 12px;
+  white-space: normal;
+  text-align: left;
+  min-height: 34px;
+}
+.ftRequestActions button:focus-visible {
+  outline: 2px solid var(--ft-focus);
+  outline-offset: 2px;
+}

@@ -497,6 +497,10 @@ def variants(p, req: Batch):
 
 
 def mount(app, get_store):
+    from . import photo_library, source_review
+
+    source_review.mount(app, get_store)
+    photo_library.mount(app, get_store)
     router = APIRouter(prefix="/api/industrial")
     gate = BoundedSemaphore(1)
     router.post("/parse")(parse)

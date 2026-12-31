@@ -1,3 +1,6 @@
+import { ReviewPins, useMasterProof } from "./ReviewPins";
+import { useEditKeys } from "./EditKeyBindings";
+import { composing, editKey, displayKey } from "./EditKeys";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   Captions,
@@ -26,6 +29,7 @@ export function MasterMonitor({
   screen: RefObject<HTMLVideoElement | null>;
   track: (frame: number) => void;
 }) {
+  const keys = useEditKeys();
   const root = useRef<HTMLDivElement>(null);
   const [frame, set] = useState(0),
     [playing, play] = useState(false),
@@ -37,6 +41,7 @@ export function MasterMonitor({
     [rate, speed] = useState(1),
     [fatal, broken] = useState(false);
   const { fps, frames, shots } = p.report;
+  const proof = useMasterProof(p, true);
   const stamp = (f: number) => frameStamp(f, fps);
   const last = frames - 1;
   const project = (time: number) =>
@@ -45,7 +50,7 @@ export function MasterMonitor({
     const v = screen.current;
     if (!v || !ready) return;
     v.pause();
-    v.currentTime = n / fps;
+    v.currentTime = (n + 0.5) / fps;
     set(n);
     track(n);
   };
@@ -119,23 +124,25 @@ export function MasterMonitor({
       onKeyDown={(e) => {
         const node = e.target as HTMLElement;
         if (
+          e.defaultPrevented ||
           e.altKey ||
           e.ctrlKey ||
           e.metaKey ||
-          e.nativeEvent.isComposing ||
-          node.closest("button,select,input")
+          composing(e.nativeEvent) ||
+          node.closest("button,select,input,textarea,[contenteditable]")
         )
           return;
-        if (e.key === " ") {
+        const key = editKey(e.nativeEvent, keys);
+        if (key === " ") {
           e.preventDefault();
-          toggle();
+          if (!e.repeat) toggle();
         }
-        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        if (key === "ArrowLeft" || key === "ArrowRight") {
           e.preventDefault();
           seek(
             Math.min(
               last,
-              Math.max(0, frame + (e.key === "ArrowRight" ? 1 : -1)),
+              Math.max(0, frame + (key === "ArrowRight" ? 1 : -1)),
             ),
           );
         }
@@ -146,11 +153,18 @@ export function MasterMonitor({
           ref={screen}
           playsInline
           tabIndex={0}
-          aria-label={p.data.title + " · 成片预览，空格播放，左右键逐帧"}
+          aria-label={
+            p.data.title +
+            " · 成片预览，空格播放，" +
+            displayKey(keys.ArrowLeft) +
+            " / " +
+            displayKey(keys.ArrowRight) +
+            " 逐帧"
+          }
           onClick={toggle}
           onDoubleClick={fullscreen}
           preload="auto"
-          src={fileURL(p, "movie.mp4")}
+          src={proof.src}
           poster={fileURL(p, "poster.jpg")}
           onLoadedData={() => {
             enable(true);
@@ -206,6 +220,16 @@ export function MasterMonitor({
         )}
       </div>
       <div className="masterStrip">
+        <ReviewPins
+          proof={proof}
+          project={p}
+          frames={frames}
+          fps={fps}
+          target="master"
+          media={screen}
+          view="成片"
+          seek={seek}
+        />
         <div className="masterSeek">
           <input
             type="range"

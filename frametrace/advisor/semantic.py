@@ -107,7 +107,7 @@ def _model_dir():
     )
 
 
-def _start(python, model):
+def _worker_command(python, model):
     # No forwarded cloud credentials, no shell, no task in argv.
     env = {
         k: os.environ[k]
@@ -131,8 +131,13 @@ def _start(python, model):
         TOKENIZERS_PARALLELISM="false",
     )
     worker = Path(__file__).with_name("semantic_worker.py")
+    return [python, "-I", "-B", "-u", str(worker), str(model)], env
+
+
+def _start(python, model):
+    command, env = _worker_command(python, model)
     return subprocess.Popen(
-        [python, "-I", "-B", "-u", str(worker), str(model)],
+        command,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
@@ -259,6 +264,24 @@ def _decode(rows, ids, evidence=None):
     )
 
 
+def index_documents():
+    """Use the same reviewed descriptions for direct and prebuilt indexes."""
+    items = sorted(registry().items())
+    ids = tuple(k for k, _ in items)
+    docs = tuple(
+        "。".join(
+            (
+                _INTENT.get(k, a["title"]),
+                a["title"],
+                a["hint"],
+                "、".join(a["tags"]),
+            )
+        )
+        for k, a in items
+    )
+    return ids, docs
+
+
 def suggest(task: str) -> list[dict]:
     """Use a shared, serialized CPU index when explicitly enabled. Fail closed."""
     global _process, _key, _failed, _retry_at
@@ -275,20 +298,19 @@ def suggest(task: str) -> list[dict]:
         ):
             return []
         python = os.getenv("FT_ADVISOR_EMBED_PYTHON") or sys.executable
-        items = sorted(registry().items())
-        ids = tuple(k for k, _ in items)
-        docs = tuple(
-            "。".join(
-                (
-                    _INTENT.get(k, a["title"]),
-                    a["title"],
-                    a["hint"],
-                    "、".join(a["tags"]),
-                )
-            )
-            for k, a in items
-        )
-        current = python, model, ids, docs
+        ids, docs = index_documents()
+        source = os.getenv("FT_ADVISOR_EMBED_INDEX", "")
+        expected = os.getenv("FT_ADVISOR_EMBED_DIGEST", "")
+        if source or expected:
+            file = Path(source)
+            if (
+                not file.is_absolute()
+                or file.is_symlink()
+                or not file.is_file()
+                or not re.fullmatch("[0-9a-f]{64}", expected)
+            ):
+                return []
+        current = python, model, ids, docs, source, expected
     except (OSError, ValueError, RuntimeError, KeyError, TypeError):
         return []
     deadline = monotonic() + _COLD_TIMEOUT
@@ -305,6 +327,8 @@ def suggest(task: str) -> list[dict]:
             _process = _start(python, model)
             _key = current
             message["documents"] = docs
+            if source:
+                message["index"] = [source, expected]
         payload = json.dumps(message, ensure_ascii=False).encode() + b"\n"
         remaining = deadline - monotonic()
         result = _exchange(

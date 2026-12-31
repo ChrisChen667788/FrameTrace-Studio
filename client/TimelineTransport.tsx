@@ -1,3 +1,4 @@
+import { useEditKeys } from "./EditKeyBindings";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   FastForward,
@@ -109,9 +110,9 @@ export function useShuttle(
     stop();
     mark({});
   };
-  const shortcut = (e: React.KeyboardEvent) => {
+  const shortcut = (e: React.KeyboardEvent, key: string) => {
     if (e.ctrlKey || e.metaKey) return false;
-    const k = e.key.toLowerCase();
+    const k = key.toLowerCase();
     if (e.altKey) {
       if (e.code !== "KeyX" || e.shiftKey) return false;
       clear();
@@ -151,6 +152,7 @@ export function ShuttleControls({
   state: ReturnType<typeof useShuttle>;
   trim?: () => void;
 }) {
+  const keys = useEditKeys();
   const {
     speed,
     loop,
@@ -164,8 +166,8 @@ export function ShuttleControls({
           <button
             type="button"
             aria-label="反向巡帧"
-            aria-keyshortcuts="J"
-            title="反向巡帧 · J 连按提速"
+            aria-keyshortcuts={keys.j}
+            title={"反向巡帧 · " + keys.j + " 连按提速"}
             aria-pressed={speed < 0}
             onClick={() => state.transport(-1)}
           >
@@ -175,8 +177,8 @@ export function ShuttleControls({
             type="button"
             className="tl8-play"
             aria-label={speed ? "暂停巡帧" : "播放草剪"}
-            aria-keyshortcuts={speed ? "Space K" : "Space"}
-            title={speed ? "暂停巡帧 · 空格 / K" : "静音巡帧 · 空格"}
+            aria-keyshortcuts={speed ? "Space " + keys.k : "Space"}
+            title={speed ? "暂停巡帧 · 空格 / " + keys.k : "静音巡帧 · 空格"}
             onClick={state.playPause}
           >
             {speed ? (
@@ -188,8 +190,8 @@ export function ShuttleControls({
           <button
             type="button"
             aria-label="正向巡帧"
-            aria-keyshortcuts="L"
-            title="正向巡帧 · L 连按提速"
+            aria-keyshortcuts={keys.l}
+            title={"正向巡帧 · " + keys.l + " 连按提速"}
             aria-pressed={speed > 0 && !loop}
             onClick={() => state.transport(1)}
           >
@@ -208,8 +210,8 @@ export function ShuttleControls({
           <button
             type="button"
             aria-label="标记入点"
-            aria-keyshortcuts="I"
-            title="标记入点 · I，Shift + I 跳到入点"
+            aria-keyshortcuts={keys.i}
+            title={"标记入点 · " + keys.i + "，加 Shift 跳到入点"}
             aria-pressed={start != null}
             onClick={() => state.setMark(true)}
           >
@@ -218,8 +220,8 @@ export function ShuttleControls({
           <button
             type="button"
             aria-label="标记出点"
-            aria-keyshortcuts="O"
-            title="标记出点 · O，Shift + O 跳到出点"
+            aria-keyshortcuts={keys.o}
+            title={"标记出点 · " + keys.o + "，加 Shift 跳到出点"}
             aria-pressed={end != null}
             onClick={() => state.setMark(false)}
           >

@@ -10,7 +10,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from uuid import uuid4
 
-from .bridge import estimate, invoke, settings
+from .bridge import UnconfirmedHTTP, estimate, invoke, settings
 from .scene import (
     PROVIDERS,
     SLOTS,
@@ -64,6 +64,14 @@ def _existing(db, batch):
     require(isinstance(batch, str) and len(batch) == 32, "批次号错误")
     row = db.execute("SELECT * FROM reviews WHERE batch=?", (batch,)).fetchone()
     require(row is not None, "当前工程没有此评审批次")
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='blind_panels'").fetchone():
+        panel = db.execute(
+            "SELECT 1 FROM blind_panels WHERE batch=?", (batch,)
+        ).fetchone()
+        require(
+            bool(panel) == ("panel" in json.loads(row["public"] or "{}")),
+            "多席位盲评记录不匹配",
+        )
     return row
 
 
@@ -101,7 +109,7 @@ def _reserve(db, scene, order_key=None, quotes=None):
     return batch, slots
 
 
-def _finish(root, scene, batch, slots, replies, mode):
+def _finish(root, scene, batch, slots, replies, mode, failures=None):
     cards = []
     records = []
     seen = {}
@@ -110,7 +118,12 @@ def _finish(root, scene, batch, slots, replies, mode):
         raw = None
         try:
             if mode == "connector" and receipt is None:
-                raise ValueError("受理状态待核，禁止自动重投")
+                reason = {429: "服务限流（429）", 503: "服务不可用（503）"}.get(
+                    (failures or {}).get(provider), "未取得有效回执"
+                )
+                raise ValueError(
+                    reason + "。受理状态待核，禁止自动重投。请凭原批次核账"
+                )
             if not image:
                 raise ValueError("缺少候选图")
             card, pixels, raw = examine(scene, image)
@@ -133,6 +146,9 @@ def _finish(root, scene, batch, slots, replies, mode):
         "mode": mode,
         "referenceSha256": scene.brief["referenceSha256"],
     }
+    from ..photo_library import mark_candidates
+
+    mark_candidates(root, scene, records)
     with _transaction(root) as db:
         db.executemany("INSERT INTO candidates VALUES(?,?,?,?,?)", records)
         db.execute(
@@ -196,15 +212,25 @@ def dispatch(
             if check_send is not None:
                 check_send()
             order = before_send(provider) if before_send else token([batch, provider])
-            return invoke(scene, provider, config[provider], order, after_accept)
+            return invoke(scene, provider, config[provider], order, after_accept), None
+        except UnconfirmedHTTP as failure:
+            return (None, None), failure.status
         except Exception:  # noqa: BLE001 - isolate adapter failures and suppress private details
             # Third-party handlers may include account details in exception strings.
             # The accepted/unknown distinction belongs to the ledger, never re-submit.
-            return None, None
+            return (None, None), None
 
     with ThreadPoolExecutor(max_workers=3, thread_name_prefix="ft-art") as pool:
-        responses = dict(zip(PROVIDERS, pool.map(run, PROVIDERS), strict=True))
-    return _finish(root, scene, batch, slots, responses, "connector")
+        results = dict(zip(PROVIDERS, pool.map(run, PROVIDERS), strict=True))
+    return _finish(
+        root,
+        scene,
+        batch,
+        slots,
+        {k: r[0] for k, r in results.items()},
+        "connector",
+        {k: r[1] for k, r in results.items()},
+    )
 
 
 def source_hashes(root, batch):
@@ -266,6 +292,10 @@ def select(root, payload):
         require(
             row["public"] and json.loads(row["public"])["status"] == "review",
             "缺少通过技术检查的三家候选",
+        )
+        require(
+            "panel" not in json.loads(row["public"]),
+            "本批已锁定多席位盲评，请按原席位收票",
         )
         slots = json.loads(row["slots"])
         decision = grade(payload["ratings"], slots)

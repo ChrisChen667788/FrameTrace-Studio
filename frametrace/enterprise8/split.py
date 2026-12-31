@@ -1,6 +1,8 @@
 """Split original shots on exact frame boundaries and verify the joined silent picture."""
 
 import json
+import os
+import shutil
 import subprocess
 import tempfile
 import urllib.parse
@@ -98,17 +100,62 @@ def verify(path, frames):
         raise ValueError("分镜帧级验证失败") from exc
 
 
+def frame_table(path, count):
+    """Decode each segment and the final stream in display order, ignoring shifted timestamps."""
+    try:
+        raw = subprocess.check_output(
+            [
+                "ffmpeg",
+                "-nostdin",
+                "-v",
+                "error",
+                "-xerror",
+                "-protocol_whitelist",
+                "file",
+                "-f",
+                "mov",
+                "-i",
+                str(path),
+                "-map",
+                "0:v:0",
+                "-an",
+                "-fps_mode",
+                "passthrough",
+                "-pix_fmt",
+                "yuv420p",
+                "-f",
+                "framehash",
+                "-hash",
+                "sha256",
+                "-",
+            ],
+            timeout=120,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError("解码分镜失败，原文件未替换") from exc
+    values = [
+        r.rsplit(b",", 1)[-1].strip()
+        for r in raw.splitlines()
+        if r and not r.startswith(b"#")
+    ]
+    need(len(values) == count and all(len(v) == 64 for v in values), "分镜帧指纹不完整")
+    return values
+
+
 def index(client, batch):
     state = client.call("/state")
     rows = [s for s in state["segments"] if s["batch"] == batch]
     need(
-        len(rows) >= 2
+        2 <= len(rows) == state.get("shot_count") <= 24
         and all(
             r["sid"] == f"S{i:02}"
             and r["job"] == batch + "." + r["sid"]
             and r["state"] in ("review", "signed")
             and r["sha"]
             and r["certificate"]
+            and r["source"] == state.get("project_sha")
+            and type(r["frames"]) is int
+            and r["frames"] > 0
             for i, r in enumerate(rows, 1)
         )
         and len({r["source"] for r in rows}) == 1,
@@ -123,6 +170,9 @@ def join(client, batch, output: Path):
     rows = index(client, code(batch))
     total = sum(r["frames"] for r in rows)
     need(total <= 2880 and output.suffix == ".mp4", "合片超限或输出扩展名无效")
+    if os.path.lexists(output):
+        raise FileExistsError(output)
+    expected = []
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         directory = Path(tmp)
         listing = []
@@ -131,9 +181,17 @@ def join(client, batch, output: Path):
                 "/jobs/" + urllib.parse.quote(row["job"], safe="") + "/media"
             )
             need(sha(data) == row["sha"], "分镜回片摘要变化")
+            need(
+                shutil.disk_usage(directory).free
+                >= 2 * len(data)
+                + sum(p.stat().st_size for p in directory.glob("*.mp4"))
+                + 1048576,
+                "临时空间不足，保留原分镜与旧母片",
+            )
             piece = directory / f"clip{i}.mp4"
             piece.write_bytes(data)
             verify(piece, row["frames"])
+            expected.extend(frame_table(piece, row["frames"]))
             listing.append(f"file '{piece.name}'\nduration {row['frames'] / 24:.9f}\n")
         files = directory / "inputs.txt"
         files.write_text("".join(listing))
@@ -165,15 +223,19 @@ def join(client, batch, output: Path):
             timeout=120,
         )
         verify(movie, total)
+        need(frame_table(movie, total) == expected, "合片与原分镜逐帧不符，禁止交付")
+        data = movie.read_bytes()
+        with movie.open("rb") as src:
+            os.fsync(src.fileno())
         need(index(client, batch) == rows, "合片期间发生权限或版本变化")
-        with output.open("xb") as dest:
-            data = movie.read_bytes()
-            dest.write(data)
+        # Same-directory link is atomic and cannot replace a competing writer.
+        os.link(movie, output)
     return {
         "batch": batch,
         "source": rows[0]["source"],
         "sha": sha(data),
         "frames": total,
+        "decoded_frames_sha256": sha(b"\n".join(expected)),
         "shots": len(rows),
         "credentials": len({r["certificate"] for r in rows}),
         "physical_machines_verified": False,

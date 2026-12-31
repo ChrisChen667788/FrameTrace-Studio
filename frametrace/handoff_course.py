@@ -1,12 +1,14 @@
 """Internal-only offline lessons, with independent instructor and learner sheets."""
 
+import io
+import json
+import re
+import zipfile
 from html import escape as e
-import io, json, re, zipfile
 
 from . import media
 from .handoff_io import sha
 from .handoff_verify import MANIFEST
-
 
 STYLE = """<style>body{max-width:960px;margin:36px auto;padding:0 18px;
 font:16px/1.7 system-ui,sans-serif;color:#213339;background:#f5f6f4}
@@ -31,7 +33,7 @@ def page(name, content):
     ).encode("utf-8")
 
 
-def lesson(project, report, root):
+def lesson(project, report, root, *, caption_sha256=None):
     # Browser playback from local file URLs can restrict external subtitle tracks.
     # Present the burned-in captions plus portable sidecar for offline players.
     chapters = []
@@ -57,7 +59,10 @@ movie.currentTime=Number(b.dataset.start);movie.play().catch(()=>movie.controls=
         + "".join(script)
         + script_js,
     )
-    srt = (root / "captions.srt").read_text(encoding="utf-8")
+    source = (root / "captions.srt").read_bytes()
+    if caption_sha256 is not None and sha(source) != caption_sha256:
+        raise ValueError("字幕在打包期间发生变化")
+    srt = source.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
     if not srt.strip():
         raise ValueError("字幕无内容")
     if hasattr(media, "captions_vtt"):
@@ -77,9 +82,9 @@ def archive(files):
     )
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as z:
-        for name, data in files.items():
-            z.writestr(name, data)
-        z.writestr(MANIFEST, index)
+        for name, data in sorted(files.items()):
+            z.writestr(zipfile.ZipInfo(name), data)
+        z.writestr(zipfile.ZipInfo(MANIFEST), index)
     return output.getvalue(), sha(index)
 
 

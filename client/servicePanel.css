@@ -1,0 +1,311 @@
+dialog .ftDirector section.svPanel {
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: service;
+}
+.svHead,
+.svRight,
+.svCount,
+.svPages,
+.svEmpty,
+.svChecked,
+.svInputs,
+.svTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.svRight {
+  margin-inline-start: auto;
+}
+.svTools {
+  margin: 12px 0 14px;
+}
+.svTools button,
+.svPanel button {
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ftDirector .svTools button {
+  border-radius: var(--ft-field);
+  font-weight: 500;
+}
+.svTools small {
+  margin-inline-start: auto;
+}
+.svHead h3 {
+  margin-inline: 6px;
+}
+.svHead code {
+  margin-left: 6px;
+}
+.svFilters,
+.svInputs {
+  margin: 14px 0 9px;
+  gap: 8px;
+}
+.svFilters {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(108px, 0.26fr) minmax(
+      138px,
+      0.36fr
+    );
+}
+.svFilters > div {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.ftDirector .svFilters input[type="search"] {
+  width: 100%;
+  padding-left: 34px;
+}
+.svFilters svg {
+  position: absolute;
+  left: 11px;
+  color: var(--ft-muted);
+  pointer-events: none;
+}
+.svCount {
+  justify-content: space-between;
+  min-height: 42px;
+  margin: 8px 0;
+}
+.ftDirector .svRow {
+  display: grid;
+  gap: 8px 14px;
+  align-items: center;
+  grid-template-columns:
+    18px minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.4fr)
+    18px;
+  text-align: left;
+  width: 100%;
+  margin: 6px 0;
+  padding: 10px 14px;
+  border-radius: var(--ft-field);
+  line-height: 1.5;
+}
+.svPanel .svRow > span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.svRow > svg {
+  color: var(--ft-muted);
+}
+.svPanel code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.svPanel h3 code,
+.svChange code {
+  display: inline;
+}
+.svPanel em {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ft-accent);
+  font-style: normal;
+  margin-left: 6px;
+}
+.svPanel .svPath em {
+  color: var(--ft-warn);
+}
+.ftDirector .svPanel button[aria-pressed="true"] {
+  border-color: var(--ft-accent);
+  background: var(--ft-selected);
+  color: var(--ft-accent);
+}
+.ftDirector .svPanel button[aria-pressed="true"] svg {
+  color: inherit;
+}
+.svCompare {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  margin: 0 0 12px;
+  border: 1px solid var(--ft-edge);
+  border-radius: var(--ft-card);
+  background: var(--ft-soft);
+  text-align: left;
+  font-size: 13px;
+}
+.svCompare tr > * {
+  vertical-align: top;
+  padding: 7px 12px;
+  white-space: normal;
+  text-align: start;
+  border-bottom: 1px solid var(--ft-line);
+  color: var(--ft-text);
+}
+.svCompare tr > *:first-child {
+  width: 22%;
+  color: var(--ft-muted);
+  font-weight: 500;
+}
+.svCompare tbody tr:last-of-type > * {
+  border-bottom: 0;
+}
+.svCompare thead th:first-child {
+  vertical-align: middle;
+}
+.svCompare thead svg {
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.svCompare thead button {
+  margin-bottom: 5px;
+}
+.svCompare tr[data-diff="true"] td {
+  color: var(--ft-blue);
+  background: color-mix(in srgb, var(--ft-blue) 6%, transparent);
+}
+.svPages,
+.svEmpty {
+  justify-content: center;
+  padding: 14px 0;
+}
+.svPanel summary {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  cursor: pointer;
+}
+.svPanel summary::-webkit-details-marker {
+  display: none;
+}
+.svPanel details[open] summary svg {
+  transform: rotate(180deg);
+}
+.svChange {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--ft-line);
+}
+.svChange summary small {
+  margin-left: auto;
+}
+.svChange summary::before {
+  content: "+";
+  color: var(--ft-accent);
+  font: 16px var(--ft-mono);
+}
+.svChange[open] summary::before {
+  content: "−";
+}
+.svInputs input:not([type="file"]) {
+  flex: 1 1 240px;
+}
+.ftDirector .svInputs input[hidden] {
+  display: none;
+}
+.svPath {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 1.35fr;
+  gap: 9px;
+  padding: 6px 4px;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: 1px solid var(--ft-line);
+}
+.svPath details small {
+  padding: 6px 0 6px 22px;
+}
+.svChecked {
+  padding: 12px;
+  margin-top: 15px;
+  background: var(--ft-selected);
+  color: var(--ft-accent);
+  border-radius: var(--ft-field);
+}
+.svChecked > span {
+  flex: 1 1 210px;
+}
+@container service (max-width: 650px) {
+  .svFilters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .svFilters > div {
+    grid-column: 1/-1;
+  }
+  .ftDirector .svRow {
+    grid-template-columns: 18px 1fr 18px;
+    gap: 3px 10px;
+    padding: 10px;
+  }
+  .svRow span {
+    grid-column: 2;
+  }
+  .svRow svg:last-child {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .svRow span:not(:first-of-type) {
+    font-size: 12px;
+    color: var(--ft-muted);
+  }
+  .svRow span:not(:first-of-type) small {
+    display: inline;
+    margin-left: 6px;
+  }
+  .svCompare tr > * {
+    padding: 6px 5px;
+    font-size: 12px;
+  }
+  .svCompare button {
+    width: 100%;
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  .svCompare thead svg {
+    margin: 0;
+  }
+  .svPath {
+    grid-template-columns: 1fr auto;
+    gap: 0;
+  }
+  .svPath :last-child:not(span, em, summary) {
+    min-width: 0;
+  }
+  .svPath > details,
+  .svPath > small:last-child {
+    grid-column: 1/-1;
+  }
+  .ftDirector .svPanel :is(button, select, input:not([type="file"]), summary) {
+    min-height: 44px;
+  }
+  .svCount {
+    margin-block: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .svTools small {
+    margin: 0;
+    flex-basis: 100%;
+  }
+  .svTools button {
+    min-height: 44px;
+    flex: 1;
+  }
+}
+.svPanel .svCompare:focus-visible {
+  outline: 2px solid var(--ft-focus);
+  outline-offset: 2px;
+}
+.ftDirector .svRuleSummary {
+  border-left: 2px solid var(--ft-blue);
+  padding: 3px 12px;
+  color: var(--ft-text);
+}
+.svPanel .svRuleSummary small {
+  margin-top: 4px;
+}

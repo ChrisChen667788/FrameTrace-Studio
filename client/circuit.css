@@ -1,0 +1,143 @@
+.ftAdvisor .ftFlow {
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.ftAdvisor .ftFlow fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ftAdvisor .ftFlow label {
+  display: block;
+}
+.ftAdvisor .flowInput.stages,
+.ftAdvisor .flowInput.recycle {
+  min-height: 62px;
+}
+.ftAdvisor .ftFlow .flowHeading,
+.ftAdvisor .ftFlow .flowToolbar,
+.ftAdvisor .ftFlow .flowBar,
+.ftAdvisor .ftFlow .flowDownloads {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.ftAdvisor .flowHeading {
+  justify-content: space-between;
+}
+.ftAdvisor .flowHeading b {
+  font-size: 16px;
+  display: block;
+  color: var(--ft-accent);
+}
+.ftAdvisor .flowToolbar button.primary {
+  margin-left: auto;
+}
+.ftAdvisor .ftFlow .flowToolbar select {
+  width: auto;
+  margin: 0;
+  padding: 5px 9px;
+}
+.ftAdvisor .ftFlow :is(.flowBar small, .flowIssues b) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ftAdvisor .ftFlow .flowBar small {
+  color: var(--ft-accent);
+  margin-right: auto;
+}
+.ftAdvisor .flowIssues {
+  color: #ffc078;
+  padding: 12px 14px;
+  border-left: 3px solid #ffc078;
+  background: #36291e;
+}
+.ftAdvisor .flowIssues p {
+  color: inherit;
+  margin: 3px 0;
+}
+.ftAdvisor .flowCanvas {
+  width: 100%;
+  max-height: 52vh;
+  overflow: auto;
+  border-radius: 7px;
+  border: 1px solid var(--ft-line);
+  background: var(--ft-bg);
+}
+.ftAdvisor .flowCanvas img {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+.ftAdvisor .flowCanvas.native img {
+  width: auto;
+}
+.ftAdvisor .flowDownloads a {
+  font-size: 12px;
+  padding: 5px 9px;
+}
+.ftAdvisor .flowEdges {
+  max-height: 272px;
+  overflow: auto;
+  margin-block: 8px;
+}
+.ftAdvisor .flowEdge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr) auto auto;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 0;
+}
+.ftAdvisor .flowEdge span {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ftAdvisor .flowEdge select {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 6px;
+  font-size: 14px;
+}
+.ftAdvisor .flowEdge button {
+  padding: 7px;
+}
+.ftAdvisor .flowCue {
+  border-bottom: 1px solid var(--ft-line);
+  padding-block: 10px;
+}
+.ftAdvisor .flowCue strong {
+  color: var(--ft-accent);
+  font-weight: 500;
+}
+.ftAdvisor .ftFlow .adSwitch button[aria-pressed="true"]:last-child {
+  background: #36291e;
+  color: #ffc078;
+}
+.ftAdvisor
+  .ftFlow
+  :is(button:focus-visible, select:focus-visible, .flowCanvas:focus-visible) {
+  outline-offset: -2px;
+}
+@media (max-width: 530px) {
+  .ftAdvisor .flowToolbar button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .ftAdvisor .flowToolbar button.primary {
+    margin: 0;
+  }
+  .ftAdvisor .ftFlow .flowToolbar select {
+    font-size: 13px;
+    padding: 5px;
+    width: 82px;
+  }
+}

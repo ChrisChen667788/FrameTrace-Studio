@@ -1,14 +1,15 @@
 """Industrial advisor actions. Units are explicit; all inputs and outputs are data only."""
 
-import hashlib
 import itertools
-import json
 import math
 import re
 from collections import defaultdict
 from decimal import Decimal
 from fractions import Fraction
 from functools import wraps
+
+from .. import slurry_balance
+from ..geometry_next import datum_review, winding
 
 ACTIONS = {}
 _UNITS = {"m": 1000, "cm": 10, "mm": 1, "um": 0.001, "μm": 0.001, "in": 25.4}
@@ -239,73 +240,6 @@ def plant_scale(d):
     )
 
 
-def _oriented(pts, faces):
-    edges = defaultdict(list)
-    faces_seen = set()
-    adjacent = defaultdict(list)
-    rings = defaultdict(lambda: defaultdict(set))
-    for fi, f in enumerate(faces):
-        a, b, c = f
-        key = tuple(sorted(f))
-        _need(len(set(f)) == 3 and key not in faces_seen, "重面或退化索引")
-        faces_seen.add(key)
-        _need(
-            math.hypot(*_cross(_diff(pts[b], pts[a]), _diff(pts[c], pts[a]))) > 0,
-            "退化三角面",
-        )
-        for u, v, w in [(a, b, c), (b, c, a), (c, a, b)]:
-            edges[min(u, v), max(u, v)].append((fi, u < v))
-            rings[u][v].add(w)
-            rings[u][w].add(v)
-    _need(len(rings) == len(pts), "存在孤立顶点")
-    for ring in rings.values():
-        todo = [next(iter(ring))]
-        visited = set()
-        while todo:
-            v = todo.pop()
-            if v not in visited:
-                visited.add(v)
-                todo.extend(ring[v] - visited)
-        _need(len(visited) == len(ring), "顶点邻域存在多个独立扇区")
-    conflicts = 0
-    for pair in edges.values():
-        _need(len(pair) == 2, "开边或非流形边，拒绝自动补面")
-        (a, l), (b, r) = pair
-        adjacent[a].append((b, l == r))
-        adjacent[b].append((a, l == r))
-        conflicts += int(l == r)
-    flips = {0: False}
-    stack = [0]
-    while stack:
-        i = stack.pop()
-        for j, parity in adjacent[i]:
-            bit = parity ^ flips[i]
-            if j in flips:
-                _need(bit == flips[j], "面不可定向")
-            else:
-                flips[j] = bit
-                stack.append(j)
-    _need(len(flips) == len(faces), "多壳或嵌套壳需工程师辨识")
-    ref = pts[0]
-    relative = [_diff(p, ref) for p in pts]
-    volume = (
-        math.fsum(
-            _dot(relative[a], _cross(relative[b], relative[c]))
-            * (-1 if flips[i] else 1)
-            for i, (a, b, c) in enumerate(faces)
-        )
-        / 6
-    )
-    extent = max(map(abs, (v for p in relative for v in p)))
-    _need(abs(volume) > extent**3 * 1e-14, "体积过小或退化")
-    changed = [i for i, f in flips.items() if f != (volume < 0)]
-    result = [list(f) for f in faces]
-    for i in changed:
-        a, b, c = result[i]
-        result[i] = [a, c, b]
-    return result, sorted(changed), abs(volume), conflicts
-
-
 @_action(
     "闭合单壳网格无损纠向",
     "对毫米坐标三角网格只改绕序。退化、开边、多壳或非流形结构必须退回，未判断自相交。",
@@ -317,30 +251,10 @@ def _oriented(pts, faces):
     },
 )
 def plant_winding(d):
-    pts = [_vector(p) for p in _items(d["points_mm"], 10000, 4)]
-    faces = [
-        [_int(v, 0, len(pts) - 1) for v in _items(f, 3, 3)]
-        for f in _items(d["triangles"], 20000, 4)
-    ]
-    fixed, changed, vol, bad = _oriented(pts, faces)
-
-    def digest(items):
-        return hashlib.sha256(
-            json.dumps(
-                [pts, [sorted(x) for x in items]], separators=(",", ":")
-            ).encode()
-        ).hexdigest()
-
-    invariant = digest(faces)
-    _need(invariant == digest(fixed), "坐标或无向面发生变化")
-    return _out(
-        triangles=fixed,
-        reversed=changed,
-        conflicting_edges_before=bad,
-        invariant_sha256=invariant,
-        algebraic_mm3=vol,
-        self_intersection_checked=False,
-    )
+    result = winding.review(d)
+    if result["state"] != "review":
+        raise ValueError("；".join(result["issues"]))
+    return _out(**result)
 
 
 @_action(
@@ -355,33 +269,10 @@ def plant_winding(d):
     },
 )
 def plant_datum(d):
-    src, dst = (
-        [_vector(p) for p in _items(d[k], 4, 4)] for k in ["reference_mm", "export_mm"]
+    report = datum_review.compare_datums(
+        d["reference_mm"], d["export_mm"], d["tolerance_mm"]
     )
-    tol = _num(d["tolerance_mm"], 0)
-
-    def sense(pts):
-        u, v, w = [_diff(x, pts[0]) for x in pts[1:]]
-        determinant = _dot(u, _cross(v, w))
-        _need(
-            abs(determinant) > max(math.dist(x, pts[0]) for x in pts) ** 3 * 1e-10,
-            "四点基准退化",
-        )
-        return determinant > 0
-
-    mirrored = sense(src) != sense(dst)
-    span = max(
-        abs(math.dist(src[i], src[j]) - math.dist(dst[i], dst[j]))
-        for i in range(4)
-        for j in range(i)
-    )
-    shift = [math.dist(a, b) for a, b in zip(src, dst)]
-    return _out(
-        not mirrored and max(shift) <= tol and span <= tol,
-        mirrored=mirrored,
-        max_span_error_mm=span,
-        offset_mm=shift,
-    )
+    return _out(report["state"] == "review", **report)
 
 
 @_action(
@@ -437,36 +328,20 @@ def plant_archive(d):
 
 @_action(
     "矿浆固液双收支",
-    "按质量流量和固体质量分数独立核对固、液两相，防止总量平衡掩盖组分错误。",
+    "先核对各流股的来源、时间窗与工况，再按 kg/s 和固体质量百分比分别检查总量、固相、液相。",
     "矿浆质量平衡 旋流器收支 固体浓度 分级闭路",
     "n026 n023",
-    {
-        "streams": [
-            {"id": "feed", "direction": "in", "kg_s": 100, "solids_pct": 40},
-            {"id": "under", "direction": "out", "kg_s": 40, "solids_pct": 70},
-            {"id": "over", "direction": "out", "kg_s": 60, "solids_pct": 20},
-        ],
-        "tolerance_kg_s": 0.01,
-    },
+    slurry_balance.example(),
 )
 def plant_slurry(d):
-    rows = _table(d["streams"])
-    signs = {"in": 1, "out": -1}
-    _need(
-        {r["direction"] for r in rows.values()} == set(signs),
-        "至少应有一个入口和一个出口",
-    )
-    residual = [Decimal(0), Decimal(0)]
-    for r in rows.values():
-        mass = Decimal(str(_positive(r["kg_s"]))) * signs[r["direction"]]
-        solids = Decimal(str(_num(r["solids_pct"], 0, 100))) / 100
-        residual[0] += mass * solids
-        residual[1] += mass * (1 - solids)
-    limit = Decimal(str(_num(d["tolerance_kg_s"], 0)))
+    balance = slurry_balance.calculate(d)
+    # Preserve the original numeric fields for advisor consumers. The
+    # decision and reports use the unrounded decimal strings in totals.
+    totals = balance["totals"]
     return _out(
-        max(map(abs, residual)) <= limit,
-        solid_residual_kg_s=float(residual[0]),
-        liquid_residual_kg_s=float(residual[1]),
+        **balance,
+        solid_residual_kg_s=float(totals["solid"]["residual"]),
+        liquid_residual_kg_s=float(totals["liquid"]["residual"]),
         assumption="稳态，系统无积累",
     )
 
@@ -483,47 +358,9 @@ def plant_slurry(d):
     },
 )
 def plant_circuit(d):
-    stages = [_id(v) for v in _items(d["stages"], 100, 2)]
-    rank = {v: i for i, v in enumerate(stages)}
-    _need(len(rank) == len(stages), "主线阶段重复")
-    adj = {k: set() for k in rank}
-    wrong = []
+    from .circuit import analyze
 
-    def edge(pair):
-        a, b = _items(pair, 2, 2)
-        _need(_id(a) in rank and _id(b) in rank and a != b, "设备不存在或自身回流")
-        return a, b
-
-    for pair in _items(d["main"], 500):
-        a, b = edge(pair)
-        if rank[a] >= rank[b]:
-            wrong.append([a, b])
-        else:
-            adj[a].add(b)
-    downstream = {}
-    for a in reversed(stages):
-        downstream[a] = set(adj[a])
-        for b in adj[a]:
-            downstream[a].update(downstream[b])
-    disconnected = [
-        k
-        for k in stages
-        if (k != stages[0] and k not in downstream[stages[0]])
-        or (k != stages[-1] and stages[-1] not in downstream[k])
-    ]
-    loops = []
-    broken = []
-    for p in _items(d["recycle"], 100, 0):
-        a, b = edge(p)
-        (loops if a in downstream[b] else broken).append([a, b])
-    return _out(
-        bool(loops) and not (wrong or disconnected or broken),
-        missing_recycle=not d["recycle"],
-        wrong_direction=wrong,
-        disconnected=disconnected,
-        valid_loops=loops,
-        broken_loops=broken,
-    )
+    return _out(**analyze(d))
 
 
 @_action(

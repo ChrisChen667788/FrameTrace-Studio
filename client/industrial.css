@@ -73,7 +73,7 @@
   display: block;
   height: 39px;
   margin-top: 6px;
-  border: 1px solid #3b414a;
+  border: 1px solid var(--ft-edge);
   border-radius: 7px;
   padding: 4px 9px;
   max-width: 100%;
@@ -361,6 +361,7 @@
   display: flex;
   flex-direction: column;
   margin: 0;
+  justify-content: space-between;
   background-color: var(--ft-panel);
   border: 1px solid var(--ft-line);
   border-radius: 10px;
@@ -371,11 +372,12 @@
   flex: 1;
   width: 100%;
   height: 100%;
-  max-height: 292px;
+  --ie-guide: color-mix(in srgb, var(--ft-line) 50%, transparent);
+  max-height: 342px;
   min-height: 215px;
   background-image:
-    linear-gradient(#222935 1px, transparent 1px),
-    linear-gradient(90deg, #222935 1px, transparent 1px);
+    linear-gradient(var(--ie-guide) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ie-guide) 1px, transparent 1px);
   background-size: 16px 16px;
   background-position: center;
   font: 11px var(--ft-mono);
@@ -412,7 +414,9 @@
   stroke-width: 2px;
 }
 .ieReadback .ieTable {
-  max-height: 330px;
+  max-height: 365px;
+  border: 0;
+  border-radius: 0;
 }
 .ieReadback .ieTable td {
   padding-block: 3px;
@@ -445,10 +449,10 @@
   .ieReadback figure > svg {
     height: 197px;
     min-height: 175px;
-    max-height: 205px;
+    max-height: 192px;
   }
   .ieReadback .ieTable {
-    max-height: 215px;
+    max-height: 214px;
   }
   .ieReadback .ieTable td {
     padding: 3px 7px;
@@ -458,9 +462,6 @@
   }
 }
 
-.ieReadback figure > svg {
-  max-height: 256px;
-}
 .ieReadback .ieHoleId {
   stroke: #0d1820;
   stroke-width: 2px;
@@ -485,16 +486,7 @@
   background: var(--ft-selected);
   color: var(--ft-accent);
 }
-.ieReadback .ieTable {
-  max-height: 365px;
-}
 @container (max-width:605px) {
-  .ieReadback figure > svg {
-    max-height: 192px;
-  }
-  .ieReadback .ieTable {
-    max-height: 214px;
-  }
   .ieFigureTools button {
     min-height: 34px;
   }
@@ -536,9 +528,9 @@
   border: 1px solid var(--ft-edge);
 }
 .ieReadback .iePair button[aria-pressed="true"] {
-  border-color: #887051;
+  border-color: color-mix(in srgb, var(--ft-warn) 52%, var(--ft-edge));
   color: var(--ft-warn);
-  background: #392f26;
+  background: color-mix(in srgb, var(--ft-warn) 12%, var(--ft-panel));
 }
 .iePair [role="status"] {
   margin-left: auto;
@@ -561,10 +553,6 @@
   stroke-dasharray: 4 3;
   stroke-width: 1.5px;
 }
-.ieReadback .ieTable tr[data-pinned="true"] td:first-child {
-  box-shadow: inset 3px 0 var(--ft-warn);
-  color: var(--ft-warn);
-}
 @container (max-width:800px) {
   .iePair [role="status"] {
     width: 100%;
@@ -578,6 +566,9 @@
   }
   .ieReadback .iePair select {
     max-width: 107px;
+  }
+  .ieReadback .iePair label > span {
+    display: none;
   }
 }
 @media (pointer: coarse) {
@@ -596,19 +587,147 @@
     z-index: 3;
     box-shadow: 0 6px 18px #06090d55;
   }
-  .ieReadback .iePair:has([aria-pressed="true"]) ~ .ieTable {
+  .ieReadback .iePair:has([aria-pressed="true"]) ~ .ieMatrix,
+  .ieReadback .ieMatrixHeader button {
     scroll-margin-top: 130px;
   }
   .ieReadback .iePair [role="status"] {
     column-gap: 10px;
     row-gap: 2px;
   }
-  .ieReadback .ieTable tr[data-chosen="true"] button {
+  .ieReadback .ieTable td button {
     scroll-margin-top: 130px;
   }
 }
 @media (max-height: 520px) {
   .ie .ieReadback .iePair:has([aria-pressed="true"]) {
     position: static;
+  }
+}
+
+/* Keep the header and datum marker visible while comparing long hole lists. */
+.ieMatrix {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--ft-card);
+  border: 1px solid var(--ft-line);
+}
+.ieMatrixHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 7px;
+  border-bottom: 1px solid var(--ft-line);
+  background: var(--ft-panel);
+  font-size: 12px;
+}
+.ieMatrixHeader [role="group"] {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--ft-bg);
+  border: 1px solid var(--ft-line);
+  border-radius: var(--ft-field);
+}
+.ieMatrixHeader button {
+  min-height: 28px;
+  color: var(--ft-muted);
+  padding: 4px 9px;
+  gap: 5px;
+  border-radius: var(--ft-small-radius);
+}
+.ieMatrixHeader button[aria-pressed="true"] {
+  color: var(--ft-accent);
+  background: var(--ft-selected);
+}
+.ieMatrixHeader > span {
+  flex: 1;
+  color: var(--ft-muted);
+  font-family: var(--ft-mono);
+}
+.ieMatrixHeader > button {
+  color: var(--ft-text);
+  min-height: 32px;
+  border: 1px solid var(--ft-edge);
+}
+.iePairNames > span {
+  color: var(--ft-warn);
+}
+.iePairNames {
+  white-space: nowrap;
+}
+.ieReadback .ieSwapDatum {
+  width: 37px;
+  height: 37px;
+  padding: 0;
+}
+.ieReadback .ieTable td button {
+  gap: 4px;
+}
+.ieReadback .ieTable td button svg {
+  height: 13px;
+  width: 13px;
+}
+.ieReadback .ieTable tr[data-chosen="true"] td:first-child {
+  box-shadow: inset 3px 0 var(--ft-accent);
+}
+.ieReadback .ieTable tr[data-pinned="true"] td:first-child {
+  box-shadow: inset 3px 0 var(--ft-warn);
+  color: var(--ft-warn);
+}
+.ieReadback .ieTable :focus-visible {
+  outline-offset: -1px;
+}
+.ieSpanDirection {
+  stroke: var(--ft-warn);
+  stroke-width: 2px;
+  fill: var(--ft-soft);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@container (max-width: 730px) {
+  .ieReadback .ieTable td,
+  .ieReadback .ieTable th {
+    padding-inline: 6px;
+  }
+}
+@container (max-width: 360px) {
+  .ieReadback .ieTable td,
+  .ieReadback .ieTable th {
+    padding-inline: 4px;
+  }
+  .ieReadback .ieTable td:first-child {
+    padding-left: 4px;
+  }
+  .ieMatrixHeader button {
+    padding-inline: 7px;
+  }
+}
+@media (pointer: coarse) {
+  .ieReadback .ieTable td button,
+  .ieFigureTools button,
+  .ieMatrixHeader button {
+    min-height: 44px;
+  }
+  .ieReadback .ieSwapDatum {
+    min-width: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .ieReadback .ieTable tr[data-chosen="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .ieReadback :is(.ieHole, .ieOutline, .ieSpanLine, .ieSpanDirection) {
+    stroke: CanvasText;
+    fill: Canvas;
+  }
+  .ieReadback .ieHole.chosen {
+    stroke: Highlight;
+    stroke-width: 3px;
   }
 }

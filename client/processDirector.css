@@ -1,0 +1,64 @@
+.ftLab :is(.processDirector, .cinemaDirector) .processToggle {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 11px 13px;
+  font: inherit;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+}
+.ftLab :is(.processDirector, .cinemaDirector) .processToggle svg:first-child,
+.ftLab :is(.processDirector, .cinemaDirector) code {
+  color: var(--lab-on);
+}
+.ftLab :is(.processDirector, .cinemaDirector) .processToggle svg:last-child {
+  margin-left: auto;
+  color: var(--lab-dim);
+}
+.ftLab :is(.processDirector, .cinemaDirector) .processToggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.ftLab :is(.processDirector, .cinemaDirector) .sceneModes button {
+  min-width: 0;
+  min-height: 38px;
+  white-space: normal;
+}
+.ftLab :is(.processDirector, .cinemaDirector) .processSource {
+  background: var(--lab-elev);
+  border-left: 2px solid var(--lab-on);
+  border-radius: 2px 7px 7px 2px;
+  padding: 9px 11px;
+}
+.ftLab :is(.processDirector, .cinemaDirector) .sceneBody .processChoice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 34px;
+  cursor: pointer;
+}
+.ftLab :is(.processDirector, .cinemaDirector) .processChoice input[type="checkbox"] {
+  min-height: 16px;
+  height: 16px;
+  width: 16px;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--lab-on);
+}
+.ftLab :is(.processDirector, .cinemaDirector) .sceneBody .processDevice {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 11px;
+}
+.ftLab :is(.processDirector, .cinemaDirector) code {
+  user-select: text;
+}
+.ftLab .cinemaDirector .sceneModes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ftLab .cinemaDirector .sceneModes button {
+  padding-inline: 3px;
+}

@@ -95,6 +95,12 @@ def bake(config):
         cam.data.dof.keyframe_insert("focus_distance", frame=n)
     sc.frame_set(1)
     if config["export"]:
+        # Blender can serialize the last directory of hidden file-browser areas.
+        for screen in bpy.data.screens:
+            for area in screen.areas:
+                for space in area.spaces:
+                    if space.type == "FILE_BROWSER" and space.params:
+                        space.params.directory = b"//"
         sc.render.filepath = "//renders/view_"
         bpy.ops.wm.save_as_mainfile(
             filepath=str(folder / "camera.blend"), compress=True
@@ -108,6 +114,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     bake(json.loads(Path(sys.argv[-1]).read_text()))
 else:
+    from ..production import text, toggle, upload
     from .v300 import choice, digest, dump, get, number, spec, val
 
     palette = {
@@ -119,10 +126,41 @@ else:
         choice("finish", "表面示意", *palette),
         number("rough", "粗糙度", 0.29, 0.15, 0.7),
     ]
+    LEGACY = "原生动画工程"
+    BUILD = "打包八机位工程"
+    EDIT = "复开并改标签"
+    CHECK = "核对交接包"
+    REPAIR = "按摘要找回"
+
+    def show(field, *modes):
+        return {**field, "visibleWhen": {"key": "mode", "value": list(modes)}}
+
     SPEC = spec(
-        "原生摄影机工程",
-        "从已生成且已核验的本版网格构建。使用最新环绕轨道或默认 84 帧。在已装 Blender 的本机保存可编辑工程。",
-        *look,
+        "原生摄影机工程 · 八机位交接",
+        "可保留原动画，或从本版环绕轨道取八个机位。交接包绑定当前修订。核对和找回仅检查文件，不启动 Blender。",
+        choice("mode", "操作", LEGACY, BUILD, EDIT, CHECK, REPAIR),
+        *(show(f, LEGACY, BUILD) for f in look),
+        show(
+            upload("archive", "本版交接包 · handoff.zip", ".zip", False)
+            | {"requiredWhenVisible": True},
+            EDIT,
+            CHECK,
+            REPAIR,
+        ),
+        show(
+            upload("backup", "备份 ZIP · 按相同内容找回", ".zip", False)
+            | {"requiredWhenVisible": True},
+            REPAIR,
+        ),
+        show(text("label", "标签正文 · 中文需随包提供字体", "FT-001"), BUILD, EDIT),
+        show(upload("font", "可选 · 标签字体", ".ttf,.otf", False), BUILD),
+        show(upload("texture", "可选 · 主表面贴图（RGB）", ".png", False), BUILD),
+        show(
+            toggle("consent", "确认模型、字体和贴图允许随源文件在内部交接"),
+            BUILD,
+            EDIT,
+            REPAIR,
+        ),
     )
 
     def base(ctx, d, track):
@@ -150,15 +188,15 @@ else:
             if (Path(__file__).parent / "v305.py").is_file()
             else {}
         )
-        return dict(
-            track=track,
-            mesh_sha256=digest(raw),
-            finish=d["finish"],
-            base=palette[d["finish"]],
-            rough=val(d["rough"], 0.15, 0.7),
-            key=light.get("key", [-3.3, -3.6, 3]),
-            power=light.get("power", 335),
-        )
+        return {
+            "track": track,
+            "mesh_sha256": digest(raw),
+            "finish": d["finish"],
+            "base": palette[d["finish"]],
+            "rough": val(d["rough"], 0.15, 0.7),
+            "key": light.get("key", [-3.3, -3.6, 3]),
+            "power": light.get("power", 335),
+        }
 
     def invoke(ctx, recipe, folder, width=1280, samples=8, render=False, export=False):
         binary = (
@@ -192,6 +230,7 @@ else:
                     "-b",
                     "--factory-startup",
                     "--disable-autoexec",
+                    "--offline-mode",
                     "-t",
                     "4",
                     "--python-exit-code",
@@ -224,6 +263,10 @@ else:
             raise ValueError("棚拍失败或超过 30 分钟，请检查 Blender 和可用资源") from e
 
     def run(ctx, d):
+        if d.get("mode", LEGACY) != LEGACY:
+            from .. import blend_takeover
+
+            return blend_takeover.run(ctx, d)
         recipe = base(ctx, d, get(ctx)["track"])
         with tempfile.TemporaryDirectory(dir=ctx.out) as tmp:
             invoke(ctx, recipe, Path(tmp), export=True)
@@ -232,4 +275,4 @@ else:
                 raise ValueError("缺失相机工程")
             scene.replace(ctx.out / scene.name)
         dump(ctx.out, "recipe.json", recipe)
-        return dict(summary="已保存原生相机、布光、材质和逐帧关键帧", data=recipe)
+        return {"summary": "已保存原生相机、布光、材质和逐帧关键帧", "data": recipe}

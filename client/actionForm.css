@@ -1,0 +1,38 @@
+.ftAdvisor .schemaForm fieldset {
+  padding: 0;
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+}
+.ftAdvisor .schemaForm .schemaBranch {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  border-left: 2px solid var(--ft-line);
+  padding-inline-start: 8px;
+  margin: 6px 0;
+}
+.ftAdvisor .schemaForm .schemaItem {
+  min-width: 0;
+  border-bottom: 1px solid var(--ft-line);
+  padding: 6px 0;
+}
+.ftAdvisor .schemaForm legend {
+  color: var(--ft-accent);
+  font-size: 12px;
+  padding-block: 5px;
+}
+.ftAdvisor .schemaForm input,
+.ftAdvisor .schemaForm select {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.ftAdvisor .schemaForm .adRow button {
+  margin: 3px 0;
+  width: auto;
+  padding: 4px 8px;
+}
+.ftAdvisor .schemaForm [role="alert"] {
+  overflow-wrap: anywhere;
+}

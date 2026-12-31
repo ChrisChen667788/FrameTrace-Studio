@@ -1,24 +1,30 @@
 """HTTP boundary. Localhost only. One server and one worker per workspace."""
 
-import io, os, json, re, subprocess, tempfile
-from pathlib import Path
+import io
+import json
+import os
+import re
+import subprocess
+import tempfile
 from contextlib import asynccontextmanager
 from hashlib import sha256
+from pathlib import Path
 from typing import Annotated
-from fastapi import FastAPI, Request, UploadFile, Form
+
+from fastapi import FastAPI, Form, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.exceptions import RequestValidationError
-from starlette.middleware.trustedhost import TrustedHostMiddleware
-from pydantic import ValidationError
 from PIL import Image
+from pydantic import ValidationError
 from pypdf import PdfReader
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .projects import Project, adjust, extract, sample, validate_change
-from .store import Store, Stale
-from . import cad, desk, film, industrial, handoff, workbench
-from .version import VERSION
+from . import cad, desk, film, handoff, industrial, workbench
 from .photo import Photos
+from .projects import Project, adjust, extract, sample, validate_change
+from .store import Stale, Store
+from .version import VERSION
 
 BASE = Path(__file__).resolve().parents[1]
 UI = BASE / "client" / "release"
@@ -61,16 +67,18 @@ def create_app(root):
             return JSONResponse({"detail": "文件过大"}, status_code=413)
         res = await call_next(req)
         if 200 <= res.status_code < 300 and req.url.path.startswith("/api/"):
-            from .egress8 import outgoing
             from starlette.concurrency import run_in_threadpool
+
+            from .egress8 import outgoing
 
             try:
                 await run_in_threadpool(outgoing, store, req)
             except (ValueError, KeyError) as e:
                 res = JSONResponse({"detail": str(e)}, status_code=403)
         res.headers["X-Content-Type-Options"] = "nosniff"
-        res.headers["Content-Security-Policy"] = (
-            "default-src 'self'; connect-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
+        res.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; connect-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
         )
         res.headers["Cache-Control"] = "no-store"
         return res
@@ -92,6 +100,16 @@ def create_app(root):
         return JSONResponse(
             {"detail": msg}, status_code=409 if isinstance(exc, Stale) else 422
         )
+
+    from . import production_lab, review_lab, score
+    from .production_plus import gateway as plus
+    from .production_workshop import gateway as workshop
+
+    production_lab.attach(app, lambda: store)
+    plus.attach(app, lambda: store)
+    workshop.attach(app, lambda: store)
+    review_lab.attach(app, lambda: store)
+    score.attach(app, lambda: store)
 
     @app.get("/api/projects")
     def index():
@@ -339,8 +357,7 @@ def create_app(root):
             }.get(name.split(".")[-1]),
         )
 
-    from . import changes8, platform_next, egress8, director
-
+    from . import changes8, director, egress8, platform_next
     from .advisor import service as advisor
 
     for ext in (

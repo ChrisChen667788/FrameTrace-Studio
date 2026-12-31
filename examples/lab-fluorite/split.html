@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    萤石分选 · 干基衡算
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #09131f;
+      color: white;
+      font-family: -apple-system, "PingFang SC", sans-serif;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+    }
+    main {
+      width: min(98vw, 150dvh);
+      max-width: 1600px;
+    }
+    figure {
+      width: 100%;
+      margin: 0;
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      position: relative;
+      background: #102037;
+    }
+    #frame {
+      position: absolute;
+      width: 1280px;
+      height: 720px;
+      transform-origin: 0 0;
+      background: #102037;
+    }
+    section {
+      position: absolute;
+      inset: 0;
+      visibility: hidden;
+    }
+    section.show {
+      visibility: visible;
+    }
+    svg {
+      position: absolute;
+      inset: 0;
+    }
+    header {
+      z-index: 2;
+      letter-spacing: 2px;
+      position: absolute;
+      top: 8px;
+      left: 50px;
+      right: 50px;
+      display: flex;
+      justify-content: space-between;
+      color: #a4bdcc;
+      font-size: 15px;
+    }
+    aside,
+    p {
+      position: absolute;
+      left: 50px;
+      right: 50px;
+      text-align: center;
+    }
+    aside {
+      top: 581px;
+      color: #74e3cf;
+      font-size: 22px;
+      font-variant-numeric: tabular-nums;
+    }
+    p {
+      margin: 0;
+      top: 626px;
+      font-size: 30px;
+      border-top: 1px solid #405570;
+      padding: 15px 0;
+    }
+    #bar {
+      position: absolute;
+      bottom: 0;
+      height: 5px;
+      width: 100%;
+      background: #5cd7c0;
+      transform-origin: 0 0;
+    }
+    nav {
+      margin: 18px 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 14px;
+    }
+    input {
+      flex: 1;
+      min-width: 50px;
+      accent-color: #6de7cd;
+    }
+    button,
+    a {
+      border-radius: 6px;
+      color: #bceef3;
+      border: 1px solid #42606b;
+      background: #16293a;
+      padding: 8px 12px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    @media (max-width: 560px) {
+      nav {
+        gap: 5px;
+      }
+      a {
+        font-size: 12px;
+      }
+    }
+    section:first-of-type aside,
+    section:last-of-type aside {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      top: 351px;
+    }
+    section:first-of-type aside {
+      top: 457px;
+    }
+    aside div {
+      text-align: left;
+      background: #1c344d;
+      padding: 18px 26px;
+      border-top: 2px solid #5ecfbf;
+    }
+    aside b {
+      display: block;
+      font-weight: 500;
+      color: #fff;
+      font-size: 29px;
+    }
+    aside em {
+      display: block;
+      font-size: 17px;
+      font-style: normal;
+      color: #bdd3ea;
+      letter-spacing: 1px;
+      margin-bottom: 7px;
+    }
+    aside label {
+      color: #abc1d7;
+      font-size: 17px;
+      grid-column: 1/-1;
+    }
+  </style>
+  <main>
+    <figure>
+      <div id="frame">
+        <header>
+          <span>镜证　/　萤石分选　·　稳态两产品示例</span
+          ><span id="step"></span>
+        </header>
+        {{PAGES}}
+        <div id="bar"></div>
+      </div>
+    </figure>
+    <nav>
+      <button id="play">播放</button
+      ><input
+        type="range"
+        aria-label="播放进度"
+        min="0"
+        max="24"
+        value="0"
+        step=".01"
+      /><output>00 / 24</output><a href="captions/captions.srt" download>字幕</a
+      ><a href="sources.json">溯源</a>
+    </nav>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      cards = [...document.querySelectorAll("section")],
+      slider = $("input");
+    const resize = () =>
+      ($("#frame").style.transform =
+        "scale(" + $("figure").clientWidth / 1280 + ")");
+    window.onresize = resize;
+    resize();
+    let active = false,
+      t = 0,
+      stamp;
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    function paint(value) {
+      t = value;
+      let idx = Math.min(3, Math.floor(t / 6)),
+        u = t - idx * 6;
+      cards.forEach((card, i) => {
+        card.classList.toggle("show", idx === i);
+        if (i !== idx) return;
+        const svg = card.querySelector("svg");
+        svg.pauseAnimations();
+        svg.setCurrentTime(u);
+        const k = 1 - Math.pow(1 - clamp(u * 1.8), 3);
+        const p = card.querySelector("p");
+        p.style.opacity = clamp((u - 0.2) * 6) * clamp((5.8 - u) * 6);
+        card.querySelectorAll("aside div").forEach((el, j) => {
+          const fade = 1 - Math.pow(1 - clamp((u - 0.85 - j * 0.24) * 1.8), 3);
+          el.style.opacity = fade;
+          el.style.transform = "translateY(" + (1 - fade) * 16 + "px)";
+        });
+        card.style.transform = "translateY(" + (1 - k) * 13 + "px)";
+        card.style.opacity = Math.min(
+          0.55 + 0.45 * k,
+          0.55 + 0.45 * clamp((6 - u) * 5),
+        );
+      });
+      $("#step").textContent = "教学数据  /  0" + (idx + 1) + " — 04";
+      $("#bar").style.transform = "scaleX(" + t / 24 + ")";
+      $("output").textContent =
+        String(Math.floor(t)).padStart(2, "0") + " / 24";
+      slider.value = t;
+    }
+    function tick(ms) {
+      if (!active) return;
+      paint(Math.min(24, (ms - stamp) / 1000));
+      if (t >= 24) {
+        stopFilm();
+        return;
+      }
+      requestAnimationFrame(tick);
+    }
+    function stopFilm() {
+      active = false;
+      $("#play").textContent = "播放";
+    }
+    $("#play").onclick = () => {
+      if (active) return stopFilm();
+      if (t >= 24) t = 0;
+      active = true;
+      stamp = performance.now() - t * 1000;
+      $("#play").textContent = "暂停";
+      requestAnimationFrame(tick);
+    };
+    slider.oninput = () => {
+      stopFilm();
+      paint(+slider.value);
+    };
+    paint(0);
+  </script>
+</html>

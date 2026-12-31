@@ -1,3 +1,12 @@
+import { DockSurface } from "./Dock";
+import { DockPanel } from "./PanelGroups";
+import {
+  forgetSession,
+  preference,
+  remember,
+  requestedRun,
+  targetRun,
+} from "./NavigationStorage";
 import Timeline8 from "./Timeline8";
 import Measure8 from "./Measure8";
 import Folder8 from "./Folder8";
@@ -43,6 +52,14 @@ import {
   FileText,
   ChevronDown,
 } from "lucide-react";
+import {
+  confirmation,
+  freshInputs,
+  encodeDraft,
+  decodeDraft,
+  mayCache,
+  storeDraft,
+} from "./WorkshopDraft";
 import "./workshop.css";
 type Field = {
   key: string;
@@ -52,12 +69,15 @@ type Field = {
   help?: string;
   options?: any[];
   required?: boolean;
+  requiredWhenVisible?: boolean;
   min?: number;
   max?: number;
   step?: number;
   accept?: string;
   from_op?: string;
   from_key?: string;
+  hiddenWhen?: { key: string; value: string };
+  visibleWhen?: { key: string; value: string | string[] };
 };
 type Tool = {
   id: string;
@@ -239,14 +259,17 @@ function Editor({ f, x, set }: { f: Field; x: any; set: (v: any) => void }) {
           checked={!!x}
           onChange={(e) => set(e.target.checked)}
         />
-        {f.label}
+        <span>
+          {f.label}
+          {confirmation(f) && <small className="wsConfirm">本次确认</small>}
+        </span>
       </label>
     );
   return (
     <label className="wsfield">
       <span>
         {f.label}
-        {f.type === "file" && f.required && (
+        {f.type === "file" && (f.required || f.requiredWhenVisible) && (
           <small className="wsRequired">必选</small>
         )}
       </span>
@@ -334,6 +357,7 @@ function Output({
   useEffect(() => {
     if (table.current) table.current.scrollTop = 0;
   }, [page, needle, sort]);
+  const internal = run.op === "v301" && r.data?.internal_only === true;
   const items: any[] = run.files || [];
   const src = (name: string) =>
     "/api/" + base(p) + "/runs/" + run.rid + "/" + encodeURIComponent(name);
@@ -505,7 +529,18 @@ function Output({
       )}
       {items.length > 0 && (
         <>
-          <Audience value={audience} set={target} />
+          {internal ? (
+            <div className="wsNative" role="note">
+              <FolderOutput aria-hidden="true" />
+              <span>仅限内部交接</span>
+              <small>
+                已核对 {r.data.verified_members} / {r.data.required_members} 件
+                {r.data.reopened && " · Blender " + r.data.blender}
+              </small>
+            </div>
+          ) : (
+            <Audience value={audience} set={target} />
+          )}
           {blocked && (
             <p className="wserr" role="alert">
               {blocked}
@@ -514,7 +549,11 @@ function Output({
           <div className="wsfiles">
             {items.map((f) => (
               <a
-                href={src(f.name) + "?download=true&audience=" + audience}
+                href={
+                  src(f.name) +
+                  "?download=true&audience=" +
+                  (internal ? "internal" : audience)
+                }
                 onClick={(e) => downloadChecked(e, reason)}
                 download={f.name}
                 key={f.name}
@@ -710,9 +749,20 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
     );
   const cache = "ws86." + p.pid + "." + p.v + "." + tool.id;
   const changed = useRef(false);
+  const [corrupt, setCorrupt] = useState(false);
+  const [storageWarning, setStorageWarning] = useState(false);
+  const [skipDraft, bypass] = useState(false);
+  const draftKey = skipDraft ? cache + ".repair" : cache;
+  const eligible = mayCache(tool.id);
   const discard = () => {
     changed.current = false;
-    sessionStorage.removeItem(cache);
+    setStorageWarning(false);
+    if (eligible)
+      try {
+        sessionStorage.removeItem(draftKey);
+      } catch {
+        setStorageWarning(true);
+      }
   };
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
@@ -727,47 +777,44 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
       fail("");
     }
     setUndo(undefined);
-    if (note && !note.includes("空间不足")) say("");
-    saveDraft({ ...inputs, [key]: v });
+    const revoked =
+      tool.fields.some((f) => confirmation(f) && inputs[f.key] === true) &&
+      !tool.fields.some((f) => f.key === key && confirmation(f));
+    say(revoked ? "内容已变更，请重新核对本次确认项。" : "");
+    saveDraft({ ...inputs, [key]: v }, key);
   };
-  const saveDraft = (next: Dict) => {
-    edit(next);
+  const saveDraft = (next: Dict, key?: string) => {
+    const clean = freshInputs(tool.fields, next, key);
+    edit(clean);
     changed.current = true;
-    if (!/^(n00[123]|n08[19]|n09[012]|v50[0-9]|x5|x601)/.test(tool.id)) {
-      try {
-        sessionStorage.setItem(
-          cache,
-          JSON.stringify(
-            Object.fromEntries(
-              tool.fields
-                .filter((f) => f.type !== "file")
-                .map((f) => [f.key, next[f.key]]),
-            ),
-          ),
-        );
-      } catch {
-        say("浏览器空间不足，当前草稿仅在本页保留");
-      }
-    }
+    if (eligible)
+      setStorageWarning(!storeDraft(draftKey, encodeDraft(tool.fields, clean)));
   };
   const refresh = () => api(prefix + "/history?op=" + tool.id);
   const result = (id: string) => api(prefix + "/runs/" + id);
   useEffect(() => {
     let active = true;
     setUnavailable(false);
+    setCorrupt(false);
+    setStorageWarning(false);
     init(false);
     fail("");
     (async () => {
       const a = reset();
       const h = await refresh();
+      if (!active) return;
       let linked = false;
       const dependencies = new Map<string, Dict>();
       for (const f of tool.fields) {
         if (!f.from_op || !f.from_key) continue;
         if (!dependencies.has(f.from_op)) {
           const prior = await api(prefix + "/history?op=" + f.from_op);
-          if (prior.length)
-            dependencies.set(f.from_op, (await result(prior[0].rid)).result);
+          if (!active) return;
+          dependencies.set(
+            f.from_op,
+            prior.length ? (await result(prior[0].rid)).result : {},
+          );
+          if (!active) return;
         }
         const x = f.from_key
           .split(".")
@@ -777,28 +824,55 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
           linked = true;
         }
       }
-      const desired = sessionStorage["ft.run." + p.pid];
-      const item = h.find((x: Dict) => x.rid === desired) || h[0];
+      const { rid: desired, available } = requestedRun(p.pid);
+      if (!available) setStorageWarning(true);
+      const targeted = h.find((x: Dict) => x.rid === desired);
+      const item = desired ? targeted : h[0];
       const recent = item ? await result(item.rid) : undefined;
-      if (active) sessionStorage.removeItem("ft.run." + p.pid);
+      if (active && desired && !targetRun(p.pid, null))
+        setStorageWarning(true);
       if (active) {
         list(h);
         const crossKey = "ft.approval." + p.pid + "." + p.v;
-        const selection =
-          tool.id === "x601" ? sessionStorage.getItem(crossKey) : null;
+        let selection: string | null = null;
+        if (tool.id === "x601") {
+          try {
+            selection = sessionStorage.getItem(crossKey);
+          } catch {
+            setStorageWarning(true);
+          }
+        }
         if (selection) {
-          sessionStorage.removeItem(crossKey);
+          if (!forgetSession(crossKey))
+            throw Error("无法清除核验关联，已暂停读取。请恢复存储后重试。");
           const picked = JSON.parse(selection);
           a.build = picked.build;
           a.gate = picked.gate;
           linked = true;
         }
-        const draft = selection ? null : sessionStorage.getItem(cache);
-        changed.current = !!draft;
-        edit(draft ? { ...a, ...JSON.parse(draft) } : a);
+        let draft: string | null = null;
+        let inputsFromDraft: Dict = {};
+        if (!selection && eligible) {
+          try {
+            draft = sessionStorage.getItem(draftKey);
+          } catch {
+            setStorageWarning(true);
+          }
+          if (draft !== null) {
+            try {
+              inputsFromDraft = decodeDraft(tool.fields, draft);
+            } catch {
+              setCorrupt(true);
+              return;
+            }
+          }
+        }
+        changed.current = draft !== null;
+        edit(freshInputs(tool.fields, { ...a, ...inputsFromDraft }));
         init(true);
         show(recent);
-        if (draft) say("已恢复本窗口草稿，附件请重新选择。");
+        if (desired && !targeted) fail("指定结果不在当前记录中，请手动选择。");
+        if (draft !== null) say("已恢复本窗口草稿，附件和确认项请重新核对。");
         else if (linked) say("已带入本修订的前置结果，请复核。");
       }
     })().catch((e) => {
@@ -810,7 +884,7 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
     return () => {
       active = false;
     };
-  }, [tool.id, p.pid, p.v, reload]);
+  }, [tool.id, p.pid, p.v, reload, skipDraft]);
   function restore() {
     if (!r) return;
     setUndo(inputs);
@@ -842,11 +916,13 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
       const form = new FormData();
       const d: Dict = {};
       for (const f of tool.fields) {
+        if (hiddenByMode(f)) continue;
         invalid = f.key;
         const x = inputs[f.key];
         if (f.type === "file") {
           if (x) form.append(f.key, x);
-          else if (f.required) throw Error("请选择文件 · " + f.label);
+          else if (f.required || f.requiredWhenVisible)
+            throw Error("请选择文件 · " + f.label);
           continue;
         }
         if (f.type === "json" && typeof x === "string") {
@@ -867,6 +943,7 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
       discard();
       setUndo(undefined);
       show(receipt);
+      edit(freshInputs(tool.fields, inputs));
       move("result");
       say("结果已保存至 R" + p.v);
       try {
@@ -891,8 +968,18 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
     }
   }
   const off = running || locked || dirty;
+  function hiddenByMode(f: Field) {
+    if (f.visibleWhen) {
+      const { key, value } = f.visibleWhen;
+      const options = Array.isArray(value) ? value : [value];
+      if (!options.includes(inputs[key])) return true;
+    }
+    return f.hiddenWhen && inputs[f.hiddenWhen.key] === f.hiddenWhen.value;
+  }
   const fields = tool.fields.filter(
-    (f) => !(["v513", "v514"].includes(tool.id) && f.key === "events"),
+    (f) =>
+      !hiddenByMode(f) &&
+      !(["v513", "v514"].includes(tool.id) && f.key === "events"),
   );
   const changes = ready
     ? fields.filter((f) => {
@@ -918,7 +1005,7 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
   }
   return (
     <div
-      className="wswork"
+      className={storageWarning ? "wswork wsNoStorage" : "wswork"}
       onScroll={(e) => {
         if (!jump.current?.offsetHeight || !output.current) return;
         const enough =
@@ -943,8 +1030,11 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
           <FolderOutput />
           工作成果{history.length ? " · " + history.length : ""}
         </button>
+        {storageWarning && (
+          <p role="alert">无法保存草稿，离开前请复制重要输入。</p>
+        )}
       </div>
-      <form
+      <DockPanel title="配置参数"><form
         ref={formRef}
         onSubmit={run}
         aria-busy={running}
@@ -980,7 +1070,34 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
           {tool.fields.some((f) => f.type === "file") && (
             <small>每件最多 40 MiB · 合计最多 96 MiB</small>
           )}
-          {unavailable ? (
+          {corrupt ? (
+            <div className="wsRecover" role="alert">
+              <p>
+                草稿格式与当前工具不兼容，已暂停载入。原稿保留在本窗口，重试不会提交任务。
+              </p>
+              <button type="button" onClick={() => retry((n) => n + 1)}>
+                <RefreshCcw />
+                重新读取
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (skipDraft) {
+                    try {
+                      sessionStorage.removeItem(draftKey);
+                    } catch {
+                      setStorageWarning(true);
+                      return;
+                    }
+                    retry((n) => n + 1);
+                  } else bypass(true);
+                }}
+              >
+                <RotateCcw />
+                {skipDraft ? "重置损坏的临时副本" : "保留原稿，使用初始参数"}
+              </button>
+            </div>
+          ) : unavailable ? (
             <div className="wsRecover">
               <p>
                 前置结果或历史记录暂时无法读取。为避免默认值覆盖草稿，请重试。
@@ -992,6 +1109,11 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
             </div>
           ) : (
             !ready && <p role="status">正在读取参数和历史成果…</p>
+          )}
+          {ready && skipDraft && (
+            <p className="wsDraftNotice" role="status">
+              正在使用独立副本。原草稿未改动，重新进入可继续使用副本。
+            </p>
           )}
           {ready && !!fields.length && (
             <div className="wsCompare">
@@ -1106,6 +1228,11 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
           </div>
         )}
         <div className="wsgo">
+          {storageWarning && (
+            <p className="wserr wsDraftNotice" role="alert">
+              浏览器无法保存草稿。请先复制重要输入，离开本页可能丢失修改。
+            </p>
+          )}
           {(error || note || dirty || locked) && (
             <p role="status" className={error ? "wserr" : ""}>
               {error ||
@@ -1125,8 +1252,8 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
             {running ? "本机处理中…" : "执行并保存结果"}
           </button>
         </div>
-      </form>
-      <div
+      </form></DockPanel>
+      <DockPanel title="工作成果"><div
         className="wsout"
         ref={output}
         aria-busy={reading}
@@ -1149,6 +1276,7 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
                 setReading(true);
                 try {
                   show(await result(e.target.value));
+                  fail("");
                   move("result");
                 } catch (e: any) {
                   fail(e.message);
@@ -1157,7 +1285,11 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
                 }
               }}
             >
-              {!history.length && <option>暂无记录</option>}
+              {!r && (
+                <option value="" disabled>
+                  {history.length ? "请选择历史记录" : "暂无记录"}
+                </option>
+              )}
               {history.map((h) => (
                 <option value={h.rid} key={h.rid}>
                   #{h.seq}　{h.summary.slice(0, 19)}
@@ -1175,7 +1307,7 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
             onRun={async (rid) => {
               try {
                 if (tool.id !== "n046") {
-                  sessionStorage["ft.run." + p.pid] = rid;
+                  targetRun(p.pid, rid);
                   props.choose("n046");
                 } else {
                   show(await result(rid));
@@ -1221,7 +1353,7 @@ function Work(props: Props & { tool: Tool; choose: (s: string) => void }) {
             <p>执行后在这里核对明细、预览和下载文件。新结果单独保存。</p>
           </div>
         )}
-      </div>
+      </div></DockPanel>
     </div>
   );
 }
@@ -1315,7 +1447,7 @@ export default function Workshop(props: Props) {
         }
         const order = [
           location.hash.slice(1),
-          localStorage["ws." + p.data.kind],
+          preference(`ws.${p.data.kind}`),
           p.data.kind === "cad" ? "v200" : "v400",
         ];
         select(
@@ -1349,9 +1481,9 @@ export default function Workshop(props: Props) {
   const choose = (id: string) => {
     if (tools.some((a) => allowed(a) && a.id === id)) {
       select(id);
-      localStorage["ws." + p.data.kind] = id;
       search("");
       fail("");
+      remember(`ws.${p.data.kind}`, id);
     } else fail("该操作不适用于当前工程。");
   };
   const available = tools.filter(allowed);
@@ -1405,6 +1537,7 @@ export default function Workshop(props: Props) {
     buttons[next]?.focus();
   };
   return (
+    <DockSurface name="workspace" title="工坊面板" scope={"workshop." + p.data.kind} groupClass="ws wswork">
     <div className="ws">
       <div
         className="wstabs"
@@ -1434,7 +1567,7 @@ export default function Workshop(props: Props) {
         })}
       </div>
       <div className="wsbody">
-        <div className="wsnav">
+        <DockPanel title="工坊工具库"><div className="wsnav">
           <div className="wsSearch">
             <label>
               <Search />
@@ -1503,13 +1636,19 @@ export default function Workshop(props: Props) {
               </div>
             )}
           </div>
-        </div>
+        </div></DockPanel>
         {error ? (
           <div className="missing">{error}</div>
         ) : (
-          <Work {...props} key={k} tool={t} choose={choose} />
+          <Work
+            {...props}
+            key={p.pid + "." + p.v + "." + k}
+            tool={t}
+            choose={choose}
+          />
         )}
       </div>
     </div>
+    </DockSurface>
   );
 }

@@ -1,0 +1,31 @@
+.ftDirector .draftBackup .draftSource[hidden] {
+  display: none;
+}
+.ftDirector .draftBackup {
+  margin-top: 10px;
+}
+.ftDirector .draftBackup summary {
+  min-height: 36px;
+}
+.ftDirector .draftButtons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.ftDirector .draftButtons button {
+  white-space: normal;
+}
+.ftDirector .draftReview {
+  padding: 10px 12px;
+  border-left: 2px solid var(--ft-warn);
+  background: var(--ft-soft);
+}
+.ftDirector .draftReview small {
+  margin-top: 6px;
+}
+@media (pointer: coarse) {
+  .ftDirector .draftBackup :is(button, summary) {
+    min-height: 44px;
+  }
+}

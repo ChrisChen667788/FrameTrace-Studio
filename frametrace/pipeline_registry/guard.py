@@ -8,6 +8,7 @@ import math
 import re
 import unicodedata
 import zipfile
+import zlib
 from hashlib import sha256
 
 MAX_BODY = 2 * 1024 * 1024
@@ -21,6 +22,18 @@ KEYS = frozenset(
         "cookie",
         "setcookie",
         "token",
+        "credentials",
+        "credential",
+        "pwd",
+        "passcode",
+        "accesskey",
+        "accesskeyid",
+        "accesskeysecret",
+        "sessiontoken",
+        "proxyauthorization",
+        "授权令牌",
+        "凭据",
+        "私钥",
         "privatekey",
         "bearer",
         "secret",
@@ -39,14 +52,57 @@ KEYS = frozenset(
         "constructor",
     ]
 )
-# Keep failure paths bounded even on large, unbroken ASCII paragraphs.
-SECRETS = re.compile(
-    rb"(?i)-----BEGIN [a-z ]{0,20}PRIVATE KEY|(?:bearer|basic)\s+\S{5,}|sk-[a-z0-9_-]{12,}|"
-    rb"(?:AKLT|AKIA|ghp_|github_pat_)[a-z0-9_-]{12,}|"
-    rb"(?:api[-_ ]?key|authorization|password|client_secret|secret|private_key|token|cookie)"
-    rb"""["']?\s*[:=]\s*["']?\S+|https?://[^/\s]{1,255}@|"""
-    rb"(?i:[?&](?:signature|sig|x-amz-signature|x-goog-signature)=)"
-)
+
+
+# Each rule has one mandatory literal and a bounded or linear suffix. bytes.find
+# skips long ordinary text in C. Build the actual regex from the same literal
+# so adding a rule cannot accidentally bypass the prefilter.
+def _rules():
+    assignment = rb"""["']?\s*[:=]\s*["']?\S+"""
+    for key in (
+        "authorization",
+        "password",
+        "passphrase",
+        "pwd",
+        "passcode",
+        "secret",
+        "token",
+        "cookie",
+        "私钥",
+        "口令",
+        "密码",
+        "密钥",
+        "访问令牌",
+        "授权令牌",
+        "凭据",
+    ):
+        yield key.encode(), assignment
+    for key in (b"api", b"private"):
+        yield key, rb"[-_ ]?key" + assignment
+    yield b"client", rb"[-_ ]?secret" + assignment
+    yield b"access", rb"[-_ ]?key(?:[-_ ]?(?:id|secret))?" + assignment
+    yield b"-----begin ", rb"[a-z ]{0,20}private key"
+    for key in (b"bearer", b"basic"):
+        yield key, rb"\s+\S{5,}"
+    for key in (b"sk-", b"aklt", b"akia", b"ghp_", b"github_pat_"):
+        yield key, rb"[a-z0-9_-]{12,}"
+    yield b"http", rb"s?://[^/\s]{1,255}@"
+    for mark in (b"?", b"&"):
+        yield mark, rb"(?:signature|sig|x-amz-signature|x-goog-signature)="
+
+
+SECRET_RULES = [(key, re.compile(re.escape(key) + suffix)) for key, suffix in _rules()]
+INVISIBLE = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]")
+
+
+def scan_text(raw):
+    if not raw.isascii():
+        text = unicodedata.normalize("NFKC", raw.decode())
+        raw = INVISIBLE.sub("", text).encode()
+    text = raw.lower().replace(b'\\"', b'"')
+    for literal, rule in SECRET_RULES:
+        if literal in text:
+            need(not rule.search(text), "含疑似凭据，请移除后重试")
 
 
 def need(ok, message):
@@ -62,8 +118,8 @@ def unique(pairs):
     return result
 
 
-def read_json(raw: bytes):
-    need(isinstance(raw, bytes) and len(raw) <= MAX_BODY, "配置文件过大")
+def read_json(raw: bytes, *, limit=MAX_BODY):
+    need(isinstance(raw, bytes) and len(raw) <= limit, "配置文件过大")
     try:
         return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique)
     except (UnicodeError, json.JSONDecodeError, RecursionError):
@@ -108,9 +164,11 @@ def clean(data, limit=MAX_BODY):
                     type(k) is str and len(k) <= 120 and not k.startswith("__"),
                     "非法字段",
                 )
-                canonical = re.sub(r"[\W_]+", "", normalized(k))
+                key = INVISIBLE.sub("", normalized(k))
+                canonical = re.sub(r"[\W_]+", "", key)
                 need(
                     canonical
+                    and not key.startswith("__")
                     and canonical not in KEYS
                     and not canonical.endswith(
                         (
@@ -119,6 +177,10 @@ def clean(data, limit=MAX_BODY):
                             "accesstoken",
                             "privatekey",
                             "clientsecret",
+                            "refreshtoken",
+                            "sessiontoken",
+                            "authorization",
+                            "accesskeysecret",
                         )
                     ),
                     "请移除凭据或受限字段",
@@ -140,10 +202,7 @@ def clean(data, limit=MAX_BODY):
     visit(data, 0)
     raw = encoded(data)
     need(len(raw) <= limit, "工作单超出容量")
-    test = (
-        raw if raw.isascii() else unicodedata.normalize("NFKC", raw.decode()).encode()
-    )
-    need(not SECRETS.search(test), "含疑似凭据，请移除后重试")
+    scan_text(raw)
     return data
 
 
@@ -168,6 +227,7 @@ def inspect_material(data, attachments=()):
         need(
             name
             and len(name) <= 200
+            and name.isprintable()
             and not (
                 name.startswith("/")
                 or "\\" in name
@@ -184,8 +244,24 @@ def inspect_material(data, attachments=()):
         if suffix == "zip":
             with zipfile.ZipFile(io.BytesIO(raw)) as z:
                 need(len(z.infolist()) <= 100, "压缩包文件过多")
+                need(not z.comment, "请先移除压缩包注释")
+                names = set()
                 for item in z.infolist():
+                    key = normalized(item.filename)
+                    need(
+                        key not in names
+                        and not item.comment
+                        and item.orig_filename == item.filename,
+                        "压缩包成员有重名、注释或非法文件名",
+                    )
+                    names.add(key)
+                    need(
+                        (item.external_attr >> 16) & 0o170000 != 0o120000,
+                        "请移除压缩包中的链接",
+                    )
                     if item.is_dir():
+                        need(item.file_size == 0, "目录不能包含文件内容")
+                        clean(item.filename, 2048)
                         continue
                     need(
                         item.file_size <= MAX_BODY and not item.flag_bits & 1,
@@ -202,15 +278,17 @@ def inspect_material(data, attachments=()):
             if suffix == "json":
                 clean(read_json(raw))
             else:
-                text = unicodedata.normalize("NFKC", raw.decode("utf-8-sig"))
-                need(
-                    "\0" not in text and not SECRETS.search(text.encode()),
-                    "请移除附件中的凭据",
-                )
+                text = raw.decode("utf-8-sig")
+                need("\0" not in text, "文本附件包含非法字符")
+                scan_text(raw)
                 if suffix == "jsonl":
                     for line in raw.splitlines():
                         if line.strip():
                             clean(read_json(line))
+                elif suffix == "log":
+                    for line in text.splitlines():
+                        if line.lstrip().startswith("{"):
+                            clean(read_json(line.encode()))
             files.append(
                 {"name": name, "bytes": len(raw), "sha256": sha256(raw).hexdigest()}
             )
@@ -220,6 +298,7 @@ def inspect_material(data, attachments=()):
             check_file(name, raw, 0)
     except (
         zipfile.BadZipFile,
+        zlib.error,
         UnicodeError,
         RuntimeError,
         EOFError,

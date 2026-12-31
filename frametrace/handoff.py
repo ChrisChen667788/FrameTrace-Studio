@@ -1,22 +1,23 @@
 """Local review records, restricted hand-off copies and exchange routes."""
 
+import json
+import shutil
 from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Literal
 from uuid import uuid4
-import json, shutil
 
-from fastapi import UploadFile, Form
-from fastapi.responses import Response, FileResponse
+from fastapi import Form, UploadFile
+from fastapi.responses import FileResponse, Response
 from pydantic import Field
 
+from . import handoff_course as lessons
+from . import handoff_io as intake
+from .handoff_io import sha
+from .package import digest
 from .projects import Project, Record, check
 from .store import Stale
-from .package import digest
-from . import handoff_io as intake
-from . import handoff_course as lessons
-from .handoff_io import sha
 
 
 class Issue(Record):
@@ -70,6 +71,7 @@ def download(content, name, mime, extra=None):
         content,
         media_type=mime,
         headers={
+            "Cache-Control": "private, no-store",
             "Content-Disposition": f'attachment; filename="{name}"',
             **(extra or {}),
         },
@@ -340,40 +342,76 @@ class Dossier:
             {**review.model_dump(mode="json"), "evidence_id": self.evidence_id},
         )
 
-    def image(self):
+    def authorize(self, name, audience, hashes):
+        """Recheck every response against the current rights ledger, including raw parents."""
+        from .egress8 import inspect, keys, schema
+
+        if audience not in ("internal", "external"):
+            raise ValueError("受众须为 internal 或 external")
+        sources = keys(self.p) | set(hashes)
+        if self.artifact:
+            sources.add(self.artifact)
+        if self.link:
+            sources.add(self.link["original"])
+        if self.db.execute(
+            "select 1 from sqlite_master where type='table' and name='art_sources'"
+        ).fetchone():
+            edges = {}
+            for image, origin in self.db.execute(
+                "select asset,source from art_sources where pid=?", (self.pid,)
+            ):
+                edges.setdefault(image, set()).add(origin)
+            pending = list(sources)
+            while pending:
+                new = edges.get(pending.pop(), set()) - sources
+                pending.extend(new)
+                sources.update(new)
+        schema(self.db)
+        issues = inspect(self.db, sources, [], audience == "external")
+        if issues:
+            label = "外部" if audience == "external" else "内部"
+            raise ValueError(
+                f"{name} · {label}受众不可下载 · {issues[:4]}。请核实原件及派生件授权，或更换素材重建。"
+            )
+        return sources
+
+    def image(self, audience="internal", *, display=False):
         self.require()
         if self.movie:
             label = "poster.jpg"
             index = self.root / "sha256.json"
-            if not index.is_file():
+            if not index.is_file() or index.is_symlink():
                 raise ValueError("缺少版本指纹表")
-            self.verify(label, json.loads(index.read_bytes()).get(label))
+            expected = json.loads(index.read_bytes()).get(label)
+            self.verify(label, expected)
         else:
             label = "studio.png"
             photo = self.root / "photo.json"
-            if not photo.is_file():
+            if not photo.is_file() or photo.is_symlink():
                 raise ValueError("请先完成本版棚拍")
             provenance = json.loads(photo.read_bytes())
             if provenance["mesh_sha256"] != self.report["sha256"]["model.glb"]:
                 raise ValueError("照片和网格不能对应")
-            self.verify(label, provenance["png_sha256"])
-        return intake.proxy((self.root / label).read_bytes())
+            expected = provenance["png_sha256"]
+            self.verify(label, expected)
+        original = (self.root / label).read_bytes()
+        if sha(original) != expected:
+            raise ValueError("图片在读取过程中发生变化")
+        buf = intake.proxy(original)
+        hashes = {expected, sha(buf)}
+        if not self.movie:
+            hashes.add(provenance["mesh_sha256"])
+        sources = self.authorize(
+            "display.png" if display else "preview.png", audience, hashes
+        )
+        return (buf, sources) if display else buf
 
     def export(self, preview, audience="internal"):
         if self.block or not self.review or self.review["id"] != preview.review_id:
             raise Stale("请完成当版有效的本地自检")
-        buf = self.image()
+        buf, sources = self.image(audience, display=True)
         if sha(buf) != preview.image:
             raise Stale("预览图已变化，请重新核对")
-        from .egress8 import schema, keys, inspect
-
-        sources = keys(self.p)
-        sources.add(sha(buf))
-        if audience not in ("internal", "external") or inspect(
-            self.db, sources, [], audience == "external"
-        ):
-            raise ValueError("本次展示授权不完整或已经失效")
-        schema(self.db)
         self.db.execute(
             "insert into outbound8(pid,v,object,audience,status,hashes) values(?,?,?,?,?,?)",
             (
@@ -388,15 +426,27 @@ class Dossier:
         self.append("display", {"review_id": preview.review_id, "image": preview.image})
         return download(buf, "display.png", "image/png")
 
-    def course(self):
+    def course(self, audience="internal"):
         self.require(movie=True)
         manifest = self.root / "sha256.json"
         if not manifest.is_file():
             raise ValueError("缺少校验清单")
-        self.verify(
-            "captions.srt", json.loads(manifest.read_bytes()).get("captions.srt")
+        if audience != "internal":
+            raise ValueError("course.zip 仅供内部复课，外部受众请另行制作已授权副本")
+        if manifest.is_symlink():
+            raise ValueError("清单不能为链接")
+        caption = json.loads(manifest.read_bytes()).get("captions.srt")
+        self.verify("captions.srt", caption)
+        files = lessons.lesson(self.p, self.report, self.root, caption_sha256=caption)
+        if sha(files["movie.mp4"]) != self.artifact:
+            raise ValueError("打包期间影片已改变")
+        raw, key = lessons.archive(files)
+        self.authorize(
+            "course.zip",
+            audience,
+            {caption, key, sha(raw), *(sha(b) for b in files.values())},
         )
-        return lessons.archive(lessons.lesson(self.p, self.report, self.root))
+        return raw, key
 
     def receipt(self):
         self.require()
@@ -490,11 +540,16 @@ def mount(app, get_store):
             return record.append("revoke", {"review_id": ident})
 
     @app.get(path + "/preview")
-    def preview(pid: str, v: int):
+    def preview(pid: str, v: int, audience: str = "internal"):
         with dossier(pid, v) as record:
-            buf = record.image()
+            buf = record.image(audience)
             return Response(
-                buf, media_type="image/png", headers={"X-Image-SHA256": sha(buf)}
+                buf,
+                media_type="image/png",
+                headers={
+                    "X-Image-SHA256": sha(buf),
+                    "Cache-Control": "private, no-store",
+                },
             )
 
     @app.post(path + "/preview")
@@ -503,9 +558,9 @@ def mount(app, get_store):
             return record.export(body, audience)
 
     @app.get(path + "/course.zip")
-    def course(pid: str, v: int):
+    def course(pid: str, v: int, audience: str = "internal"):
         with dossier(pid, v) as record:
-            blob, key = record.course()
+            blob, key = record.course(audience)
             return download(
                 blob, "course.zip", "application/zip", {"X-Manifest-SHA256": key}
             )
@@ -530,6 +585,7 @@ def mount(app, get_store):
         with dossier(pid, v) as record:
             record.require(movie=True)
             html = lessons.worksheet(audience, record.p, record.questions.values())
+            record.authorize(audience + ".html", "internal", {sha(html)})
             return download(html, audience + ".html", "text/html")
 
     @app.get(path + "/receipt.json")
@@ -538,4 +594,5 @@ def mount(app, get_store):
             blob = json.dumps(record.receipt(), ensure_ascii=False, indent=2).encode(
                 "utf-8"
             )
+            record.authorize("receipt.json", "internal", {sha(blob)})
             return download(blob, "receipt.json", "application/json")

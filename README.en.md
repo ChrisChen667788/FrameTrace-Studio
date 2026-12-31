@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/actions/workflows/ci.yml"><img alt="Studio checks" src="https://github.com/ChrisChen667788/FrameTrace-Studio/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-67dbc7?style=flat"></a>
-  <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases"><img alt="Source preview 8.6.0 RC2" src="https://img.shields.io/badge/source_preview-8.6.0_rc.2-8dcaff"></a>
+  <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases"><img alt="Source preview 8.6.0 RC3" src="https://img.shields.io/badge/source_preview-8.6.0_rc.3-8dcaff"></a>
 </p>
 
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong>　 /　<a href="#run-locally">Run locally</a> · <a href="docs/showcase.md">Screens</a> · <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases/download/v8.6.0-rc.2/FrameTrace-heat-exchanger.mp4">24 s sample</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
@@ -13,6 +13,18 @@
 **Inspect a part, explain a process, and revise a shot without losing its source.**
 
 FrameTrace is a local-first technical visualization agent for engineers and technical storytellers. Review a dimensioned flange, edit a heat-exchanger explainer or compare three illustrations against the same brief. The interface and example scripts are in Chinese.
+
+## Industrial walkthrough
+
+[Desktop gallery](docs/gallery.md) · [Local workshop](docs/production-workshop/README.md) · [Verification scope](docs/batch-review.md)
+
+[![Procedural wet grinding in Blender, full-resolution still](assets/studio/wet-mill-4k.jpg)](docs/gallery.md)
+
+Try water recovery in workshop 421 or prepare a local Blender preview in 477. Explore 450 example tasks across three catalogues, with separate media, sources and review records. The mill uses planar contacts and a one-way shallow-water model. Its output is illustrative.
+
+| Inspect the flange | Explain counterflow |
+| --- | --- |
+| ![CAD](assets/studio/workbench-orbit.gif) | ![Counterflow](assets/studio/counterflow.gif) |
 
 ## Run locally
 

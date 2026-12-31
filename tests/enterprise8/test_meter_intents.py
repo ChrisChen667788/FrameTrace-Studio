@@ -381,6 +381,9 @@ def test_art_batch_three_concurrent_receipts_and_dual_review(store):
         meter.reconcile(db, PID, 1, original)
         with pytest.raises(ValueError):
             meter.reconcile(db, PID, 1, original)
+        for alias in ("A", "Ａ", "ａ"):
+            with pytest.raises(ValueError, match="另一名复核员"):
+                meter.reconcile(db, PID, 1, dict(original, operator=alias))
         meter.reconcile(db, PID, 1, dict(original, operator="b"))
     with store.tx() as db:
         summary = meter.summary(db, PID)

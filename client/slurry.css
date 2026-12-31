@@ -1,0 +1,141 @@
+.ftAdvisor :is(.slurryForm, .slurryReview) {
+  margin-block: 16px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  line-height: 1.6;
+}
+.slurryForm h4,
+.slurryHead,
+.ftAdvisor .slurryConfirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.slurryForm h4,
+.slurryHead strong {
+  color: var(--ft-accent);
+  font-size: 15px;
+}
+.slurryHead {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.ftAdvisor .slurryForm fieldset {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ft-line);
+  border-radius: 8px;
+  margin: 10px 0 14px;
+}
+.slurryForm legend {
+  color: var(--ft-accent);
+  padding-inline: 6px;
+}
+.slurryPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+.ftAdvisor :is(.slurryReview, .slurryForm) label {
+  font-size: 13px;
+  min-width: 0;
+}
+.ftAdvisor .slurryForm :is(input, select) {
+  margin: 4px 0 10px;
+  padding: 6px 8px;
+  width: 100%;
+  min-width: 0;
+}
+.ftAdvisor .slurryForm .slurryConfirm input[type="checkbox"] {
+  padding: 0;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--ft-accent);
+}
+.ftAdvisor .slurryReview fieldset {
+  border: none;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+}
+.ftAdvisor .slurryReview table {
+  table-layout: fixed;
+  font-size: 13px;
+  width: 100%;
+  border-collapse: collapse;
+}
+.slurryReview caption {
+  text-align: left;
+  color: var(--ft-muted);
+  padding-block: 6px;
+}
+.slurryReview :is(th, td) {
+  text-align: right;
+  padding: 9px 3px;
+  border-bottom: 1px solid var(--ft-line);
+}
+.slurryReview th:first-child {
+  text-align: left;
+}
+.slurryReview tbody td:last-child,
+.slurryReview details summary small {
+  color: var(--ft-accent);
+}
+.slurryReview tr[data-fail="true"] td:is(:nth-child(4), :last-child) {
+  color: #f3c48a;
+  font-weight: 600;
+}
+.ftAdvisor .slurryReview summary span {
+  display: block;
+  margin: 5px 0;
+  color: var(--ft-text);
+}
+.ftAdvisor .slurryReview details summary {
+  padding: 5px 0;
+}
+.ftAdvisor .slurryReview details[open] {
+  background: var(--ft-bg);
+  padding: 11px;
+  border: 1px solid var(--ft-line);
+  border-radius: 7px;
+}
+.ftAdvisor .slurryReview details[open] summary {
+  background: none;
+}
+.ftAdvisor .slurryReview button.primary {
+  margin-top: 14px;
+}
+.slurryReport:not(:empty) {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ft-line);
+}
+.slurryIssue {
+  border-left: 2px solid #f3c48a;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  background: var(--ft-bg);
+}
+@media (max-width: 500px) {
+  .ftAdvisor .slurryReview table {
+    font-size: 12px;
+  }
+  .ftAdvisor .slurryReview :is(th, td) {
+    padding: 6px 1px;
+  }
+}
+
+.ftAdvisor .adMissing {
+  flex-wrap: wrap;
+}
+.ftAdvisor .slurryChart {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--ft-line);
+  margin: 12px 0;
+}

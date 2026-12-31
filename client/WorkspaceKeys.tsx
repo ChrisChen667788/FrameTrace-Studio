@@ -1,17 +1,15 @@
-import { useState } from "react";
+import { EditKeyBindings, shortcuts, useKeyState } from "./EditKeyBindings";
+import { composing, editNames, commands, displayKey } from "./EditKeys";
+import { useRef, useState } from "react";
 import { Keyboard, RotateCcw, Check } from "lucide-react";
 
-const defaults = {
-  main: "Mod+Shift+1",
-  production: "Mod+Shift+2",
-  edit: "Mod+Shift+3",
-  workshop: "Mod+Shift+4",
-  handoff: "Mod+Shift+5",
-  desk: "Mod+Shift+6",
-  dock: "Mod+Shift+7",
-  detach: "Mod+Shift+8",
-  reset: "Mod+Shift+9",
-};
+import {
+  workspaceDefaults as defaults,
+  validWorkspace as valid,
+  fileLimit,
+  type KeyState,
+  type KeySet,
+} from "./KeyTransfer";
 type Action = keyof typeof defaults;
 type Keys = Record<Action, string>;
 const names: Record<Action, string> = {
@@ -26,7 +24,6 @@ const names: Record<Action, string> = {
   reset: "恢复面板位置",
 };
 const actions = Object.keys(defaults) as Action[];
-const storage = "ft.workspace.keys.1";
 const mac = /Mac|iPad|iPhone/.test(navigator.platform);
 const format = (v: string) =>
   v
@@ -34,26 +31,8 @@ const format = (v: string) =>
     .replace("Shift", mac ? "⇧" : "Shift")
     .replace("Alt", mac ? "⌥" : "Alt")
     .replaceAll("+", " + ");
-const valid = (v: unknown): v is string =>
-  typeof v === "string" && /^(Mod\+Shift|Alt\+Shift|Mod\+Alt)\+[0-9]$/.test(v);
-function load() {
-  try {
-    const data = JSON.parse(localStorage.getItem(storage) || "null");
-    if (
-      actions.every((k) => valid(data?.[k])) &&
-      new Set(actions.map((k) => data[k])).size === actions.length
-    )
-      return data as Keys;
-  } catch {
-    /* use defaults */
-  }
-  return { ...defaults };
-}
-let active = load();
-window.addEventListener("storage", (e) => {
-  if (e.key === storage) active = load();
-});
 function chord(e: KeyboardEvent) {
+  if ((e.ctrlKey && e.metaKey) || !/^Digit[0-9]$/.test(e.code)) return "";
   const modifiers = [
     (e.ctrlKey || e.metaKey) && "Mod",
     e.altKey && "Alt",
@@ -64,23 +43,32 @@ function chord(e: KeyboardEvent) {
 export function workspaceKey(e: KeyboardEvent) {
   if (
     e.repeat ||
-    e.isComposing ||
+    composing(e) ||
     e.defaultPrevented ||
-    e.getModifierState("AltGraph") ||
     (e.target as Element)?.closest?.(
-      "input,textarea,select,[contenteditable=true]",
+      'input,textarea,select,[contenteditable],[role="textbox"],[role="combobox"]',
     )
   )
     return;
   const pressed = chord(e);
-  return actions.find((k) => active[k] === pressed);
+  return actions.find(
+    (k) => shortcuts.snapshot().current.workspace[k] === pressed,
+  );
 }
 export function KeyBindings() {
-  const [next, change] = useState<Keys>(active),
+  const current = useKeyState();
+  const [draft, setDraft] = useState<{ base: KeyState; keys: Keys } | null>(
+      null,
+    ),
+    [editDirty, setEditDirty] = useState(false),
     [record, pick] = useState<Action | null>(null);
   const [message, say] = useState("");
+  const next = draft?.keys ?? current.current.workspace;
+  function change(keys: Keys) {
+    setDraft({ base: draft?.base ?? current, keys });
+  }
   const assign = (k: Action, e: React.KeyboardEvent) => {
-    if (record !== k || e.key === "Tab") return;
+    if (record !== k || e.key === "Tab" || composing(e.nativeEvent)) return;
     e.preventDefault();
     e.stopPropagation();
     if (e.key === "Escape") {
@@ -88,12 +76,7 @@ export function KeyBindings() {
       say("");
       return;
     }
-    if (
-      ["Meta", "Control", "Alt", "Shift"].includes(e.key) ||
-      e.repeat ||
-      e.nativeEvent.isComposing
-    )
-      return;
+    if (["Meta", "Control", "Alt", "Shift"].includes(e.key) || e.repeat) return;
     const v = chord(e.nativeEvent);
     if (!valid(v)) {
       say("请选择两枚修饰键，加主键盘上的一枚数字键。");
@@ -124,7 +107,8 @@ export function KeyBindings() {
             type="button"
             aria-label={"设置" + names[k] + "快捷键"}
             aria-pressed={record === k}
-            onClick={() => {
+            onClick={(e) => {
+              e.currentTarget.focus({ preventScroll: true });
               pick(k);
               say("");
             }}
@@ -136,6 +120,17 @@ export function KeyBindings() {
         </div>
       ))}
       <p role="status">{message}</p>
+      {draft && (
+        <button
+          type="button"
+          onClick={() => {
+            setDraft(null);
+            say("");
+          }}
+        >
+          取消工作区修改
+        </button>
+      )}
       <div>
         <button
           onClick={() => {
@@ -148,14 +143,23 @@ export function KeyBindings() {
         </button>
         <button
           className="primary"
-          disabled={!!record}
+          disabled={!!record || !draft}
           onClick={() => {
-            active = { ...next };
+            if (!draft) return;
             try {
-              localStorage.setItem(storage, JSON.stringify(active));
+              if (
+                JSON.stringify(draft.base.current.workspace) !==
+                JSON.stringify(current.current.workspace)
+              )
+                throw new Error("stale");
+              shortcuts.update(current, {
+                kind: "save",
+                keys: { ...current.current, workspace: next },
+              });
+              setDraft(null);
               say("已保存到本机。");
             } catch {
-              say("此浏览器仅在本页保留键位。");
+              say("未保存。请检查本机存储和其他窗口的改动。当前修改仍保留。");
             }
           }}
         >
@@ -163,6 +167,164 @@ export function KeyBindings() {
           保存键位
         </button>
       </div>
+      <EditKeyBindings onDraft={setEditDirty} />
+      <KeyImport dirty={!!draft || editDirty || !!record} />
     </section>
+  );
+}
+
+function KeyImport({ dirty }: { dirty: boolean }) {
+  const current = useKeyState();
+  const [preview, show] = useState<{ base: KeyState; keys: KeySet } | null>(
+    null,
+  );
+  const [message, say] = useState("");
+  const [busy, read] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  function download() {
+    const blob = new Blob([shortcuts.encode(current.current)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "FrameTrace-keys.json";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+    say("已请求下载当前生效的键位。");
+  }
+  async function inspect(file: File) {
+    read(true);
+    show(null);
+    try {
+      if (file.size > fileLimit)
+        throw new Error("请选择 8 KB 以内的 JSON 键位文件。");
+      const keys = shortcuts.decode(await file.text());
+      if (shortcuts.encode(keys) === shortcuts.encode(current.current)) {
+        say("与当前键位一致，无需导入。");
+        return;
+      }
+      show({ base: current, keys });
+      say("请核对下方变更，确认前不会应用。");
+    } catch (error) {
+      say(error instanceof Error ? error.message : "键位文件读取失败。");
+    } finally {
+      read(false);
+    }
+  }
+  function apply(undo: boolean) {
+    if (dirty || busy) return;
+    try {
+      if (undo) shortcuts.update(current, { kind: "undo" });
+      else if (preview)
+        shortcuts.update(preview.base, { kind: "import", keys: preview.keys });
+      else return;
+      show(null);
+      say(undo ? "已恢复导入前的键位。" : "已应用工作区和剪辑键位。");
+    } catch (error) {
+      say(error instanceof Error ? error.message : "未保存键位。");
+    }
+  }
+  const changes = preview
+    ? [
+        ...actions
+          .filter(
+            (k) =>
+              preview.base.current.workspace[k] !== preview.keys.workspace[k],
+          )
+          .map((k) => [
+            names[k],
+            format(preview.base.current.workspace[k]),
+            format(preview.keys.workspace[k]),
+          ]),
+        ...commands
+          .filter((k) => preview.base.current.edit[k] !== preview.keys.edit[k])
+          .map((k) => [
+            editNames[k],
+            displayKey(preview.base.current.edit[k]),
+            displayKey(preview.keys.edit[k]),
+          ]),
+      ]
+    : [];
+  return (
+    <details className="editKeys" onKeyDown={(e) => e.stopPropagation()}>
+      <summary>迁移快捷键</summary>
+      <p>
+        仅传递工作区与剪辑键位。可撤回上一次导入，再次保存修改会清除该备份。
+      </p>
+      <input
+        hidden
+        type="file"
+        ref={picker}
+        accept=".json,application/json"
+        aria-label="选择键位文件"
+        onChange={(e) => {
+          const file = e.currentTarget.files?.[0];
+          e.currentTarget.value = "";
+          if (file) void inspect(file);
+        }}
+      />
+      <div>
+        <button type="button" disabled={dirty || busy} onClick={download}>
+          导出键位
+        </button>
+        <button
+          type="button"
+          disabled={dirty || busy}
+          onClick={() => picker.current?.click()}
+        >
+          导入预览
+        </button>
+      </div>
+      <p role="status" aria-live="polite">
+        {dirty
+          ? "请先保存或取消两组未保存的修改。"
+          : busy
+            ? "正在核对文件…"
+            : preview && current !== preview.base
+              ? "当前键位已变化，请重新导入预览。"
+              : message}
+      </p>
+      {preview && (
+        <>
+          <strong>待修改 {changes.length} 项</strong>
+          {changes.map(([label, before, after]) => (
+            <p key={label}>
+              {label}
+              <br />
+              <kbd>{before}</kbd> → <kbd>{after}</kbd>
+            </p>
+          ))}
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                show(null);
+                say("已取消导入。");
+              }}
+            >
+              取消导入
+            </button>
+            <button
+              type="button"
+              className="primary"
+              disabled={dirty || busy || current !== preview.base}
+              onClick={() => apply(false)}
+            >
+              确认应用
+            </button>
+          </div>
+        </>
+      )}
+      {current.previous && !preview && (
+        <button
+          type="button"
+          disabled={dirty || busy}
+          onClick={() => apply(true)}
+        >
+          恢复导入前键位
+        </button>
+      )}
+    </details>
   );
 }

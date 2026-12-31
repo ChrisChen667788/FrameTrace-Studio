@@ -481,7 +481,7 @@ def film_compare(d):
         k = code(v["id"])
         check(k in a or k in b, "投票没有对应题目")
         ballots = votes.setdefault(k, {})
-        j = code(v["judge"])
+        j = unicodedata.normalize("NFKC", code(v["judge"])).casefold()
         check(j not in ballots, "同题重复评审")
         ballots[j] = (
             choice(v["pick"], preference)
@@ -495,6 +495,37 @@ def film_compare(d):
         else:
             if text(a[k]["prompt"], 2048) != text(b[k]["prompt"], 2048):
                 p["issues"].append("题面不一致")
+            contracts = [a[k].get("contract"), b[k].get("contract")]
+            p["declared_contracts"] = all(x is not None for x in contracts)
+            if any(x is not None for x in contracts):
+                if None in contracts:
+                    p["issues"].append("一侧缺少同题约定")
+                else:
+                    for item in contracts:
+                        check(
+                            type(item) is dict
+                            and set(item)
+                            == {
+                                "brief_sha256",
+                                "currency",
+                                "cap_minor",
+                                "used_minor",
+                                "licensed",
+                            }
+                            and type(item["brief_sha256"]) is str
+                            and re.fullmatch("[0-9a-f]{64}", item["brief_sha256"])
+                            and item["currency"] in ("CNY", "USD", "EUR"),
+                            "缺少同题约定、素材摘要或费用单位",
+                        )
+                        if integer(item["used_minor"]) > integer(item["cap_minor"]):
+                            p["issues"].append("本题超支")
+                        if not boolean(item["licensed"]):
+                            p["issues"].append("缺少使用许可")
+                    if any(
+                        contracts[0][f] != contracts[1][f]
+                        for f in ("brief_sha256", "currency", "cap_minor")
+                    ):
+                        p["issues"].append("素材、币种或预算上限不一致")
             for side, row in (("左", a[k]), ("右", b[k])):
                 status = choice(row["status"], ("ok", "truncated", "failed"))
                 if status != "ok":
@@ -515,6 +546,10 @@ def film_compare(d):
         "pairs": pairs,
         "preference": dict(preference),
         "comparable": sum(not p["issues"] for p in pairs),
+        "budget_comparable": sum(
+            bool(p.get("declared_contracts")) and not p["issues"] for p in pairs
+        ),
+        "external_win_rate_verified": False,
         "basis": "右侧耗时减左侧耗时。独立与盲评身份由输入声明，需人工复核。",
     }
 

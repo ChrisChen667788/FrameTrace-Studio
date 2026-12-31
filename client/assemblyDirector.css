@@ -1,0 +1,48 @@
+.ftLab .assemblyDirector .assemblyKinds button {
+  min-width: 0;
+  min-height: 38px;
+  line-height: 1.5;
+  white-space: normal;
+}
+.ftLab .assemblyDirector .assemblyKinds svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.ftLab .assemblyDirector .sceneBody code {
+  color: var(--lab-on);
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.ftLab .assemblyDirector .assemblySource {
+  padding: 9px 11px;
+  background: var(--lab-elev);
+  border-left: 2px solid var(--lab-on);
+  border-radius: 2px 6px 6px 2px;
+}
+.ftLab .assemblyDirector .sceneBody .assemblyDevice {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.ftLab .assemblyDirector .assemblyCutaway {
+  border-top: 1px solid var(--lab-edge);
+  padding-top: 5px;
+}
+.ftLab .assemblyDirector .assemblyCutaway label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 34px;
+  cursor: pointer;
+}
+.ftLab .assemblyDirector .assemblyCutaway input[type="checkbox"] {
+  flex: none;
+  min-height: 16px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--lab-on);
+  cursor: pointer;
+}

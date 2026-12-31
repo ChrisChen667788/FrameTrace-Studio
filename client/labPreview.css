@@ -1,0 +1,149 @@
+.ftLab .labPreview {
+  min-width: 0;
+  margin: 14px 0;
+  overflow: hidden;
+  border: 1px solid var(--lab-edge);
+  border-radius: 9px;
+  background: var(--lab-bg);
+  color: var(--lab-hi);
+}
+.ftLab .labPreview > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 12px;
+  background: var(--lab-elev);
+  border-bottom: 1px solid var(--lab-edge);
+}
+.ftLab .labPreview > header > svg {
+  color: var(--lab-on);
+}
+.ftLab .labPreview > header strong {
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  font-weight: 550;
+  font-size: 13px;
+}
+.ftLab .labPreview > header button {
+  flex: none;
+  width: 34px;
+  padding: 0;
+  border-color: transparent;
+  color: var(--lab-dim);
+  justify-content: center;
+}
+.ftLab .labPreview > header button:not(:last-child) {
+  width: auto;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.ftLab .labPreview > header button:hover {
+  background: var(--lab-bg);
+  color: var(--lab-hi);
+}
+.ftLab .labPreview img {
+  display: block;
+  width: 100%;
+  max-height: min(42dvh, 360px);
+  object-fit: contain;
+  background: repeating-conic-gradient(#ffffff08 0 25%, transparent 0 50%) 0 0 /
+    20px 20px;
+}
+.ftLab .labPreview audio {
+  display: block;
+  margin: 10px auto;
+  width: calc(100% - 12px);
+  max-width: 100%;
+}
+.ftLab .labPreviewText {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  tab-size: 2;
+  max-height: min(38dvh, 320px);
+  padding: 12px;
+  background: #101419;
+}
+.ftLab .labPreviewText:focus-visible,
+.ftLab .labPreviewModel canvas:focus-visible {
+  outline: 2px solid var(--lab-on);
+  outline-offset: -2px;
+}
+.ftLab .labPreviewModel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(182px, 31dvh, 330px);
+  background: radial-gradient(ellipse at 45% 42%, #323d4d, #11161d 95%);
+}
+.ftLab .labPreviewModel[hidden] {
+  display: none;
+}
+.ftLab .labPreviewModel canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.ftLab .labPreviewModel canvas:active {
+  cursor: grabbing;
+}
+.ftLab .labPreviewMessage {
+  padding: 12px;
+  color: var(--lab-dim);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.ftLab .labPreviewMeasures,
+.ftLab .labPreviewTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: var(--lab-dim);
+  font-size: 12px;
+}
+.ftLab .labPreviewMeasures {
+  padding: 10px 12px;
+  border-top: 1px solid var(--lab-edge);
+}
+.ftLab .labPreviewMeasures strong {
+  display: block;
+  color: var(--lab-hi);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.ftLab .labPreviewMeasures .labPreviewMessage,
+.ftLab .labPreviewTools {
+  flex-basis: 100%;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--lab-edge);
+}
+.ftLab .labPreviewTools small {
+  font-size: 12px;
+}
+.ftLab .labPreviewTools button {
+  width: auto;
+  font-size: 12px;
+  padding: 5px 8px;
+}
+@media (pointer: coarse) {
+  .ftLab .labPreview > header button {
+    width: 40px;
+    min-height: 40px;
+  }
+  .ftLab .labPreviewTools button {
+    min-height: 40px;
+  }
+}

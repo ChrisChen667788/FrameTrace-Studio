@@ -94,7 +94,7 @@ def ring(rows):
 def run(ctx, d):
     r, rows, step, mesh, path = subject(ctx, d["source"])
     proof = previous(ctx, "x204")
-    need((proof["step"], proof["mesh"]) == (step, mesh), "网格核对与当前实体版本不符")
+    need((proof.get("step"), proof.get("mesh")) == (step, mesh), "网格核对与当前实体版本不符，请用 X204 重新核对本版实体与网格")
     lim = d["limits"]
     guard = real(d["guard"], 0, 2)
     need(

@@ -1,3 +1,6 @@
+import { ReviewPins, useMasterProof } from "./ReviewPins";
+import { useEditKeys } from "./EditKeyBindings";
+import { composing, editKey, displayKey } from "./EditKeys";
 import { frameStamp } from "./timecode";
 import { useEffect, useLayoutEffect, useId, useRef, useState } from "react";
 import {
@@ -30,6 +33,7 @@ export function CutBrowser({
   initial: number;
   inspect: (i: number, local: number) => void;
 }) {
+  const keys = useEditKeys();
   const ref = useRef<HTMLVideoElement>(null);
   const [pos, step] = useState(initial);
   const [frame, locate] = useState(0);
@@ -46,6 +50,7 @@ export function CutBrowser({
     rows.length === original.length &&
     rows.every((r, i) => r.id === original[i].id);
   const row = original[pos];
+  const proof = useMasterProof(p, timed);
   const stamp = (f: number) => frameStamp(f, fps);
   const total = rows.at(-1)?.end_frame || 0;
   function sync(n: number) {
@@ -80,7 +85,32 @@ export function CutBrowser({
       list.scrollTop = button.offsetTop;
   }, [pos]);
   return (
-    <section className="cutBrowser" aria-label="已保存版本的镜头">
+    <section
+      className="cutBrowser"
+      aria-label="已保存版本的镜头"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (
+          !ready ||
+          error ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          e.defaultPrevented ||
+          (e.target as Element).closest(
+            "input,select,textarea,video,[contenteditable]",
+          )
+        )
+          return;
+        const key = editKey(e.nativeEvent, keys);
+        if (key !== "ArrowLeft" && key !== "ArrowRight") return;
+        e.preventDefault();
+        e.stopPropagation();
+        const d = key === "ArrowRight" ? 1 : -1;
+        if (e.shiftKey) seek(Math.max(0, Math.min(rows.length - 1, pos + d)));
+        else seekFrame(Math.max(0, Math.min(total - 1, frame + d)));
+      }}
+    >
       <div className="cutHeading">
         <Clapperboard />
         <b>原片 · R{p.v}</b>
@@ -93,7 +123,7 @@ export function CutBrowser({
           {timed && !error ? (
             <video
               ref={ref}
-              src={fileURL(p, "movie.mp4")}
+              src={proof.src}
               poster={fileURL(p, "poster.jpg")}
               controls
               playsInline
@@ -169,6 +199,19 @@ export function CutBrowser({
             {row.id} · 本镜 F{frame - rows[pos].start_frame}
           </small>
         </div>
+      )}
+      {timed && !error && (
+        <ReviewPins
+          proof={proof}
+          project={p}
+          frames={total}
+          fps={fps}
+          target="master"
+          auto
+          media={ref}
+          view="原片"
+          seek={seekFrame}
+        />
       )}
       <div className="cutSource">
         <div>
@@ -246,7 +289,7 @@ export function TimecodeField({
         }}
         onBlur={reset}
         onKeyDown={(e) => {
-          if (e.nativeEvent.isComposing || !["Enter", "Escape"].includes(e.key))
+          if (composing(e.nativeEvent) || !["Enter", "Escape"].includes(e.key))
             return;
           e.preventDefault();
           e.stopPropagation();
@@ -297,6 +340,7 @@ export function ShotMonitor({
   select: (n: number) => void;
 }) {
   const shot = p.data.shots[idx];
+  const keys = useEditKeys();
   const fps = p.report?.fps;
   const clip = p.report?.shots?.[idx];
   const frames = clip?.frames;
@@ -318,6 +362,7 @@ export function ShotMonitor({
     fps > 0 &&
     Number.isInteger(frames) &&
     frames > 0;
+  const proof = useMasterProof(p, timed, shot.id + ".mp4");
   const initial = timed
     ? Math.min(frames - 1, Math.max(0, initialFrame || 0))
     : 0;
@@ -412,23 +457,24 @@ export function ShotMonitor({
   }
   function shortcuts(e: React.KeyboardEvent) {
     if (
+      e.defaultPrevented ||
       e.ctrlKey ||
       e.metaKey ||
       e.altKey ||
-      e.nativeEvent.isComposing ||
-      e.target instanceof HTMLInputElement
+      composing(e.nativeEvent) ||
+      (e.target as Element).closest("input,select,textarea,[contenteditable]")
     )
       return;
+    const key = editKey(e.nativeEvent, keys);
     const by = e.shiftKey ? 5 : 1;
-    if (e.key === "ArrowLeft") seek(f - by);
-    else if (e.key === "ArrowRight") seek(f + by);
-    else if (e.key === "ArrowUp" && idx > 0) select(idx - 1);
-    else if (e.key === "ArrowDown" && idx < p.data.shots.length - 1)
+    if (key === "ArrowLeft") seek(f - by);
+    else if (key === "ArrowRight") seek(f + by);
+    else if (key === "ArrowUp" && idx > 0) select(idx - 1);
+    else if (key === "ArrowDown" && idx < p.data.shots.length - 1)
       select(idx + 1);
-    else if (e.key === "Home") seek(0);
-    else if (e.key === "End") seek(frames - 1);
-    else if (e.key === " " && !(e.target instanceof HTMLButtonElement))
-      toggle();
+    else if (key === "Home") seek(0);
+    else if (key === "End") seek(frames - 1);
+    else if (key === " " && !(e.target as Element).closest("button") && !e.repeat) toggle();
     else return;
     e.preventDefault();
     e.stopPropagation();
@@ -481,7 +527,7 @@ export function ShotMonitor({
               muted={mute}
               loop={loop}
               preload="auto"
-              src={fileURL(p, shot.id + ".mp4")}
+              src={proof.src}
               onError={() => {
                 fail(true);
                 play(false);
@@ -534,6 +580,17 @@ export function ShotMonitor({
       </div>
       {timed && !error && (
         <div className="shotConsole">
+          <ReviewPins
+            proof={proof}
+            project={p}
+            frames={frames}
+            offset={clip.start_frame}
+            fps={fps}
+            target="master"
+            media={video}
+            view="本镜"
+            seek={seek}
+          />
           <input
             type="range"
             min={0}
@@ -556,7 +613,7 @@ export function ShotMonitor({
             />
             <div className="shotControls">
               <button
-                title="上一帧 · ←"
+                title={"上一帧 · " + displayKey(keys.ArrowLeft)}
                 aria-label="本镜上一帧"
                 disabled={!ready || !f}
                 onClick={() => seek(f - 1)}
@@ -573,7 +630,7 @@ export function ShotMonitor({
                 {playing ? <Pause /> : <Play />}
               </button>
               <button
-                title="下一帧 · →"
+                title={"下一帧 · " + displayKey(keys.ArrowRight)}
                 aria-label="本镜下一帧"
                 disabled={!ready || f === frames - 1}
                 onClick={() => seek(f + 1)}

@@ -1,3 +1,5 @@
+import { ReviewPins, useProof, useReview } from "./ReviewPins";
+import { expectedMix } from "./ReviewMedia";
 import InkDeck from "./InkDeck";
 import WaveDeck from "./WaveDeck";
 import ReviewDeck from "./ReviewDeck";
@@ -693,6 +695,12 @@ function Program({
       job?.result?.data?.timeline === signature &&
       !(mix && audio === "逐句选录" && job.result.data.mix !== mix),
     url = ready ? "/api/" + path + "runs/" + job.rid + "/" : "";
+  const review = useReview(path);
+  const proof = useProof(
+    !!ready && review?.target === "mix",
+    url + "program.mp4",
+    expectedMix(job),
+  );
   const seekFrame = (frame: number) => {
     const i = job.result.data.nodes.findLastIndex
       ? job.result.data.nodes.findLastIndex((n: any) => n.start <= frame)
@@ -798,7 +806,7 @@ function Program({
             preload="metadata"
             aria-label="合成预览"
             ref={player}
-            src={url + "program.mp4"}
+            src={proof.src}
           />
           <small>
             {job.result.summary} · {job.result.data.audio} ·{" "}
@@ -829,6 +837,18 @@ function Program({
               </a>
             ))}
           </div>
+          <ReviewPins
+            proof={proof}
+            project={path}
+            frames={frames}
+            fps={24}
+            target="mix"
+            auto
+            media={player}
+            view="合成"
+            binding={job.rid}
+            seek={seekFrame}
+          />
           <ReviewDeck
             key={job.rid}
             {...{ path, job, off, cuts }}

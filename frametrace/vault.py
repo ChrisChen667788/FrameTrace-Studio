@@ -31,6 +31,9 @@ def _check_snapshot(db, z, meta):
     """The ZIP inventory proves what arrived, not what the workspace required."""
     if _check_db(db) != meta["projects"]:
         raise ValueError("项目数与清单不符")
+    from .production_lab.integrity import check_snapshot
+
+    check_snapshot(db)
     files = meta["files"]
 
     def require(key, expected=None):

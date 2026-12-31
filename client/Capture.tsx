@@ -1,3 +1,4 @@
+import { allowedWindow, loudFrames, maskClip } from "./CaptureGuard";
 import { useEffect, useRef, useState } from "react";
 
 import { Mic, Monitor, Volume2, Square, Check, Plus } from "lucide-react";
@@ -49,6 +50,7 @@ function CaptureSession({ op, put, disabled }: Props) {
   const [count, total] = useState(0);
   const [preview, playback] = useState("");
   const [picked, selected] = useState(false);
+  const [crop, mask] = useState([15, 15]);
   const video = useRef<HTMLVideoElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const generation = useRef(0);
@@ -162,15 +164,18 @@ function CaptureSession({ op, put, disabled }: Props) {
           return;
         }
         const t = stream.getVideoTracks()[0];
-        if (
-          !t ||
-          t.getSettings().displaySurface !== "window" ||
-          stream.getTracks().length !== 1
-        )
+        if (!allowedWindow(stream))
           throw Error(
             "只允许单个应用窗口。已拒绝整屏、标签页或无法识别的来源。",
           );
         t.onended = () => finish("共享结束");
+        t.onmute = () => finish("共享结束");
+        const guard = () => {
+          if (!current()) return;
+          if (!stream || !allowedWindow(stream)) return finish("共享结束");
+          raf = requestAnimationFrame(guard);
+        };
+        guard();
         if (!video.current) throw Error("预览区未就绪。");
         video.current.srcObject = stream;
         started = performance.now();
@@ -291,13 +296,11 @@ function CaptureSession({ op, put, disabled }: Props) {
           const measure = () => {
             if (!current()) return;
             analyser.getFloatTimeDomainData(signal);
-            const rms = Math.sqrt(
-              signal.reduce((a, x) => a + x * x, 0) / signal.length,
+            hits = loudFrames(
+              hits,
+              signal,
+              started ? performance.now() - started : 0,
             );
-            hits =
-              started && performance.now() - started > 250 && rms > 0.08
-                ? hits + 1
-                : 0;
             if (hits >= 3) {
               cancelSpeech.current("声强");
               return;
@@ -380,19 +383,40 @@ function CaptureSession({ op, put, disabled }: Props) {
         </>
       )}
       {op === "v514" && (
-        <video
-          muted
-          aria-label="临时单窗口预览"
-          playsInline
-          autoPlay
-          disablePictureInPicture
-          style={{
-            maxHeight: 270,
-            width: "100%",
-            display: phase === "仅预览" ? "block" : "none",
-          }}
-          ref={video}
-        />
+        <>
+          <small>仅遮挡本地预览。上下边缘按预览框高度裁切，源窗口不变。</small>
+          {crop.map((v, i) => (
+            <label key={i}>
+              {i ? "下沿" : "上沿"} {v}%
+              <input
+                type="range"
+                min="0"
+                max="49"
+                value={v}
+                onChange={(e) =>
+                  mask(
+                    crop.map((x, k) => (i === k ? Number(e.target.value) : x)),
+                  )
+                }
+              />
+            </label>
+          ))}
+          <video
+            muted
+            aria-label="临时单窗口预览"
+            playsInline
+            autoPlay
+            disablePictureInPicture
+            style={{
+              clipPath: maskClip(crop[0], crop[1]),
+              objectFit: "cover",
+              maxHeight: 270,
+              width: "100%",
+              display: phase === "仅预览" ? "block" : "none",
+            }}
+            ref={video}
+          />
+        </>
       )}
       {preview && !working && (
         <audio aria-label="本机录音试听" ref={audio} controls src={preview} />

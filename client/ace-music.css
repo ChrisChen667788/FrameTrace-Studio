@@ -1,0 +1,190 @@
+.ft-lab .ace-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--ft-card);
+  margin: 0 0 14px;
+  padding: 6px 12px;
+  background: var(--ft-soft);
+  overflow-wrap: anywhere;
+}
+.ace-panel .ace-head,
+.ace-panel .ace-row,
+.ft-lab .ace-player {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ace-panel :is(.ace-head, .ace-row) {
+  justify-content: space-between;
+}
+.ace-panel .ace-head button {
+  padding: 6px 2px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--a);
+  font-weight: 600;
+}
+.ft-lab button.ace-generate {
+  background: var(--a);
+  color: #102522;
+  font-weight: 650;
+  padding: 7px 14px;
+}
+.ft-lab button.ace-generate:not(:disabled):hover {
+  background: #a6f2df;
+}
+.ace-panel .ace-head button[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.ace-panel .ace-row {
+  margin: 6px 0 10px;
+}
+.ace-panel .ace-row p {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.ace-panel .ace-row label {
+  color: var(--ft-text);
+  margin: 0;
+  min-width: 0;
+}
+.ace-panel .ace-row :is(.ace-prompt, .ace-track) {
+  flex: 1 1 230px;
+}
+.ace-panel .ace-row .ace-holder {
+  flex: 1 1 150px;
+}
+.ace-panel fieldset .ace-row {
+  align-items: flex-end;
+}
+.ace-panel .ace-row input:not([type="checkbox"]),
+.ace-panel .ace-row select {
+  width: 100%;
+  max-width: 100%;
+  display: block;
+  background: var(--bg);
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+  margin: 4px 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 7px;
+}
+.ace-panel .ace-row label:has(input[type="number"]) {
+  flex: 0 1 118px;
+}
+.ace-panel .ace-row :is(input[type="number"], select) {
+  font-variant-numeric: tabular-nums;
+}
+.ace-panel .ace-row input:invalid:focus {
+  border-color: var(--ft-warn);
+}
+.ace-panel .ace-row .ace-consent {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.ace-panel .ace-consent input {
+  flex: none;
+  height: 19px;
+  width: 19px;
+  margin: 0;
+  accent-color: var(--a);
+}
+.ace-panel input[type="file"][hidden] {
+  display: none !important;
+}
+.ft-lab .ace-player {
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.ft-lab .ace-player audio {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 238px;
+}
+.ft-lab .ace-player a {
+  color: var(--a);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  text-underline-offset: 4px;
+}
+.ft-lab :is(.ace-player audio, .ace-player a):focus-visible {
+  outline: 2px solid var(--a);
+}
+.ace-panel .ace-source {
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+}
+.ace-panel .ace-source > small {
+  display: block;
+  margin: 6px 0;
+}
+@media (max-width: 740px) {
+  .ft-lab .ace-panel {
+    padding: 6px 9px;
+  }
+  .ace-panel .ace-row :is(.ace-prompt, .ace-track) {
+    flex-basis: 100%;
+  }
+  .ace-panel .ace-row label:has(input[type="number"]) {
+    flex: 1 1 95px;
+  }
+  .ace-panel .ace-row :is(input:not([type="checkbox"]), select) {
+    font-size: 16px;
+  }
+  .ace-panel .ace-row .ace-holder {
+    flex-basis: 100%;
+  }
+  .ace-panel .ace-row .ace-generate {
+    width: 100%;
+  }
+}
+.ft-lab .ace-credit {
+  font-size: 0.875rem;
+  text-underline-offset: 3px;
+  color: var(--a);
+}
+.ace-proof {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.ace-proof code {
+  display: block;
+  margin: 6px 0;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.ft-lab .ace-title {
+  display: inline-flex;
+  align-items: center;
+  color: var(--a);
+  gap: 4px;
+}
+.ft-lab .ace-title .ace-credit {
+  margin-left: 4px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ft-lab .ace-title .ace-credit:is(:focus-visible, :hover) {
+  text-decoration: underline;
+}
+.ft-lab .ace-rights {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-block: 4px;
+}
+.ft-lab .ace-rights small {
+  flex-basis: 100%;
+}

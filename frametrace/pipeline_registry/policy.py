@@ -12,6 +12,15 @@ RULES = {
     "no_music": r"(?:不|禁止|不得|无需|禁用|关闭|别|勿|严禁|拒绝|不可).{0,7}(?:音乐|配乐|bgm)|静音|no music",
     "no_object_change": r"(?:不|禁止|不得|无需|禁用|关闭|别|勿|严禁|拒绝|不可).{0,6}(?:改|变|换|动|重绘|修改|编辑|重建).{0,4}(?:物体|几何|主体|零件|设备|结构|模型|产品)|(?:锁定|保留|保护).{0,3}(?:物体|几何|模型|零件|主体|设备)|(?:物体|主体|几何|零件|设备|结构|模型).{0,6}(?:锁定|不变|不改|禁止改|不能改|保持原样|保留原样)|do not modify",
 }
+# Supplement explicit switches with common short instructions. An instruction
+# may only add a restriction, never authorize a provider or relax the parent.
+SHORT_RULES = {
+    "no_network": r"(?:只在|只用|仅在|仅限|仅用)(?:本地|本机)|本地独立|local[ -]only",
+    "no_external": r"(?:只在|仅限|仅在|只能在)内网|内网限定|(?:不|勿|禁|别).{0,12}(?:公网|第三方|离开内网|外传|向外发送)|on[ -]premises only",
+    "no_voice": r"(?:去掉|移除|取消|无)(?:音色|人声|旁白|配音)|no narration",
+    "no_music": r"(?:去掉|移除|取消|无)(?:背景音乐|音乐|配乐|bgm)|no soundtrack",
+    "no_object_change": r"(?:零件|模型|设备|主体|结构|几何).{0,4}(?:不得|不能|禁止|不许)(?:变形|调整|编辑|移动|改动)|keep (?:geometry|object) unchanged",
+}
 OPTIONAL = {"whole", "music", "voice", "motion", "prop"}
 SCHEMA = "ft-project/1"
 
@@ -20,7 +29,11 @@ def restrictions(text):
     if text == "":
         return set()
     q = normalized(text)
-    return {key for key, pattern in RULES.items() if re.search(pattern, q)}
+    return {
+        key
+        for key, pattern in RULES.items()
+        if re.search(pattern, q) or re.search(SHORT_RULES[key], q)
+    }
 
 
 def policy_defaults():
@@ -121,6 +134,8 @@ def migrate(data):
 
 
 def denied(stage, row, profile, disabled, rules):
+    if row.get("binding_conflict"):
+        return "执行端 ID 存在历史绑定冲突，请切换到其他执行端"
     if not row["enabled"] or row["id"] in disabled:
         return "已停用该执行端"
     if row["zone"] not in PROFILES[profile]:
@@ -140,6 +155,19 @@ def denied(stage, row, profile, disabled, rules):
     if stage in {"geometry", "prop", "motion", "still"} and "no_object_change" in rules:
         return "主体已锁定，请保留原稿"
     return ""
+
+
+def transfer_for(row):
+    zone = row["zone"]
+    network = row["protocol"] in {"http", "sse", "job", "rpc"}
+    transport = zone if zone != "machine" else "loopback" if network else "process"
+    return {
+        "connection": row["id"],
+        "zone": zone,
+        "transport": transport,
+        "requires_auth": row["auth_ref"] is not None,
+        "approval_required": network,
+    }
 
 
 def resolve(
@@ -199,6 +227,9 @@ def resolve(
         outbound = [
             o["id"] for o in active if o["zone"] != "machine" and status == "planned"
         ]
+        transfers = (
+            [transfer_for(records[key]) for key in ids] if status == "planned" else []
+        )
         steps.append(
             {
                 "id": stage,
@@ -214,7 +245,8 @@ def resolve(
                 if stage == "music"
                 else "pause",
                 "outbound": outbound,
-                "approval_required": bool(outbound),
+                "transfers": transfers,
+                "approval_required": any(t["approval_required"] for t in transfers),
             }
         )
     still = next(s for s in steps if s["id"] == "still")
@@ -229,6 +261,8 @@ def resolve(
         "pid": pid,
         "revision": revision,
         "catalog_revision": catalog_revision,
+        # A revision number alone can collide across two local installations.
+        "catalog_digest": digest([records, art_external]),
         "config": config,
         "profile": profile,
         "rules": sorted(rules),

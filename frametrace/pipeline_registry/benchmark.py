@@ -48,7 +48,7 @@ def run():
         reg.install(rows, revision=0)
 
         def reload(_):
-            assert len(Registry(path).catalog()["endpoints"]) == 509
+            assert len(Registry(path).catalog()["endpoints"]) == 510
 
         payload = {"page": "数" * 349520}
 

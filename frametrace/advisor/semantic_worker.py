@@ -73,6 +73,62 @@ def _encoder(folder):
     return encode
 
 
+def _header(documents):
+    # Identity covers all model assets, ordered catalog text and encoder semantics.
+    definition = json.dumps(
+        ["bert-cls-f32-l2-512/v1", FILES, documents],
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode()
+    return b"FTBGE01" + hashlib.sha256(definition).digest()
+
+
+def _index_bytes(source, expected, documents):
+    path = Path(source)
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise ValueError("index path rejected")
+    header = _header(documents)
+    size = len(header) + len(documents) * 1024 * 4
+    with path.open("rb") as stream:
+        raw = stream.read(size + 1)
+    if (
+        len(raw) != size
+        or hashlib.sha256(raw).hexdigest() != expected
+        or not raw.startswith(header)
+    ):
+        raise ValueError("index content or model mismatch")
+    return raw[len(header) :]
+
+
+def _read_index(source, expected, documents):
+    import numpy as np
+    import torch
+
+    raw = _index_bytes(source, expected, documents)
+    matrix = np.frombuffer(raw, dtype="<f4").reshape(len(documents), 1024)
+    if not np.isfinite(matrix).all() or not np.allclose(
+        np.linalg.norm(matrix, axis=1), 1, atol=1e-4
+    ):
+        raise ValueError("invalid index vectors")
+    return torch.from_numpy(matrix.astype(np.float32, copy=True))
+
+
+def _prepare(folder):
+    # Dedicated build mode never receives a user task or workspace location.
+    documents = json.loads(sys.stdin.buffer.read(524288))
+    if (
+        not isinstance(documents, list)
+        or not 1 <= len(documents) <= 128
+        or not all(isinstance(x, str) and 0 < len(x) <= 2048 for x in documents)
+    ):
+        raise ValueError("invalid document list")
+    vectors = _encoder(folder)(documents).numpy()
+    if vectors.shape != (len(documents), 1024):
+        raise ValueError("unexpected embedding width")
+    sys.stdout.buffer.write(_header(documents) + vectors.astype("<f4").tobytes())
+
+
 def main():
     sys.addaudithook(_no_network)
     os.environ.update(
@@ -82,6 +138,8 @@ def main():
         DO_NOT_TRACK="1",
         TOKENIZERS_PARALLELISM="false",
     )
+    if sys.argv[2:] == ["--prepare-index"]:
+        return _prepare(Path(sys.argv[1]))
     encode = None
     index = None
     while line := sys.stdin.buffer.readline(524288):
@@ -90,7 +148,14 @@ def main():
         message = json.loads(line)
         if index is None:
             encode = _encoder(Path(sys.argv[1]))
-            index = encode(message["documents"]).T.contiguous()
+            docs = message["documents"]
+            vectors = (
+                _read_index(*message["index"], docs)
+                if "index" in message
+                else encode(docs)
+            )
+            index = vectors.T.contiguous()
+            del vectors, docs
         scores = encode([PREFIX + message["task"]]) @ index
         cosines = scores.flatten().clamp(-1, 1).tolist()
         evidence = message.get("evidence", [0.0] * len(cosines))

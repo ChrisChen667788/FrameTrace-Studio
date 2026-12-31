@@ -57,3 +57,9 @@
 在「三家同题」中可导出 UTF-8 文本。仅含一次公共提示词、机位、尺寸、技术约束、锁区坐标及参考图摘要。另有三个独立的模型版本、原图摘要、受理号与费用记录栏。导出不会读取厂商配置，不附原图或密钥。工作单包含用户输入，按项目资料级别管理。指定区域受保护时，所有原生回片按原图坐标比对，不能靠后期拉伸通过审查。
 
 接入前需逐个核对实际模型的尺寸、参考输入和响应方式。可查[OpenAI 图像接口](https://developers.openai.com/api/docs/guides/image-generation)、[方舟图像接口](https://console.volcengine.com/ark/region%3Acn-beijing/docs/image-generation-api)和[MiniMax 文生图](https://platform.minimax.cn/docs/api-reference/image-generation-t2i)。不同接口支持的尺寸步长可能不同，例如 1080 不是 16 的倍数。若选用要求宽高按 16 对齐的模型，请先确认三方可接受的共同尺寸，再冻结题面。不要在连接器里静默改变分辨率或把 Codex 内置生图当成某一款 API 模型。上述是文档核对入口，未从中推断账户的模型权限、定价或实际出图效果。
+
+## 限流与服务不可用
+
+收到 429 或 503 时，评图页会显示经过筛选的状态码与核账提示。服务可能在受理前或受理后返回相同的错误，不能仅凭状态码释放预算或认定已扣费。镜证保留原批次，即使响应带有 Retry-After 也不自动重投。核对原订单后再由受权人员处理，参见[回执核对](../../docs/meter-recovery.md)。本机回环测试不产生实际订单。
+
+多人复核见[离线盲评操作说明](../../docs/blind-panel.md)，各家原始价格与统一预算上限的核对见[本机报价簿](../../docs/verified-quotes.md)。

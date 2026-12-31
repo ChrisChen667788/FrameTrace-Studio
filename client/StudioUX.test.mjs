@@ -1,7 +1,30 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { estimateShots } from "./ShotEstimate.ts";
-import { rankedMatches } from "./ToolSearch.ts";
+import { catalogueSearch, rankedMatches } from "./ToolSearch.ts";
+
+test("indexed searches preserve Unicode ranking and recheck visible items on each query", () => {
+  const items = [
+    ["v01", "锌矿", 1],
+    ["v03", "锌矿", 1],
+    ["v02", "配图", null],
+    ["x012", "图", 1],
+  ];
+  let reads = 0;
+  const search = catalogueSearch(items, (row) => {
+    reads++;
+    return row;
+  });
+  for (const q of ["", "Ｖ０１", "锌矿 1", "图", "配图", "x 1", "no match"]) {
+    for (const visible of [items, items.slice(1), [items[2], items[0]], []])
+      assert.deepEqual(
+        search(visible, q),
+        rankedMatches(visible, q, (row) => row),
+      );
+  }
+  assert.deepEqual(search([["v01", "新目录"]], ""), []);
+  assert.equal(reads, items.length);
+});
 
 test("shot count follows the extractor's punctuation and headings", () => {
   assert.equal(estimateShots("###   \n\t\r\n##"), 0);

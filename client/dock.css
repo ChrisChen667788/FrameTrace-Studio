@@ -366,18 +366,56 @@
   border-color: #5ac5ab;
 }
 .shellDialog:has(.keysHelp) {
-  width: min(770px, 94vw);
+  width: min(1000px, 94vw);
+  scroll-padding-block: 70px 18px;
 }
-@media (min-width: 781px) {
-  .keysHelp {
-    grid-template-columns: 1fr 1fr 1fr;
+.shellDialog .keysHelp {
+  align-items: start;
+  gap: 18px 24px;
+}
+.shellDialog .keysHelp > :is(div, section) {
+  min-width: 0;
+}
+.shellDialog .keysHelp > div > div {
+  color: var(--ft-text);
+  flex-wrap: wrap;
+  padding-block: 6px;
+}
+.shellDialog .keysHelp kbd {
+  flex: none;
+  color: var(--ft-text);
+  background: var(--ft-soft);
+  border-color: var(--ft-line);
+}
+.shellDialog .keysHelp .bindings > div {
+  flex-wrap: wrap;
+  color: var(--ft-text);
+}
+.shellDialog .keysHelp .editKeys summary {
+  min-height: 32px;
+  padding: 7px 0;
+}
+.shellDialog .keysHelp .editKeys p {
+  font-size: 12px;
+  color: var(--ft-muted);
+}
+.shell .groupConfig input[type="file"][hidden],
+.shellDialog .keysHelp input[type="file"][hidden] {
+  display: none;
+}
+@media (min-width: 910px) {
+  .shellDialog .keysHelp {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(286px, 1.23fr);
   }
   .keysHelp > .bindings {
     grid-row: 2 / span 3;
     grid-column: 3;
   }
 }
-@media (max-width: 780px) and (min-width: 651px) {
+@media (max-width: 909px) and (min-width: 651px) {
+  .shellDialog .keysHelp {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .keysHelp > .bindings {
     grid-row: 3 / span 2;
     grid-column: 2;
@@ -398,4 +436,275 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.panelContents:not([hidden]) {
+  display: contents;
+}
+.panelContents[hidden] {
+  display: none !important;
+}
+.prodRight .panelContents .adStart {
+  margin-inline: var(--pad);
+  padding: 10px 11px;
+  min-height: 44px;
+}
+.groupConfig {
+  font-size: 12px;
+  padding: 8px;
+  border-top: 1px solid var(--ft-line);
+}
+.groupConfig summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.groupConfig label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 8px 0;
+}
+.groupConfig select {
+  max-width: 130px;
+  min-width: 0;
+  padding: 6px;
+  font: inherit;
+}
+.shell.dockGroup {
+  min-height: 0;
+  position: fixed;
+  z-index: 12;
+  top: 66px;
+  bottom: 36px;
+  height: auto;
+  width: min(400px, 45vw);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--ft-panel);
+  border: 1px solid var(--ft-line);
+  box-shadow: 0 12px 32px #0006;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.dockGroup[data-edge="left"] {
+  left: 6px;
+}
+.dockGroup[data-edge="right"] {
+  right: 6px;
+}
+.shell.dockGroup[data-edge="window"] {
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  border: none;
+  border-radius: 0;
+}
+.dockGroup .dockBar,
+.panelTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding: 6px;
+  height: auto;
+}
+.shell.dockGroup .dockBar button,
+.shell .panelTabs button {
+  font-size: 12px;
+  padding: 6px;
+  min-height: 33px;
+  width: auto;
+}
+.panelTabs button[aria-pressed="true"] {
+  color: var(--ft-accent);
+  background: var(--ft-selected);
+}
+.shell.dockGroup .panelBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  padding: 10px;
+  overflow: auto;
+  margin: 0;
+  position: static;
+  width: 100%;
+}
+
+.editKeys {
+  font-size: 12px;
+  color: var(--ft-text);
+  grid-column: 1/-1;
+  min-width: 0;
+  padding: 6px;
+}
+.editKeys summary {
+  cursor: pointer;
+  color: var(--ft-accent);
+  padding: 6px;
+}
+.editKeys > div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  margin-block: 4px;
+}
+.editKeys p {
+  line-height: 1.5;
+  white-space: normal;
+}
+.editKeys button {
+  min-width: 38px;
+}
+.editKeys button[aria-pressed="true"] {
+  color: var(--ft-accent);
+}
+
+/* The original panel nodes also serve the side groups and child windows. */
+.shell.dockGroup [hidden]:is(.panelBody, .panelTabs) {
+  display: none;
+}
+.shell.dockGroup:has(> .panelBody[hidden]) {
+  bottom: auto;
+}
+.shell.dockGroup > .panelTabs {
+  max-height: 26vh;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.shell.dockGroup .dockBar strong {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.shell .dockPicker {
+  width: min(316px, calc(100vw - 16px));
+}
+.groupPresets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 4px 0 12px;
+}
+.shell .groupPresets button {
+  font-size: 12px;
+  min-width: 0;
+  white-space: normal;
+  padding: 6px 4px;
+  border: 1px solid var(--ft-line);
+  background: var(--ft-soft);
+  border-radius: var(--ft-field);
+}
+.shell .groupPresets button:not(:disabled):hover,
+.shell .groupPreview .groupPresets button:last-child {
+  color: var(--ft-accent);
+  background: var(--ft-selected);
+}
+.groupConfig label select {
+  flex: none;
+  border: 1px solid var(--ft-line);
+  color: var(--ft-text);
+  border-radius: var(--ft-field);
+  background: var(--ft-soft);
+  min-width: 104px;
+}
+.groupConfig .groupPreview {
+  padding: 10px;
+  border: 1px solid var(--ft-line);
+  border-radius: 7px;
+}
+.groupPreview .groupPresets { margin-bottom: 0; }
+.groupConfig .groupPreview p,
+.groupConfig .groupNotice {
+  line-height: 1.6;
+  margin: 6px 0 10px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.shell .groupConfig :is(button, summary, select):focus-visible {
+  outline: 2px solid var(--ft-accent);
+  outline-offset: 1px;
+}
+.shell .groupConfig .restoreGroup {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  margin: 4px 0;
+  border: 1px solid var(--ft-line);
+  border-radius: 7px;
+  font-size: 12px;
+  text-align: left;
+  color: var(--ft-accent);
+  background: var(--ft-selected);
+}
+.shell .groupConfig .restoreGroup span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.shell .groupConfig .restoreGroup small {
+  flex-shrink: 0;
+  padding: 0;
+  color: var(--ft-text);
+}
+.panelTabs button:focus-visible,
+.groupConfig .restoreGroup:focus-visible {
+  outline: 2px solid var(--ft-accent);
+  outline-offset: 1px;
+}
+@media (pointer: coarse) {
+  .shellDialog .keysHelp .bindings :is(button, summary),
+  .shell .groupConfig :is(button, select, summary),
+  .shell.dockGroup .dockBar button,
+  .shell.dockGroup .panelTabs button {
+    min-height: 44px;
+  }
+}
+.shell.dockGroup .panelBody {
+  container-type: inline-size;
+}
+.shell.dockGroup .panelBody .ho {
+  position: relative;
+  flex: 1;
+}
+.shell.dockGroup .panelBody.ws .wsnav {
+  min-height: 0;
+}
+.shell.dockGroup .panelBody.ws form {
+  flex: 1;
+}
+.wsbody:not(:has(.wsnav)),
+.wsbody:not(:has(.wswork)),
+.wswork:not(:has(form)),
+.wswork:not(:has(.wsout)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shell.dockGroup .panelBody:is(.ws, .prod) {
+  gap: 8px;
+}
+.dockGroup .panelBody .prodView {
+  flex: auto;
+}
+.inspector .filmOptions {
+  padding: 0 16px 12px;
+  max-height: 32vh;
+  overflow: auto;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.shell .returnPanels {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  color: var(--ft-accent);
+  background: var(--ft-panel);
 }

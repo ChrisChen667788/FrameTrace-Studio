@@ -1,0 +1,112 @@
+.reviewPins {
+  min-width: 0;
+  display: grid;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border-inline-start: 3px solid var(--ft-accent);
+  background: var(--ft-panel);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.reviewPins > div {
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  padding: 3px;
+}
+.reviewPins strong {
+  color: var(--ft-accent);
+}
+video[data-review-unverified] {
+  opacity: 0;
+  pointer-events: none;
+}
+.reviewPins:not([data-verified]) > .reviewProofError {
+  color: #ffce91;
+}
+.shell .reviewPins button {
+  flex: none;
+  min-height: 32px;
+  padding: 5px 8px;
+}
+.shell .reviewPins button[aria-pressed="true"] {
+  background: var(--ft-selected);
+  color: var(--ft-accent);
+}
+.reviewPins > span {
+  max-height: 5em;
+  overflow: auto;
+}
+.ft-markers > select {
+  max-width: 100%;
+}
+.ft-marker-search,
+.ft-marker-pages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  margin-block: 8px;
+  color: var(--ft-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ft-marker-search input {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 8px;
+  block-size: 34px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--ft-bg);
+  color: var(--ft-text);
+  font-size: 14px;
+}
+.ft-marker-pages {
+  flex-wrap: wrap;
+}
+.ft-lab .ft-markers > .ft-files {
+  max-height: min(11rem, 28vh);
+  padding: 4px;
+  overflow-y: auto;
+  scroll-padding: 4px;
+}
+.reviewPinCount {
+  flex: none;
+  align-self: center;
+  color: var(--ft-muted);
+  font-variant-numeric: tabular-nums;
+}
+.reviewList button[data-pin] {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .ft-marker-search input {
+    block-size: 40px;
+    font-size: 16px;
+  }
+}
+.reviewPins:focus-visible {
+  outline: 2px solid var(--ft-accent);
+  outline-offset: -2px;
+}
+.reviewPins > strong,
+.reviewPins > span {
+  grid-column: 1 / -1;
+}
+.reviewPins .reviewActions {
+  flex-wrap: wrap;
+}
+@container (max-width: 620px) {
+  .reviewPins .reviewActions,
+  .reviewPins .reviewList {
+    grid-column: 1 / -1;
+  }
+}

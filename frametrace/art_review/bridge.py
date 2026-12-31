@@ -15,6 +15,14 @@ PROTOCOL = "ft-art-loopback/1"
 MAX_REPLY = 9 * 1024**2
 
 
+class UnconfirmedHTTP(Exception):
+    """Only allowlisted, public failure codes cross the adapter boundary."""
+
+    def __init__(self, status):
+        self.status = status
+        super().__init__("连接器未提供可核对的受理回执")
+
+
 def _identifier(value):
     return isinstance(value, str) and re.fullmatch("[A-Za-z0-9._:-]{1,128}", value)
 
@@ -120,6 +128,10 @@ def invoke(scene, provider, endpoint, key, after_accept):
         )
         sock = conn.sock
         with conn.getresponse() as res:
+            # Neither overload nor rate limiting proves that an upstream order
+            # was rejected before charging. Do not follow a Retry-After header.
+            if res.status in (429, 503):
+                raise UnconfirmedHTTP(res.status)
             require(res.status == 200, "连接器未成功返回")
             require(
                 res.headers.get_content_type() == "application/json", "回执类型不符"

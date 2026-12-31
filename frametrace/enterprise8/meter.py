@@ -5,6 +5,7 @@ import json
 import math
 import sqlite3
 import time
+import unicodedata
 from contextlib import closing
 from pathlib import Path
 
@@ -313,7 +314,11 @@ def reconcile(db, pid, v, d):
         )
         if pre["checked"]:
             return dict(state=r["state"], paid=r["paid"], duplicate=True)
-        need(pre["author"] != author, "请由另一名复核员签核")
+        need(
+            unicodedata.normalize("NFKC", pre["author"]).casefold()
+            != unicodedata.normalize("NFKC", author).casefold(),
+            "请由另一名复核员签核",
+        )
     else:
         # A zero-price member can still time out in a mixed-price reservation.
         # A request ID alone must never release it or create a financial receipt.

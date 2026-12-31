@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; base-uri 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; media-src blob: data:; img-src blob: data:; form-action 'none'"
+    />
+    <title>镜证 · 离线验收台</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --nav: #172a36;
+        --t: #152a38;
+        --muted: #546977;
+        --accent: #006f61;
+        --line: #d9e1e5;
+        --panel: #f5f8f9;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.6 -apple-system,
+          BlinkMacSystemFont,
+          "PingFang SC",
+          "Microsoft Yahei",
+          sans-serif;
+        color: var(--t);
+        background: #f4f6f8;
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      button,
+      input,
+      select,
+      textarea,
+      .button {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border: 1px solid #cdd9dd;
+        border-radius: 7px;
+        background: white;
+        cursor: pointer;
+        line-height: 1.42;
+        transition: background 0.15s;
+        min-height: 36px;
+        text-decoration: none;
+      }
+      button:hover,
+      .button:hover {
+        background: #ecf5f3;
+        border-color: #8db6af;
+      }
+      input:not([type="checkbox"]),
+      select,
+      textarea {
+        min-width: 0;
+        width: 100%;
+        background: #fff;
+        border: 1px solid #cdd8df;
+        border-radius: 7px;
+        padding: 8px 10px;
+        display: block;
+      }
+      input[type="checkbox"] {
+        accent-color: var(--accent);
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        margin: 3px 0;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+      :focus-visible {
+        outline: 3px solid #278fdf;
+        outline-offset: 2px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .primary,
+      .primary:hover {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+        font-weight: 600;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        background: var(--nav);
+        color: #fff;
+        gap: 16px;
+        padding: 15px 24px;
+      }
+      header h1 {
+        font-size: 17px;
+        letter-spacing: 0.03em;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header h1 span {
+        color: #b1c3cf;
+        font-weight: 400;
+        font-size: 13px;
+      }
+      header > div {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header button {
+        background: #263c49;
+        border-color: #47606e;
+      }
+      header button:hover {
+        background: #345160;
+      }
+      header .primary,
+      header .primary:hover {
+        background: #82e2cb;
+        color: #15352f;
+        border-color: #82e2cb;
+      }
+      header small {
+        color: #c1d1da;
+      }
+      svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        flex: none;
+      }
+      .brand {
+        width: 31px;
+        height: 31px;
+        color: #78e1ca;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 288px minmax(0, 1fr);
+        max-width: 1780px;
+        margin: auto;
+      }
+      nav {
+        background: white;
+        border-right: 1px solid var(--line);
+        padding: 21px 15px;
+        position: sticky;
+        top: 0;
+        align-self: start;
+        max-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+      .spread,
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .spread {
+        justify-content: space-between;
+      }
+      small,
+      .minor {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      progress {
+        display: block;
+        width: 100%;
+        height: 6px;
+        accent-color: var(--accent);
+        border: none;
+        border-radius: 3px;
+        background: #e7edee;
+      }
+      progress::-webkit-progress-bar {
+        background: #e7edee;
+        border-radius: 3px;
+      }
+      progress::-webkit-progress-value {
+        background: #008675;
+        border-radius: 3px;
+      }
+      #list {
+        overflow-y: auto;
+        min-height: 85px;
+        overscroll-behavior: contain;
+        padding: 2px 3px 12px;
+        scrollbar-width: thin;
+      }
+      #list h3 {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 16px 8px 6px;
+        font-weight: 500;
+      }
+      #list button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        border: 0;
+        min-height: 39px;
+        padding: 7px 8px;
+        text-align: left;
+        gap: 10px;
+        font-size: 13px;
+      }
+      #list button b {
+        font-weight: 500;
+        min-width: 23px;
+        color: #617887;
+        font-size: 12px;
+      }
+      #list button span {
+        margin-left: auto;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      #list button[aria-current="true"] {
+        color: #005f51;
+        background: #e2f5ef;
+        box-shadow: inset 3px 0 #008a76;
+        font-weight: 600;
+      }
+      #list button[aria-current="true"] b {
+        color: inherit;
+      }
+      main {
+        padding: 24px clamp(18px, 2.2vw, 36px) 50px;
+        min-width: 0;
+      }
+      section,
+      aside,
+      .strip {
+        border-radius: 12px;
+        background: white;
+        border: 1px solid var(--line);
+        padding: 20px;
+        min-width: 0;
+      }
+      .strip {
+        padding: 12px 16px;
+        margin-bottom: 22px;
+        border-color: #d2e4e0;
+        background: #edf6f4;
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+        color: #315b55;
+        font-size: 13px;
+      }
+      .strip svg {
+        margin-top: 2px;
+      }
+      h2 {
+        font-size: clamp(23px, 2.2vw, 32px);
+        line-height: 1.35;
+        letter-spacing: 0.01em;
+        margin: 6px 0;
+      }
+      .eyebrow {
+        color: #006f61;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      #goal {
+        color: var(--muted);
+      }
+      #target {
+        font-weight: 400;
+        color: var(--muted);
+        margin-left: 10px;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: minmax(0, 1.17fr) minmax(340px, 1fr);
+        gap: 18px;
+        margin-top: 18px;
+        align-items: start;
+      }
+      .col {
+        display: grid;
+        gap: 16px;
+        min-width: 0;
+      }
+      h3 {
+        font-size: 16px;
+        font-weight: 650;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        color: #006a5b;
+        background: #e4f4f0;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 5px;
+        padding: 3px 8px;
+        overflow-wrap: anywhere;
+      }
+      #movie,
+      #drawing {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16/9;
+        border-radius: 8px;
+        margin: 14px 0 8px;
+        background: #102037;
+      }
+      #movie[hidden],
+      [hidden] {
+        display: none !important;
+      }
+      #result {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.55;
+        margin: 14px 0 10px;
+        overflow-wrap: anywhere;
+      }
+      #files {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 14px 0 4px;
+      }
+      #files a {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+        color: #235262;
+      }
+      details {
+        margin-top: 12px;
+        border-top: 1px solid #e1e8ea;
+        padding-top: 9px;
+      }
+      summary {
+        font-size: 13px;
+        color: #33566a;
+        cursor: pointer;
+        padding: 4px 0;
+      }
+      pre {
+        font:
+          12px/1.65 ui-monospace,
+          Menlo,
+          monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #f2f5f6;
+        max-height: 260px;
+        overflow: auto;
+        padding: 11px;
+        border-radius: 6px;
+      }
+      #probe p {
+        margin-top: 9px;
+        overflow-wrap: anywhere;
+      }
+      #probe pre {
+        margin-bottom: 0;
+      }
+      .rule {
+        display: flex;
+        gap: 10px;
+        margin: 14px 0 0;
+        padding: 0 0 14px;
+        border-bottom: 1px solid #e6ecee;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .rule b {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 14px;
+      }
+      .rule span {
+        color: #415966;
+      }
+      .rule b {
+        color: var(--t);
+      }
+      .rule:last-child {
+        border: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+      #form label {
+        display: block;
+        font-size: 13px;
+        font-weight: 550;
+        margin-top: 14px;
+      }
+      #form :is(input, textarea, select) {
+        margin-top: 5px;
+        font-weight: 400;
+      }
+      #timer {
+        font:
+          600 16px ui-monospace,
+          Menlo,
+          monospace;
+        color: #076d60;
+      }
+      #clock {
+        background: var(--panel);
+        border: 1px solid #e1e9eb;
+        padding: 9px 12px;
+        border-radius: 8px;
+        margin-top: 14px;
+      }
+      #clock button {
+        font-size: 13px;
+        padding: 5px 10px;
+        min-height: 32px;
+      }
+      #hashLabel {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+        margin: 6px 0 0;
+        color: #506573;
+      }
+      #bottom {
+        margin-top: 18px;
+      }
+      #notice {
+        position: fixed;
+        z-index: 10;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 8px;
+        max-width: 90%;
+        width: max-content;
+        box-shadow: 0 3px 22px #07151e20;
+        color: white;
+        background: var(--nav);
+        padding: 12px 18px;
+      }
+      #notice:empty {
+        display: none;
+      }
+      .warn {
+        color: #aa4d15;
+      }
+      footer {
+        font-size: 12px;
+        line-height: 1.8;
+        color: var(--muted);
+        margin-top: 20px;
+        overflow-wrap: anywhere;
+      }
+      #showList {
+        display: none;
+      }
+      #listCount {
+        font-size: 12px;
+        color: #5a7181;
+      }
+      @media (max-width: 1200px) {
+        .layout {
+          grid-template-columns: 249px minmax(0, 1fr);
+        }
+        .cols {
+          grid-template-columns: minmax(0, 1fr) minmax(320px, 0.92fr);
+          gap: 14px;
+        }
+        section,
+        aside {
+          padding: 16px;
+        }
+        header small {
+          display: none;
+        }
+      }
+      @media (max-width: 980px) {
+        .cols {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        header h1 span {
+          display: none;
+        }
+        #form {
+          margin-top: 0;
+        }
+      }
+      @media (max-width: 730px) {
+        header {
+          padding: 12px;
+          gap: 5px;
+          flex-wrap: wrap;
+        }
+        header h1 {
+          font-size: 15px;
+          gap: 6px;
+        }
+        .brand {
+          width: 23px;
+          height: 23px;
+        }
+        header > div {
+          gap: 5px;
+        }
+        header button {
+          font-size: 12px;
+          padding: 6px 8px;
+        }
+        header button svg {
+          display: none;
+        }
+        main {
+          padding: 12px;
+        }
+        .strip {
+          margin: 0 0 13px;
+        }
+        .layout {
+          display: block;
+        }
+        nav {
+          display: none;
+          max-height: 75dvh;
+          position: static;
+          border-bottom: 1px solid var(--line);
+        }
+        nav.open {
+          display: flex;
+        }
+        #showList {
+          display: inline-flex;
+        }
+        #toolbar {
+          padding: 10px 12px;
+          background: white;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        #toolbar small {
+          font-size: 13px;
+        }
+        .cols {
+          gap: 13px;
+        }
+        .switches {
+          display: none;
+        }
+        button {
+          min-height: 40px;
+        }
+        #list button {
+          min-height: 44px;
+        }
+        input,
+        select,
+        textarea {
+          font-size: 16px;
+        }
+      }
+      @media (min-width: 731px) {
+        #toolbar {
+          display: none;
+        }
+      }
+      @media print {
+        nav,
+        header,
+        #toolbar,
+        .strip,
+        #bottom,
+        #clock,
+        button,
+        #files,
+        video {
+          display: none !important;
+        }
+        main {
+          padding: 0;
+        }
+        .layout,
+        .cols {
+          display: block;
+        }
+        section,
+        aside {
+          margin: 8px 0;
+          break-inside: avoid;
+        }
+        body {
+          background: white;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>
+        <svg viewBox="0 0 32 32" class="brand" aria-hidden="true">
+          <path
+            d="M3 11V4h8M21 4h8v7M29 21v7h-8M11 28H3v-7M10 16l4 4 8-9"
+            stroke-width="2.7"
+          /></svg
+        >镜证 · 离线验收台<span id="batch">101 – 250</span>
+      </h1>
+      <div>
+        <small id="saved" aria-live="polite">仅本机使用</small>
+        <button id="import">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" /></svg
+          >导入记录
+        </button>
+        <button id="export" class="primary">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+          >导出记录
+        </button>
+        <input
+          hidden
+          id="pickJSON"
+          type="file"
+          accept=".json,application/json"
+        />
+      </div>
+    </header>
+    <div id="toolbar">
+      <button id="showList" aria-expanded="false" aria-controls="nav">
+        选择项目</button
+      ><small id="mobileStats"></small>
+    </div>
+    <div class="layout">
+      <nav id="nav" aria-label="验收项目">
+        <div class="spread">
+          <h3>复核清单</h3>
+          <span id="stats" class="minor"></span>
+        </div>
+        <progress
+          id="progress"
+          max="150"
+          value="0"
+          aria-label="有结论的现场记录"
+        ></progress>
+        <input
+          type="search"
+          id="q"
+          placeholder="编号、工具或岗位"
+          aria-label="查找项目"
+        />
+        <select id="group" aria-label="按工序筛选">
+          <option value="">全部工序 · 150 项</option>
+        </select>
+        <select id="filter" aria-label="按记录筛选">
+          <option value="">所有记录状态</option>
+          <option value="empty">尚未填写</option>
+          <option value="draft">草稿</option>
+          <option value="missing">待补材料</option>
+          <option value="issue">发现问题</option>
+          <option value="pass">现场符合</option>
+        </select>
+        <div class="spread">
+          <span id="listCount"></span><button id="reset">清除筛选</button>
+        </div>
+        <div id="list"></div>
+      </nav>
+      <main>
+        <div class="strip">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l8 3v6q0 6-8 9-8-3-8-9V6zM9 12l2 2 4-5" /></svg
+          ><span
+            >这是现场记录。只填亲自核对过的项目。原件留在本机，导出 JSON
+            交独立签发人复核。关闭前请导出。</span
+          >
+        </div>
+        <div class="spread">
+          <div>
+            <div class="eyebrow">
+              <span id="path"></span><span id="target"></span>
+            </div>
+            <h2 id="heading" tabindex="-1"></h2>
+            <p id="goal"></p>
+          </div>
+          <div class="line switches">
+            <button id="prev" aria-label="上一项">上一项</button
+            ><button id="next">下一项</button>
+          </div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <section>
+              <div class="spread">
+                <h3>操作样例</h3>
+                <span class="pill">教学数据</span>
+              </div>
+              <video
+                id="movie"
+                playsinline
+                controls
+                muted
+                hidden
+                aria-label="萤石分选四镜教学样片"
+              ></video>
+              <img id="drawing" hidden alt="" />
+              <button id="replay" hidden>重播动效</button>
+              <p id="result"></p>
+              <p id="caption" class="minor"></p>
+              <div id="files"></div>
+              <details>
+                <summary>查看输入与输出</summary>
+                <pre id="inputs"></pre>
+                <pre id="outputs"></pre>
+              </details>
+              <details id="probe">
+                <summary>额外技术复验</summary>
+                <p id="test"></p>
+                <pre id="actual"></pre>
+              </details>
+            </section>
+            <section>
+              <div class="spread">
+                <h3>逐项核对</h3>
+                <span class="pill" id="role"></span>
+              </div>
+              <div id="rules"></div>
+            </section>
+          </div>
+          <aside id="form">
+            <div class="spread">
+              <h3>现场记录</h3>
+              <span class="pill" id="badge"></span>
+            </div>
+            <div id="clock" class="spread">
+              <span id="timer">00:00:00</span
+              ><button id="start">开始计时</button>
+            </div>
+            <label
+              >复核人代号<input
+                id="reviewer"
+                maxlength="48"
+                placeholder="填写本人代号，无需真实姓名"
+                autocomplete="off"
+            /></label>
+            <label
+              >设备与环境<input
+                id="environment"
+                maxlength="160"
+                placeholder="例如 本机 Mac · Blender 5.3"
+                autocomplete="off"
+            /></label>
+            <label
+              >实际观察<textarea
+                id="notes"
+                rows="4"
+                maxlength="2400"
+                placeholder="写下实测数值、操作结果、失败步骤或缺少的材料"
+              ></textarea>
+            </label>
+            <label
+              >原件索引<input
+                id="reference"
+                maxlength="240"
+                placeholder="受控编号、页码或时码，不填客户原文"
+            /></label>
+            <div class="line" style="margin-top: 10px">
+              <button id="hash">计算原件指纹</button
+              ><input id="proof" hidden type="file" /><button
+                id="removeHash"
+                hidden
+              >
+                清除指纹
+              </button>
+            </div>
+            <p id="hashLabel">仅保存 SHA-256。文件名与原件不会写入记录。</p>
+            <label
+              >本次观察<select id="status">
+                <option value="draft">草稿 · 尚未核完</option>
+                <option value="missing">待补材料</option>
+                <option value="issue">发现问题</option>
+                <option value="pass">现场符合 · 待独立签发</option>
+              </select></label
+            >
+            <div id="bottom" class="spread">
+              <button id="save">暂存本项</button
+              ><button id="advance" class="primary">暂存并继续</button>
+            </div>
+            <p class="minor" id="note" style="margin-top: 12px"></p>
+            <details>
+              <summary>怎样移交记录？</summary>
+              <p>
+                计时从点击开始，切换项目或关闭时暂停。浏览器存储可能被清除，换设备请导出记录，然后在另一台设备的同版本页面导入。选取脱敏后的原件或受控索引文件计算指纹，原件通过既有受控渠道另交。请勿将客户内容、个人信息或凭据写入本页。计时、勾选和样例通过均不作为正式签名。
+              </p>
+              <button id="erase">清除本机草稿</button>
+            </details>
+          </aside>
+        </div>
+        <footer id="foot"></footer>
+      </main>
+    </div>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <script type="application/json" id="payload">
+      %%PAYLOAD%%
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const data = JSON.parse($("payload").textContent);
+      const byId = new Map(data.items.map((i) => [String(i.step), i]));
+      const storeKey = [data.format, data.scope.catalog, data.scope.plan].join(
+        "/",
+      );
+      const ruleNames = {
+        positive: "核对正常结果",
+        negative: "复现反例",
+        rollback: "试做回退",
+        field: "核对现场原件",
+      };
+      const limits = {
+        reviewer: 48,
+        environment: 160,
+        notes: 2400,
+        reference: 240,
+        hash: 64,
+      };
+      const labels = {
+        draft: "草稿",
+        missing: "待补材料",
+        issue: "发现问题",
+        pass: "现场符合",
+      };
+      const blank = () => ({
+        status: "draft",
+        reviewer: "",
+        environment: "",
+        notes: "",
+        reference: "",
+        hash: "",
+        seconds: 0,
+        checks: {
+          positive: false,
+          negative: false,
+          rollback: false,
+          field: false,
+        },
+      });
+      let rows = {},
+        current =
+          byId.get(location.hash.slice(1)) ||
+          byId.get("134") ||
+          byId.get("322") ||
+          byId.get("471") ||
+          data.items[0],
+        started = null,
+        elapsed = 0,
+        noticeTimer,
+        hashJob = 0,
+        urls = [],
+        previous = null;
+      const packet = () => ({
+        format: data.format,
+        scope: data.scope,
+        independent_acceptance: false,
+        records: rows,
+      });
+      const show = (id, txt) => ($(id).textContent = txt);
+      function tell(txt) {
+        show("notice", txt);
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => show("notice", ""), 4300);
+      }
+      function element(tag, txt) {
+        let el = document.createElement(tag);
+        el.textContent = txt;
+        return el;
+      }
+      const sameFields = (a, b) =>
+        a &&
+        typeof a === "object" &&
+        !Array.isArray(a) &&
+        Object.keys(a).length === Object.keys(b).length &&
+        Object.keys(b).every((k) => Object.hasOwn(a, k));
+      function invalid(r) {
+        if (
+          !sameFields(r, blank()) ||
+          typeof r.status !== "string" ||
+          !Object.hasOwn(labels, r.status) ||
+          !sameFields(r.checks, ruleNames) ||
+          Object.values(r.checks).some((v) => typeof v !== "boolean") ||
+          !Number.isInteger(r.seconds) ||
+          r.seconds < 0 ||
+          r.seconds > 8640000
+        )
+          return "记录字段或计时有误";
+        for (const [k, n] of Object.entries(limits))
+          if (
+            typeof r[k] !== "string" ||
+            [...r[k]].length > n ||
+            r[k].includes("\0")
+          )
+            return "文字长度或内容不符";
+        if (r.hash && !/^[0-9a-f]{64}$/.test(r.hash)) return "原件指纹格式错误";
+        if (
+          r.status === "pass" &&
+          (!Object.values(r.checks).every(Boolean) ||
+            Object.keys(limits).some((k) => !r[k].trim()))
+        )
+          return "选「现场符合」前，请完成四项核对，填写人员、环境、观察和原件信息并计算指纹。";
+        if (["issue", "missing"].includes(r.status) && !r.notes.trim())
+          return "请先写下问题或缺少的材料。";
+        return "";
+      }
+      function read(text) {
+        const incoming = JSON.parse(text);
+        if (
+          !sameFields(incoming, packet()) ||
+          incoming.format !== data.format ||
+          incoming.independent_acceptance !== false ||
+          !sameFields(incoming.scope, data.scope) ||
+          Object.keys(data.scope).some(
+            (k) => incoming.scope[k] !== data.scope[k],
+          )
+        )
+          throw Error();
+        let a = incoming.records;
+        if (
+          !a ||
+          typeof a !== "object" ||
+          Array.isArray(a) ||
+          Object.entries(a).some(([k, r]) => !byId.has(k) || invalid(r))
+        )
+          throw Error();
+        return a;
+      }
+      function sync() {
+        try {
+          if (localStorage.getItem(storeKey) !== previous) {
+            show("saved", "其他窗口有更改 · 请导出");
+            return false;
+          }
+          let raw = JSON.stringify(packet());
+          localStorage.setItem(storeKey, raw);
+          previous = raw;
+          show("saved", "已暂存本机 · 关闭前请导出");
+          return true;
+        } catch {
+          show("saved", "无法暂存 · 关闭前请导出");
+          return false;
+        }
+      }
+      function selected() {
+        const q = $("q").value.trim().toLowerCase();
+        return data.items.filter(
+          (i) =>
+            (!$("group").value || i.group === $("group").value) &&
+            (!q ||
+              [i.step, i.title, i.role, i.group, i.target, i.goal]
+                .join(" ")
+                .toLowerCase()
+                .includes(q)) &&
+            (!$("filter").value ||
+              $("filter").value === (rows[i.step]?.status || "empty")),
+        );
+      }
+      function refresh(center = false) {
+        let n = Object.values(rows).filter((r) => r.status !== "draft").length;
+        $("progress").value = n;
+        show("stats", n + " / 150 已记录");
+        show("mobileStats", n + " / 150 已记录");
+        show("badge", labels[rows[current.step]?.status] || "尚未填写");
+        let list = $("list"),
+          group = "",
+          items = selected(),
+          focus,
+          scroll = list.scrollTop;
+        list.replaceChildren();
+        show(
+          "listCount",
+          items.length ? "共 " + items.length + " 项" : "无匹配项，请清除筛选",
+        );
+        for (const i of items) {
+          if (group !== i.group) {
+            list.append(element("h3", i.group));
+            group = i.group;
+          }
+          let b = element("button", "");
+          b.append(element("b", i.step), document.createTextNode(i.title));
+          if (rows[i.step])
+            b.append(element("span", labels[rows[i.step].status]));
+          if (i === current) {
+            b.setAttribute("aria-current", "true");
+            focus = b;
+          }
+          b.onclick = () => openItem(i);
+          list.append(b);
+        }
+        list.scrollTop =
+          center && focus
+            ? focus.offsetTop - list.offsetTop - list.clientHeight / 2
+            : scroll;
+        $("prev").disabled = !items.some((i) => i.step < current.step);
+        $("next").disabled = !items.some((i) => i.step > current.step);
+      }
+      function seconds() {
+        return Math.min(
+          8640000,
+          elapsed +
+            (started === null
+              ? 0
+              : Math.floor((performance.now() - started) / 1000)),
+        );
+      }
+      function clock() {
+        const t = seconds();
+        show(
+          "timer",
+          [Math.floor(t / 3600), Math.floor((t % 3600) / 60), t % 60]
+            .map((v) => String(v).padStart(2, "0"))
+            .join(":"),
+        );
+        show(
+          "start",
+          started === null ? (t ? "继续计时" : "开始计时") : "暂停计时",
+        );
+      }
+      function save() {
+        let r = blank();
+        r.seconds = seconds();
+        r.status = $("status").value;
+        for (let k in limits)
+          r[k] = k === "hash" ? $("hashLabel").dataset.digest : $(k).value;
+        for (let k in ruleNames) r.checks[k] = $("check-" + k).checked;
+        const err = invalid(r);
+        if (err) {
+          r.status = $("status").value = "draft";
+          tell(err);
+        }
+        if (invalid(r)) return false;
+        const changed = rows[current.step]?.status !== r.status;
+        rows[current.step] = r;
+        if (changed) refresh();
+        show(
+          "note",
+          err ||
+            (r.status === "pass"
+              ? "符合记录待独立签发。"
+              : "仅保留现场观察，关闭或换设备前请导出。"),
+        );
+        return sync() && !err;
+      }
+      function pause() {
+        if (started === null) return;
+        elapsed = seconds();
+        started = null;
+        clock();
+        save();
+      }
+      function setDigest(d) {
+        $("hashLabel").dataset.digest = d;
+        show(
+          "hashLabel",
+          d || "原件不上传。仅保存 SHA-256，不记录文件名。文件限 64 MiB。",
+        );
+        $("removeHash").hidden = !d;
+      }
+      function toggleNav(open) {
+        $("nav").classList.toggle("open", open);
+        $("showList").setAttribute("aria-expanded", String(open));
+        show("showList", open ? "收起清单" : "选择项目");
+      }
+      function link(title, name, raw, mime = "application/json") {
+        let a = element("a", title);
+        a.className = "button";
+        a.download = name;
+        a.href = URL.createObjectURL(new Blob([raw], { type: mime }));
+        return a;
+      }
+      function openItem(i, initial = false) {
+        if (!i) return;
+        pause();
+        hashJob++;
+        current = i;
+        toggleNav(false);
+        let r = rows[i.step] || blank();
+        elapsed = r.seconds;
+        clock();
+        show("path", i.family + " / " + i.group);
+        show("target", "计划 " + i.target);
+        show("heading", i.step + "　" + i.title);
+        show("goal", i.goal);
+        show("role", i.role);
+        show("result", i.report.summary);
+        show(
+          "caption",
+          [
+            i.step === 134 && data.film
+              ? "24 秒教学片 · 干矿给料 40 t/h，精矿干量 16 t/h。可对照下方输入与输出复算。"
+              : "",
+            ...i.report.warnings,
+          ]
+            .filter(Boolean)
+            .join("　"),
+        );
+        let v = $("movie");
+        v.pause();
+        v.hidden = !(data.film && i.step === 134);
+        if (v.hidden) {
+          v.removeAttribute("src");
+          v.load();
+        } else v.src = "data:video/mp4;base64," + data.film;
+        for (let u of urls) URL.revokeObjectURL(u);
+        urls = [];
+        $("files").replaceChildren();
+        function add(...args) {
+          let a = link(...args);
+          urls.push(a.href);
+          $("files").append(a);
+        }
+        const bytes = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+        const asset = Object.keys(i.attachments).find((name) =>
+          /\.(svg|png)$/.test(name),
+        );
+        const picture = $("drawing");
+        picture.removeAttribute("src");
+        picture.hidden = !asset;
+        $("replay").hidden = !asset?.endsWith(".svg");
+        if (asset) {
+          const blob = new Blob([bytes(i.attachments[asset])], {
+            type: asset.endsWith(".svg") ? "image/svg+xml" : "image/png",
+          });
+          const draw = () => {
+            if (picture.src) {
+              URL.revokeObjectURL(picture.src);
+              urls = urls.filter((url) => url !== picture.src);
+            }
+            const url = URL.createObjectURL(blob);
+            urls.push(url);
+            picture.alt = i.title + " · " + asset;
+            picture.src = url;
+          };
+          $("replay").onclick = draw;
+          draw();
+        } else $("replay").onclick = null;
+        add(
+          "完整样例 ZIP ↓",
+          i.step + "-case.zip",
+          bytes(i.bundle),
+          "application/zip",
+        );
+        for (const [id, title, value] of [
+          ["inputs", "样例输入", i.inputs],
+          ["outputs", "复算结果", i.report],
+        ]) {
+          let raw = JSON.stringify(value, null, 2);
+          show(
+            id,
+            title +
+              "\n" +
+              (raw.length > 14000
+                ? raw.slice(0, 14000) + "\n… 请下载完整文件"
+                : raw),
+          );
+          add(title + " ↓", i.step + "-" + id + ".json", i.original[id]);
+        }
+        $("outputs").append(
+          document.createTextNode(
+            "\n\n样例 ZIP 内 manifest.json 的 SHA-256\n" + i.pin,
+          ),
+        );
+        for (let [k, b] of Object.entries(i.attachments))
+          add(k + " ↓", k, bytes(b), "application/octet-stream");
+        $("probe").hidden = !i.probe;
+        if (i.probe) {
+          show("test", i.probe.test);
+          show(
+            "actual",
+            (i.probe.passed ? "本机复验通过" : "本机发现差异") +
+              "\n" +
+              i.probe.actual,
+          );
+        }
+        document.querySelectorAll("details").forEach((el) => (el.open = false));
+        $("rules").replaceChildren();
+        for (let [key, title] of Object.entries(ruleNames)) {
+          let l = element("label", ""),
+            c = document.createElement("input"),
+            s = element("span", "");
+          l.className = "rule";
+          c.type = "checkbox";
+          c.id = "check-" + key;
+          c.checked = r.checks[key];
+          c.onchange = save;
+          s.append(
+            element("b", title),
+            document.createTextNode(
+              i[
+                {
+                  positive: "acceptance",
+                  negative: "negative",
+                  rollback: "rollback",
+                  field: "external",
+                }[key]
+              ],
+            ),
+          );
+          l.append(c, s);
+          $("rules").append(l);
+        }
+        for (let k in limits) if (k !== "hash") $(k).value = r[k];
+        setDigest(r.hash);
+        $("status").value = r.status;
+        show("note", "没有原件也可填写「待补材料」，无需勾选未执行的操作。");
+        refresh(true);
+        if (!initial) {
+          window.scrollTo(0, 0);
+          $("heading").focus({ preventScroll: true });
+        }
+      }
+      $("showList").onclick = () => {
+        toggleNav(!$("nav").classList.contains("open"));
+        refresh(true);
+      };
+      for (let key of ["q", "filter", "group"])
+        $(key).oninput = () => {
+          refresh();
+          $("list").scrollTop = 0;
+        };
+      $("reset").onclick = () => {
+        for (let key of ["q", "filter", "group"]) $(key).value = "";
+        refresh(true);
+      };
+      for (const g of new Set(data.items.map((i) => i.group)))
+        $("group").add(new Option(g, g));
+      $("prev").onclick = () =>
+        openItem(
+          selected()
+            .filter((i) => i.step < current.step)
+            .pop(),
+        );
+      $("next").onclick = () =>
+        openItem(selected().find((i) => i.step > current.step));
+      for (let k in limits) if (k !== "hash") $(k).oninput = save;
+      $("status").onchange = save;
+      $("start").onclick = () => {
+        if (started !== null) {
+          pause();
+          return;
+        }
+        started = performance.now();
+        clock();
+        save();
+      };
+      setInterval(() => {
+        if (started !== null) {
+          clock();
+          if (seconds() !== rows[current.step]?.seconds) save();
+        }
+      }, 1000);
+      window.addEventListener("pagehide", pause);
+      $("save").onclick = () => {
+        if (save()) tell("已暂存第 " + current.step + " 项，关闭前请导出。");
+      };
+      $("advance").onclick = () => {
+        pause();
+        if (!save()) {
+          if ($("saved").textContent.includes("无法"))
+            tell("无法暂存，请导出记录后再切换。");
+          return;
+        }
+        let rest = selected().filter((i) => i !== current && !rows[i.step]);
+        if (!rest.length) {
+          tell("当前范围已无空白项目，可导出记录。");
+          return;
+        }
+        openItem(rest.find((i) => i.step > current.step) || rest[0]);
+      };
+      $("hash").onclick = () => $("proof").click();
+      $("removeHash").onclick = () => {
+        hashJob++;
+        setDigest("");
+        save();
+      };
+      $("proof").onchange = async (e) => {
+        let file = e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        let job = ++hashJob;
+        setDigest("");
+        save();
+        if (file.size > 64 * 1024 ** 2 || !file.size) {
+          tell("请选取非空且不超过 64 MiB 的文件或受控索引。");
+          return;
+        }
+        try {
+          let sha = await crypto.subtle.digest(
+            "SHA-256",
+            await file.arrayBuffer(),
+          );
+          if (job !== hashJob) return;
+          setDigest(
+            Array.from(new Uint8Array(sha), (b) =>
+              b.toString(16).padStart(2, "0"),
+            ).join(""),
+          );
+          save();
+          tell("已在本机计算指纹。");
+        } catch {
+          tell("当前浏览器无法计算指纹，请在本机浏览器中打开。");
+        }
+      };
+      $("export").onclick = () => {
+        pause();
+        let a = link(
+          "导出",
+          "镜证-现场记录-" +
+            new Date().toISOString().replaceAll(":", "-") +
+            ".json",
+          JSON.stringify(packet(), null, 2),
+        );
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        tell(
+          "已请求下载 " +
+            Object.keys(rows).length +
+            " 条记录。请确认文件已保存。",
+        );
+      };
+      $("import").onclick = () => $("pickJSON").click();
+      $("pickJSON").onchange = async (e) => {
+        const file = e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        if (file.size > 8 * 1024 ** 2) {
+          tell("记录超过 8 MiB。");
+          return;
+        }
+        try {
+          let incoming = read(await file.text());
+          pause();
+          const keys = Object.keys(incoming);
+          const overlap = keys.filter(
+            (k) =>
+              rows[k] &&
+              JSON.stringify(rows[k]) !== JSON.stringify(incoming[k]),
+          );
+          if (overlap.length) {
+            tell(
+              "第 " +
+                overlap.slice(0, 4).join("、") +
+                " 项存在冲突。未导入，已保留本机版本。",
+            );
+            return;
+          }
+          if (!keys.length) {
+            tell("文件内没有记录。");
+            return;
+          }
+          rows = { ...rows, ...incoming };
+          const ok = sync();
+          $("reset").click();
+          openItem(byId.get(keys[0]));
+          tell(
+            "已读取 " +
+              keys.length +
+              " 项。" +
+              (ok ? "未覆盖本机记录。" : "请另行导出。"),
+          );
+        } catch {
+          tell("拒绝导入。请核对格式、版本与现场记录，不能导入签收声明。");
+        }
+      };
+      $("erase").onclick = () => {
+        if (
+          !confirm(
+            "将清除本页全部现场记录，包括尚未导出的内容。已导出文件不受影响。确认清除？",
+          )
+        )
+          return;
+        pause();
+        rows = {};
+        sync();
+        openItem(current);
+        tell("已清除本页记录。");
+      };
+      show(
+        "foot",
+        "现场记录与正式签收分开统计。此页不签发回执。  工具 " +
+          data.scope.catalog.slice(0, 12) +
+          "  ·  计划 " +
+          data.scope.plan.slice(0, 12),
+      );
+      try {
+        previous = localStorage.getItem(storeKey);
+        if (previous) {
+          rows = read(previous);
+          show("saved", "已恢复本机记录");
+        }
+      } catch {
+        show("saved", "本机存储不可用 · 请导出");
+        previous = undefined;
+      }
+      show("batch", data.items[0].step + " – " + data.items.at(-1).step);
+      openItem(current, true);
+    </script>
+  </body>
+</html>

@@ -89,7 +89,10 @@ def _export(path, report):
 def _execute_order(pid, revision, order, run, demo, export):
     _valid(isinstance(pid, str) and _ID.fullmatch(pid))
     _valid(type(revision) is int and 1 <= revision < 2**63)
-    _valid(type(order) is dict and order.keys() <= {"task", "demo", "inputs", "manual"})
+    _valid(
+        type(order) is dict
+        and order.keys() <= {"task", "demo", "inputs", "manual", "scene"}
+    )
     _valid(type(run) is bool and type(demo) is bool)
     _valid(type(order.get("task")) is str and order["task"].strip())
     _valid(
@@ -138,7 +141,7 @@ def _execute_order(pid, revision, order, run, demo, export):
             )
         )
         _valid(not response.get("restricted") and not response.get("blocked"))
-        if "manual" in body:
+        if body.get("manual"):
             _valid(body["manual"] == ids)
         if not body["demo"]:
             _valid(set(body.get("inputs", {})) == set(ids))

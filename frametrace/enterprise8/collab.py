@@ -189,6 +189,8 @@ def state(store, key, card, cursor=0):
             rev=key[2],
             member=w["name"],
             role=w["role"],
+            shot_count=len(p.shots),
+            project_sha=fingerprint(p.model_dump()),
             jobs=jobs,
             segments=rows("""select s.batch,s.job,s.sid,s.frames,j.sha,j.state,j.source,r.certificate
                 from fleet86_segments s join team86_jobs j using (tenant,pid,v,job)

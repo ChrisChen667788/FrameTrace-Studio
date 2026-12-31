@@ -68,6 +68,12 @@ def test_cli_stdin_plan_file_run(desk, tmp_path, monkeypatch, capsys):
     assert cli.submit(pid, 1, ORDER, run=True)["rid"] == summary["rid"]
 
 
+def test_browser_auto_order_with_empty_selection(desk):
+    pid, calls = desk
+    result = cli.submit(pid, 1, {**ORDER, "manual": []}, run=True)
+    assert result["status"] == "ok" and len(calls) == 2
+
+
 def test_cli_demo_and_incomplete(desk):
     pid, calls = desk
     order = {"task": TASK}

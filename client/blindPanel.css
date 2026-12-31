@@ -1,0 +1,101 @@
+.ftDirector .ftJury,
+.ftDirector .ftResume {
+  background: var(--ft-bg);
+  border: 1px solid var(--ft-line);
+  border-radius: 9px;
+  margin: 12px 0;
+  padding: 12px 15px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ftDirector .ftJury summary,
+.ftDirector .ftResume summary {
+  cursor: pointer;
+  color: var(--ft-text);
+  font-weight: 560;
+}
+.ftDirector .ftJury :is(h3, summary) svg {
+  vertical-align: middle;
+  color: var(--ft-accent);
+  margin-right: 6px;
+}
+.ftDirector .ftJury summary small {
+  margin-left: 8px;
+  display: inline;
+  font-size: 12px;
+}
+.ftDirector .ftJury :is(.ftJuryTop, .ftJuryConsent, .ftBatch) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.ftDirector .ftJuryTop h3 {
+  margin: 0 auto 0 0;
+}
+.ftDirector .ftJury .ftJuryConsent {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  color: var(--ft-text);
+  margin: 14px 0;
+}
+.ftDirector .ftJury .ftJuryConsent input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ft-accent);
+}
+.ftDirector .ftSeatGrid,
+.ftDirector .ftJurySetup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 8px;
+  align-items: end;
+  margin: 12px 0;
+}
+.ftDirector .ftJurySetup strong,
+.ftDirector .ftSeatGrid span,
+.ftDirector .ftJuryTop span {
+  font-variant-numeric: tabular-nums;
+  color: var(--ft-accent);
+  font-weight: 550;
+}
+.ftDirector .ftJurySetup strong,
+.ftDirector .ftSeatGrid span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+.ftDirector .ftSeatGrid button {
+  justify-content: center;
+}
+.ftDirector .ftJury .ftBatch input,
+.ftDirector .ftResume input {
+  flex: 1 1 265px;
+  width: 100%;
+  min-width: 0;
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+}
+.ftDirector .ftJury input[hidden] {
+  display: none;
+}
+.ftDirector .ftJury .ftActions,
+.ftDirector .ftResume .ftActions {
+  margin: 10px 0 4px;
+}
+@media (max-width: 590px) {
+  .ftDirector .ftJury summary small {
+    display: block;
+    margin-left: 0;
+  }
+  .ftDirector .ftJury button {
+    min-height: 42px;
+  }
+  .ftDirector .ftJury {
+    padding: 11px;
+  }
+}

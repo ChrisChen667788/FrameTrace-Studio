@@ -1,0 +1,137 @@
+/* Local examples share the same source of truth as the production director. */
+.caseStrip {
+  --case-line: var(--ft-line);
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 12px;
+  padding: 7px 18px;
+  background: var(--ft-soft);
+  border-bottom: 1px solid var(--case-line);
+  font-size: 12px;
+  color: var(--ft-muted);
+}
+.caseStrip .caseToggle {
+  padding-inline: 4px;
+  color: var(--ft-text);
+}
+.caseStrip .caseToggle svg {
+  width: 14px;
+}
+.caseStrip > label {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+}
+.caseStrip select {
+  min-height: 32px;
+  background: var(--ft-surface);
+  padding-inline: 7px;
+  border: 1px solid var(--ft-edge);
+  border-radius: var(--ft-field);
+}
+.caseStrip > span {
+  margin-left: auto;
+  white-space: nowrap;
+}
+#casePicker:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  flex: 1;
+  max-width: 725px;
+}
+#casePicker button {
+  padding: 4px;
+  border: 1px solid var(--case-line);
+  color: var(--ft-text);
+  gap: 6px;
+}
+#casePicker button:hover {
+  background: var(--ft-hover);
+  border-color: var(--ft-edge);
+}
+#casePicker button > svg:first-child {
+  color: var(--ft-accent);
+}
+#casePicker button:nth-child(2) > svg:first-child {
+  color: var(--ft-warn);
+}
+#casePicker button:nth-child(3) > svg:first-child {
+  color: var(--ft-blue);
+}
+#casePicker button:nth-child(4) > svg:first-child {
+  color: var(--ft-violet);
+}
+#casePicker button > svg:last-child {
+  color: var(--ft-muted);
+  width: 13px;
+}
+#casePicker small {
+  color: var(--ft-muted);
+  font-size: 12px;
+}
+.caseStrip[data-folded="true"] {
+  padding-block: 1px;
+}
+.ftUnit button.entryAnchor {
+  min-height: 28px;
+  padding: 2px 6px;
+  margin-right: 6px;
+  font: 12px var(--ft-mono);
+}
+.ftPreview .entryRule {
+  border-left: 2px solid var(--ft-blue);
+  padding-left: 10px;
+}
+.ftPreview .entryRule strong {
+  display: block;
+  font-size: 12px;
+  color: var(--ft-blue);
+}
+@media (max-width: 1290px) {
+  .caseStrip:not([data-folded="true"]) > span {
+    display: none;
+  }
+  #casePicker button > svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 1190px) {
+  #casePicker small {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .caseStrip {
+    padding: 5px 10px 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .caseStrip > label {
+    margin-left: auto;
+  }
+  #casePicker:not([hidden]) {
+    flex-basis: 100%;
+    gap: 4px;
+  }
+  #casePicker button {
+    padding: 2px;
+    gap: 4px;
+    min-height: 38px;
+  }
+}
+@media (pointer: coarse) {
+  .caseStrip button,
+  .caseStrip select,
+  #casePicker button,
+  .ftUnit button.entryAnchor {
+    min-height: 44px;
+  }
+}
+
+.ftDirector .ftPreview .ftBriefNotice {
+  color: var(--ft-accent);
+}

@@ -841,6 +841,23 @@
   }
 }
 @media (max-width: 650px) {
+  .wsNoStorage .wsJump {
+    flex-wrap: wrap;
+  }
+  .wsNoStorage .wsJump p {
+    flex-basis: 100%;
+    color: var(--ft-warn);
+    margin: 0;
+    padding: 1px 4px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .wsNoStorage .wsDraftNotice {
+    display: none;
+  }
+  .wsNoStorage {
+    scroll-padding-top: 32px;
+  }
   .wsJump {
     display: flex;
     align-items: center;
@@ -1065,4 +1082,53 @@
 }
 .shell .ws .wsSearch input:focus-visible {
   outline: none;
+}
+
+.wsNative {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 12px 0;
+  padding-block: 8px;
+  border-block: 1px solid var(--ft-line);
+  color: var(--ft-accent);
+  font-size: 12px;
+  font-weight: 500;
+}
+.wsNative svg {
+  width: 16px;
+  height: 16px;
+}
+.wsNative small {
+  margin-left: auto;
+  color: var(--ft-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wsconfig .wsRecover, .wsconfig .wsDraftNotice {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--ft-line);
+  border-radius: 8px;
+  background: var(--ft-selected);
+  overflow-wrap: anywhere;
+}
+.wsconfig .wsRecover button {
+  min-height: 38px;
+  padding: 7px 10px;
+  margin: 4px 6px 0 0;
+  white-space: normal;
+}
+.wsconfig .wsConfirm {
+  display: inline-block;
+  margin-inline-start: 6px;
+  font-size: 12px;
+  color: var(--ft-accent);
+}
+.wsconfig .wscheck {min-height: 36px}
+.wsconfig .wscheck span {min-width: 0}
+.wsconfig .wsDraftNotice {color:var(--ft-accent);font-size:13px}
+@media (pointer: coarse) {
+  .wsconfig .wsRecover button,.wsconfig .wscheck {min-height:44px}
 }

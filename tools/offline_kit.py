@@ -273,16 +273,20 @@ def verify(project, kit, checksum):
                     if sidecar.read(4) == bytes.fromhex("00051607"):
                         continue
             present.add(p.relative_to(root).as_posix())
-    require(
-        present == data["files"].keys() and "web/index.html" in present,
-        "Missing or extra package members",
-    )
+    # Report every difference before creating a target environment. A missing
+    # file must not mask an unrelated changed binary or unexpected extra file.
+    expected = set(data["files"]) | {"web/index.html"}
+    require("web/index.html" in data["files"], "Missing UI entry in manifest")
+    issues = ["missing " + name for name in sorted(expected - present)]
+    issues += ["extra " + name for name in sorted(present - expected)]
     for name, sha in data["files"].items():
         relative = safe(name)
-        require(
-            relative.parts[0] in ("web", "python", "app")
-            and digest(root / relative) == sha,
-            "Package integrity check failed",
+        require(relative.parts[0] in ("web", "python", "app"), "Unknown package root")
+        if name in present and digest(root / relative) != sha:
+            issues.append("changed " + name)
+    if issues:
+        raise ValueError(
+            "Package integrity check failed: " + json.dumps(issues, ensure_ascii=False)
         )
     return data
 

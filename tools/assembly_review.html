@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; script-src 'unsafe-inline'; media-src 'self' file:; base-uri 'none'; form-action 'none'"
+  />
+  <title>镜证 · 装配审片室</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --line: #2b323b;
+      --w: #eff3f5;
+      --sub: #a9b4c0;
+      --mint: #95e5cb;
+      background: #101317;
+      color: var(--w);
+      font:
+        15px/1.6 -apple-system,
+        BlinkMacSystemFont,
+        "PingFang SC",
+        sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+    }
+    main,
+    header > div {
+      max-width: 1640px;
+      margin: auto;
+      padding: 0 clamp(14px, 3.3vw, 54px);
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+    }
+    header > div,
+    .row,
+    nav,
+    .buttons,
+    .meta,
+    .strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header > div {
+      min-height: 65px;
+      font-weight: 600;
+      gap: 12px;
+    }
+    .logo {
+      width: 26px;
+      color: var(--mint);
+    }
+    small,
+    .over,
+    .count,
+    .num,
+    .strip b {
+      font:
+        12px/1.5 ui-monospace,
+        "SF Mono",
+        monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.055em;
+    }
+    .over,
+    .num {
+      color: var(--mint);
+    }
+    .over {
+      letter-spacing: 0.16em;
+    }
+    .num {
+      font-size: 13px;
+    }
+    .grow {
+      flex: 1;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(23px, 2.3vw, 36px);
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    a,
+    button {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--w);
+      font: inherit;
+      font-size: 14px;
+      border: 1px solid #39414a;
+      background: #20252c;
+      border-radius: 7px;
+      text-decoration: none;
+      padding: 7px 13px;
+    }
+    button:hover,
+    a:hover {
+      background: #313944;
+      border-color: #768492;
+    }
+    button[aria-pressed="true"] {
+      background: #213832;
+      border-color: #497f70;
+      color: var(--mint);
+    }
+    a.primary {
+      color: #0f211e;
+      background: var(--mint);
+      border-color: var(--mint);
+      font-weight: 600;
+    }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #f6c986;
+      outline-offset: 3px;
+    }
+    small,
+    .muted,
+    p,
+    .count {
+      color: var(--sub);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .head {
+      margin: 26px 0 18px;
+      justify-content: space-between;
+    }
+    .head div > small {
+      display: block;
+      margin-bottom: 7px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(275px, 23vw, 355px);
+      gap: clamp(18px, 2vw, 32px);
+      align-items: start;
+    }
+    .pane,
+    aside {
+      min-width: 0;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #050709;
+      overflow: hidden;
+      border-radius: 10px;
+      isolation: isolate;
+    }
+    video,
+    .layer,
+    .stage img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      inset: 0;
+      display: block;
+    }
+    .divider {
+      position: absolute;
+      height: 100%;
+      left: var(--split);
+      border-left: 2px solid white;
+      pointer-events: none;
+    }
+    #after {
+      clip-path: inset(0 0 0 var(--split));
+    }
+    #split {
+      opacity: 0;
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      cursor: ew-resize;
+    }
+    .divider:after {
+      content: "‹  ›";
+      white-space: pre;
+      display: block;
+      position: absolute;
+      background: white;
+      color: #111;
+      border-radius: 25px;
+      padding: 0 8px;
+      left: 0;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .layer:focus-within {
+      outline: 3px solid var(--mint);
+      outline-offset: -4px;
+    }
+    .label {
+      position: absolute;
+      top: 12px;
+      font-size: 12px;
+      border-radius: 4px;
+      background: #0c0f13df;
+      color: white;
+      padding: 4px 10px;
+    }
+    .left {
+      left: 12px;
+    }
+    .right {
+      right: 12px;
+    }
+    .meta {
+      margin: 14px 0 10px;
+    }
+    .meta input {
+      min-width: 55px;
+      flex: 1;
+      accent-color: var(--mint);
+      margin: 0;
+    }
+    .meta button {
+      padding: 5px 10px;
+    }
+    .strip {
+      background: #171c22;
+      border: 1px solid var(--line);
+      padding: 13px 16px;
+      justify-content: space-between;
+      border-radius: 8px;
+      gap: 10px 17px;
+    }
+    .strip b {
+      color: var(--mint);
+      font-size: 14px;
+    }
+    .strip span {
+      display: block;
+      color: var(--sub);
+      font-size: 12px;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+      gap: 11px;
+      margin-top: 22px;
+    }
+    nav button {
+      justify-content: flex-start;
+      text-align: left;
+      padding: 6px;
+      line-height: 1.45;
+    }
+    nav small {
+      display: block;
+      color: inherit;
+      opacity: 0.8;
+    }
+    nav img {
+      border-radius: 4px;
+      width: 34%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      max-width: 125px;
+    }
+    aside section {
+      border-top: 1px solid var(--line);
+      padding: 16px 0;
+    }
+    aside section:first-child {
+      padding-top: 0;
+      border: 0;
+    }
+    p {
+      font-size: 14px;
+      line-height: 1.75;
+      margin-top: 8px;
+    }
+    .swatches {
+      display: flex;
+      gap: 4px;
+      margin: 14px 0 0;
+    }
+    .swatches i {
+      height: 6px;
+      flex: 1;
+      border-radius: 2px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      margin: 10px 0;
+      font-size: 14px;
+    }
+    dt {
+      color: var(--sub);
+    }
+    dd {
+      margin: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    aside a {
+      font-size: 13px;
+    }
+    .links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .links a:first-child {
+      grid-column: span 2;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      margin-top: 18px;
+      padding: 15px 0 28px;
+      color: var(--sub);
+      font-size: 13px;
+    }
+    @media (max-width: 950px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 22px;
+      }
+      aside section {
+        padding-top: 0;
+        border: 0;
+      }
+      .head {
+        margin-top: 18px;
+      }
+    }
+    @media (max-width: 610px) {
+      aside {
+        display: block;
+      }
+      aside section {
+        border-top: 1px solid var(--line);
+        padding: 14px 0;
+      }
+      .wordmark {
+        display: none;
+      }
+      .head {
+        gap: 16px;
+      }
+      header > div {
+        gap: 7px;
+      }
+      header a,
+      button {
+        font-size: 13px;
+        padding: 6px 9px;
+      }
+      .meta {
+        gap: 6px;
+      }
+      nav {
+        grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr));
+        gap: 6px;
+      }
+      nav button {
+        display: block;
+      }
+      nav img {
+        width: 100%;
+        max-width: none;
+      }
+      .strip {
+        padding: 10px;
+        gap: 6px;
+      }
+      .strip b {
+        font-size: 12px;
+      }
+      .strip span {
+        font-size: 11px;
+      }
+      nav small {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <svg
+        class="logo"
+        viewBox="0 0 32 32"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        aria-hidden="true"
+      >
+        <path
+          d="M3 11V3h8m10 0h8v8M3 21v8h8m10 0h8v-8M16 8l7 4v8l-7 4-7-4v-8zm7 4-7 4-7-4m7 4v8"
+        />
+      </svg>
+      镜证 <span class="wordmark">/　装配审片室</span><span class="grow"></span
+      ><small>LOCAL</small
+      ><a id="reel" hidden href="assembly-reel.mp4">播放合辑 ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="row head">
+      <div>
+        <small class="over" id="seq"></small>
+        <h1 id="title"></h1>
+      </div>
+      <div class="buttons">
+        <button id="clip">连续运镜</button
+        ><button id="compare">同机位对照</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="pane">
+        <div class="stage">
+          <video
+            id="film"
+            controls
+            playsinline
+            muted
+            preload="auto"
+            aria-label="装配无声演示"
+          ></video>
+          <div class="layer" id="layer" hidden style="--split: 50%">
+            <img id="before" alt="原棚同机位" /><img
+              id="after"
+              alt="新版同机位"
+            /><span class="label left">原棚</span
+            ><span class="label right">新版</span>
+            <div class="divider"></div>
+            <input
+              id="split"
+              type="range"
+              aria-label="原棚画面占比"
+              value="50"
+              min="0"
+              max="100"
+            />
+          </div>
+        </div>
+        <div id="timeline" class="meta">
+          <button id="back" aria-label="上一帧">−1 帧</button
+          ><input
+            id="time"
+            type="range"
+            aria-label="定位帧"
+            min="1"
+            max="96"
+            value="1"
+          /><button id="next" aria-label="下一帧">+1 帧</button
+          ><span class="num" id="counter"></span>
+        </div>
+        <div id="keys" class="meta" hidden>
+          <button>起幅 01</button><button>中段 49</button
+          ><button>落幅 96</button><a id="full" target="_blank">新版原图 ↗</a>
+        </div>
+        <div class="strip" id="metrics"></div>
+        <nav aria-label="选择镜头" id="shots"></nav>
+        <p id="hint" role="status"></p>
+      </div>
+      <aside>
+        <section>
+          <h2>观察重点</h2>
+          <p id="focus"></p>
+        </section>
+        <section>
+          <h2 id="art"></h2>
+          <p id="intent"></p>
+          <div id="palette" class="swatches" aria-label="面光源色板"></div>
+        </section>
+        <section>
+          <h2>工程复核</h2>
+          <dl id="stats"></dl>
+          <p id="scope"></p>
+        </section>
+        <section class="links">
+          <a class="primary" id="project" download>下载 Blender 工程 ↓</a
+          ><a id="still" target="_blank">中段原图</a
+          ><a id="video" download>镜头 MP4</a
+          ><a id="data" target="_blank">机械与机位</a
+          ><a id="direction" target="_blank">导演参数</a>
+        </section>
+      </aside>
+    </div>
+    <footer>
+      本机私阅 ·
+      教学转速。所示厂房、材质、灯光为视觉设计。抽样结果仅适用于指定几何与时点，不能作为制造或运行依据。<span
+        id="limits"
+      ></span>
+    </footer>
+  </main>
+  <script type="application/json" id="info">
+    __ASSEMBLY_DATA__
+  </script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id),
+      db = JSON.parse($("info").textContent),
+      video = $("film"),
+      names = {
+        mill: [
+          "球磨机整机",
+          "磨矿装置群",
+          "先看固定支架与管线，再跟随筒身的螺栓辨认回转。观察筒面磨痕、涂层与窗边反射。",
+        ],
+        drive: [
+          "齿轮传动",
+          "虚拟剖示",
+          "在独立副本中虚拟隐藏局部外罩。看钢色小齿轮与红色大齿圈如何反向转动。图中齿形只作演示。",
+        ],
+        turbine: [
+          "汽轮机转子",
+          "拆检展示",
+          "转子已移出汽缸。在修订后的展示架上观察叶列慢转，留意叶缘高光如何扫过相邻叶片。",
+        ],
+      };
+    let shot,
+      frame = 1,
+      mode = false;
+    const el = (tag, txt) => {
+      const node = document.createElement(tag);
+      node.textContent = txt;
+      return node;
+    };
+    const pressed = (node, on) => node.setAttribute("aria-pressed", String(on));
+    const pad = (x) => String(x).padStart(2, "0");
+    const items = db.shots.map((s, i) => {
+      const btn = el("button", ""),
+        pic = el("img", ""),
+        t = el("span", names[s.kind][0]);
+      pic.src = s.id + "/hero.png";
+      pic.alt = "";
+      t.append(el("small", pad(i + 1) + "　" + names[s.kind][1]));
+      btn.append(pic, t);
+      btn.onclick = () => openShot(i);
+      $("shots").append(btn);
+      return btn;
+    });
+    function paint(n) {
+      frame = Math.min(96, Math.max(1, n));
+      $("counter").textContent = pad(frame) + " / 96";
+      $("time").value = frame;
+      const fields = [["镜头焦距", shot.lens[frame - 1].toFixed(1) + " mm"]];
+      shot.rpm.forEach((speed, i) =>
+        fields.push([
+          shot.kind === "turbine" ? "转子转速" : i ? "小齿轮转速" : "筒体转速",
+          (speed > 0 ? "+" : "") + speed.toFixed(2) + " rpm",
+        ]),
+      );
+      fields.push(["镜头内时间", ((frame - 1) / 24).toFixed(2) + " s"]);
+      $("metrics").replaceChildren(
+        ...fields.map(([k, v]) => {
+          let d = el("div", "");
+          d.append(el("span", k), el("b", v));
+          return d;
+        }),
+      );
+    }
+    function seek(n) {
+      video.pause();
+      paint(n);
+      video.currentTime = (frame - 0.5) / 24;
+    }
+    function key(i) {
+      let file = "/" + ["start", "hero", "end"][i] + ".png";
+      $("before").src = shot.ref + file;
+      $("after").src = shot.id + file;
+      $("full").href = shot.id + file;
+      Array.from($("keys").querySelectorAll("button")).forEach((b, k) =>
+        pressed(b, k === i),
+      );
+      paint([1, 49, 96][i]);
+    }
+    function change(compare) {
+      mode = compare && !!shot.ref;
+      pressed($("clip"), !mode);
+      pressed($("compare"), mode);
+      $("layer").hidden = $("keys").hidden = !mode;
+      $("timeline").hidden = video.hidden = mode;
+      if (mode) {
+        video.pause();
+        key(1);
+      } else {
+        seek(frame);
+      }
+      $("hint").textContent = mode
+        ? "拖动白线对照原棚与新版。机位、机械运动和静帧采样相同，场景、表面和曝光联动改变。"
+        : "空格播放或暂停，左右方向键逐帧查看。每段 4 秒，24 fps，1280 × 720。";
+    }
+    function openShot(i) {
+      video.pause();
+      shot = db.shots[i];
+      items.forEach((b, j) => pressed(b, i === j));
+      const [title, sub, desc] = names[shot.kind];
+      $("seq").textContent =
+        "SHOT " + pad(i + 1) + "  /  " + pad(items.length) + "　" + sub;
+      $("title").textContent = title;
+      $("focus").textContent = desc;
+      $("compare").hidden = !shot.ref;
+      $("art").textContent =
+        shot.kind === "drive" ? "共用整机美术方案" : "美术与运镜意图";
+      $("intent").textContent = shot.intent;
+      $("palette").replaceChildren(
+        ...shot.lights.map((color) => {
+          const t = el("i", "");
+          t.style.backgroundColor = color;
+          t.title = color;
+          return t;
+        }),
+      );
+      $("stats").replaceChildren();
+      for (const [k, v] of [
+        ["随动网格", shot.parts],
+        ["调整材质", shot.surfaces],
+        ["新增环境物件", shot.environment],
+        ["静帧宽度", shot.width + " px"],
+        ["动画采样", shot.spp + " spp"],
+        ["解码最大平均色差", shot.error.toFixed(2) + " / 255"],
+      ]) {
+        $("stats").append(el("dt", k), el("dd", v));
+      }
+      $("scope").textContent =
+        (shot.kind === "turbine" ? "转轴与固定件" : "大、小齿轮") +
+        "在 " +
+        shot.samples +
+        " 个采样时点未检出三角面相交。" +
+        (shot.kind === "turbine" ? "叶列另查扫掠包围盒。" : "");
+      for (const [id, file] of Object.entries({
+        project: "scene.blend",
+        still: "hero.png",
+        video: "film.mp4",
+        direction: "direction.json",
+        data: "assembly.json",
+      }))
+        $(id).href = shot.id + "/" + file;
+      $("project").download = shot.id + ".blend";
+      $("video").download = shot.id + ".mp4";
+      video.poster = shot.id + "/start.png";
+      video.src = shot.id + "/film.mp4";
+      frame = 1;
+      change(false);
+    }
+    video.addEventListener("error", () => {
+      $("hint").textContent =
+        "本机无法播放，请检查文件是否已完整解压和浏览器 H.264 支持。";
+    });
+    function tick() {
+      if (!video.paused && !mode) {
+        let n = Math.min(96, Math.floor(video.currentTime * 24) + 1);
+        if (n !== frame) paint(n);
+        requestAnimationFrame(tick);
+      }
+    }
+    video.onplay = tick;
+    video.onended = () => {
+      if (!mode) paint(96);
+    };
+    video.onseeked = () => {
+      if (!mode) paint(Math.floor(video.currentTime * 24) + 1);
+    };
+    $("split").oninput = (e) =>
+      $("layer").style.setProperty("--split", e.target.value + "%");
+    $("clip").onclick = () => change(false);
+    $("compare").onclick = () => change(true);
+    $("time").oninput = (e) => seek(+e.target.value);
+    $("back").onclick = () => seek(frame - 1);
+    $("next").onclick = () => seek(frame + 1);
+    $("keys")
+      .querySelectorAll("button")
+      .forEach((b, i) => (b.onclick = () => key(i)));
+    document.onkeydown = (e) => {
+      if (
+        mode ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.target.matches("input,video,a") ||
+        (e.repeat && e.code === "Space")
+      )
+        return;
+      if (e.code === "Space" && !e.target.matches("button")) {
+        e.preventDefault();
+        video.paused ? video.play() : video.pause();
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        seek(frame + (e.key === "ArrowLeft" ? -1 : 1));
+      }
+    };
+    $("reel").hidden = !db.reel;
+    $("limits").textContent =
+      " 解码误差按 160 × 90 缩略图 RGB 通道的平均绝对差统计。";
+    openShot(0);
+  </script>
+</html>

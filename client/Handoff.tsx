@@ -1,3 +1,4 @@
+import { ReviewPins, useMasterProof } from "./ReviewPins";
 import { Audience, navigateSections } from "./Revision";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -117,6 +118,10 @@ function Desk({ p, locked, open }: Props) {
     Number(frame) >= 0 &&
     Number(frame) < clip.end_frame - clip.start_frame;
   const player = useRef<HTMLVideoElement>(null);
+  const proof = useMasterProof(
+    p,
+    film && tab === "issues" && !!record?.artifact,
+  );
   const box = useRef<HTMLDivElement>(null);
   const [issueText, edit] = useState("");
   const frozen = busy || locked;
@@ -195,7 +200,7 @@ function Desk({ p, locked, open }: Props) {
   function jump(n: number) {
     if (!player.current) return;
     player.current.pause();
-    player.current.currentTime = n / p.report.fps;
+    player.current.currentTime = (n + 0.5) / p.report.fps;
     player.current.scrollIntoView({ block: "nearest" });
   }
   const noMedia = record ? (
@@ -527,12 +532,33 @@ function Desk({ p, locked, open }: Props) {
                     </figcaption>
                   </figure>
                 )}
+                {film && p.report && (
+                  <ReviewPins
+                    proof={proof}
+                    project={p}
+                    frames={p.report.frames}
+                    fps={p.report.fps}
+                    target="master"
+                    media={player}
+                    view="交接"
+                    seek={(f) => {
+                      const shot = p.report.shots.find(
+                        (x: any) => f >= x.start_frame && f < x.end_frame,
+                      );
+                      if (shot) {
+                        point(shot.id);
+                        seek(String(f - shot.start_frame));
+                        jump(f);
+                      }
+                    }}
+                  />
+                )}
                 {film && (
                   <video
                     aria-label="批注定位预览"
                     ref={player}
                     controls
-                    src={fileURL(p, "movie.mp4")}
+                    src={proof.src}
                     preload="metadata"
                   />
                 )}

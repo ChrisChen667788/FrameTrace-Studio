@@ -1,4 +1,6 @@
 import { KeyBindings } from "./WorkspaceKeys";
+import { useEditKeys } from "./EditKeyBindings";
+import { displayKey } from "./EditKeys";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -163,6 +165,8 @@ export function ToolHints() {
 }
 
 export function Shortcuts() {
+  const edit = useEditKeys();
+  const marks = [edit.i, edit.o].map(displayKey).join(" / ");
   const groups = [
     [
       Command,
@@ -212,13 +216,14 @@ export function Shortcuts() {
       Film,
       "四轨时间线",
       [
-        ["反向 / 停止 / 正向", "J K L"],
-        ["设入点 / 出点", "I O"],
-        ["跳到标记", "⇧", "I / O"],
+        ["上一帧 / 下一帧", displayKey(edit.ArrowLeft), displayKey(edit.ArrowRight)],
+        ["反向 / 暂停 / 正向", [edit.j, edit.k, edit.l].map(displayKey).join(" ")],
+        ["设入点 / 出点", marks],
+        ["跳到标记", "⇧", marks],
         ["区间循环", "⇧", "空格"],
         ["清除选区", "Alt", "X"],
-        ["适配选区 / 全片", "Z / 0"],
-        ["拆镜", "S"],
+        ["适配选区 / 全片", displayKey(edit.z) + " / 0"],
+        ["拆镜", displayKey(edit.s)],
       ],
     ],
   ] as const;

@@ -1,0 +1,270 @@
+/* The surrounding workspace is inert while browsing. Avoid sampling and
+   blurring the entire viewport for every keystroke. */
+dialog:has(.tool-explorer)::backdrop {
+  background: rgb(3 7 12 / 72%);
+  backdrop-filter: none;
+}
+.tool-explorer {
+  container: tool-explorer / inline-size;
+  background: var(--ft-soft);
+  border: 1px solid var(--ft-edge);
+  border-radius: var(--ft-card);
+  padding: clamp(9px, 1.3vw, 16px);
+  margin-block: 12px;
+  font-size: 13px;
+  color: var(--ft-text);
+  min-width: 0;
+}
+.tool-explorer .te-header,
+.tool-explorer .te-controls,
+.tool-explorer .te-pins,
+.tool-explorer nav,
+.te-eyebrow,
+.te-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tool-explorer .te-header {
+  color: var(--ft-muted);
+  margin-bottom: 10px;
+}
+.tool-explorer strong {
+  color: var(--ft-text);
+  font-weight: 600;
+  font-size: 15px;
+}
+.tool-explorer button,
+.tool-explorer select {
+  min-width: 0;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  border: 1px solid var(--ft-edge);
+  border-radius: var(--ft-field);
+  background: var(--ft-raised);
+  color: var(--ft-text);
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+  padding: 6px 9px;
+}
+.tool-explorer button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+.tool-explorer button[aria-pressed="true"] {
+  background: var(--ft-selected);
+  color: var(--ft-accent);
+  border-color: color-mix(in srgb, var(--ft-accent) 48%, transparent);
+}
+.tool-explorer :is(button, select, summary):focus-visible,
+.tool-explorer .te-query:focus-within {
+  outline: 2px solid var(--ft-focus);
+  outline-offset: 2px;
+}
+.tool-explorer svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.tool-explorer .te-query {
+  flex: 1 1 160px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ft-muted);
+  padding-inline: 9px;
+  min-height: 36px;
+  border-radius: var(--ft-field);
+  border: 1px solid var(--ft-edge);
+  background: var(--ft-panel);
+}
+.tool-explorer .te-query input {
+  padding: 0;
+  min-width: 0;
+  min-height: 32px;
+  font-size: 13px;
+  margin: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  color: var(--ft-text);
+  background: transparent;
+  outline: none;
+}
+.tool-explorer .te-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  gap: 6px;
+  margin-block: 7px;
+}
+.tool-explorer select {
+  width: 100%;
+}
+.tool-explorer .te-pins {
+  min-height: 34px;
+  margin-bottom: 9px;
+  justify-content: flex-start;
+}
+.te-pins span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 74px;
+  color: var(--ft-muted);
+  font-variant-numeric: tabular-nums;
+}
+.te-pins .te-mode {
+  margin-left: auto;
+}
+.te-main {
+  display: grid;
+  grid-template-columns: minmax(208px, 37%) minmax(0, 1fr);
+  gap: 12px;
+}
+.tool-explorer .te-main ul {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tool-explorer .te-main li {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+}
+.tool-explorer .te-row {
+  justify-content: flex-start;
+  text-align: left;
+  flex: 1;
+  min-height: 42px;
+  gap: 8px;
+}
+.tool-explorer .te-row span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.tool-explorer .te-pin {
+  width: 36px;
+  min-height: 40px;
+}
+.tool-explorer nav {
+  margin-block: 8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ft-muted);
+}
+.tool-explorer .te-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 8px;
+}
+.tool-explorer .te-trace {
+  margin: 0;
+  min-width: 0;
+  background: var(--ft-panel);
+  border: 1px solid var(--ft-line);
+  padding: 12px;
+  border-radius: var(--ft-card);
+  overflow-wrap: anywhere;
+}
+.tool-explorer .te-trace h4 {
+  margin-block: 6px;
+  font-size: 16px;
+  color: var(--ft-text);
+}
+.tool-explorer .te-eyebrow {
+  color: var(--ft-muted);
+  font-size: 12px;
+}
+.tool-explorer code {
+  font: 12px/1.55 var(--ft-mono);
+  color: var(--ft-blue);
+  background: transparent;
+  padding: 0;
+}
+.tool-explorer .te-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.tool-explorer .te-tags button {
+  font-size: 12px;
+  min-height: 30px;
+  padding: 3px 7px;
+}
+.tool-explorer .te-trace dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 7px;
+  margin-block: 12px;
+  line-height: 1.6;
+}
+.tool-explorer .te-comparison dl {
+  display: block;
+}
+.tool-explorer .te-comparison dt {
+  margin-top: 7px;
+}
+.tool-explorer .te-trace dt {
+  color: var(--ft-muted);
+}
+.tool-explorer .te-trace dd {
+  margin: 0;
+}
+.tool-explorer .te-trace details {
+  border-top: 1px solid var(--ft-edge);
+  padding-top: 5px;
+}
+.tool-explorer .te-trace summary {
+  display: list-item;
+  cursor: pointer;
+  padding-block: 8px;
+  color: var(--ft-accent);
+}
+.tool-explorer .te-trace summary svg {
+  vertical-align: middle;
+}
+.tool-explorer .te-trace details code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.tool-explorer small {
+  display: block;
+  margin-top: 10px;
+  color: var(--ft-muted);
+}
+.tool-explorer .te-empty {
+  border-block: 1px solid var(--ft-edge);
+  text-align: center;
+  padding-block: 24px;
+}
+.te-alert {
+  color: var(--ft-warn);
+  margin-block: 8px;
+}
+@container tool-explorer (max-width: 580px) {
+  .te-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tool-explorer .te-main ul {
+    max-height: 190px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+}
+@media (pointer: coarse) {
+  .tool-explorer :is(button, select, .te-tags button, .te-pin, .te-row) {
+    min-height: 44px;
+  }
+}

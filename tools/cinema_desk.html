@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+  <title>镜证 · 工业影像审片台</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101113;
+      --panel: #191b1f;
+      --raised: #24272c;
+      --rule: #34373d;
+      --muted: #a6adb6;
+      --ink: #f0f1f3;
+      --ember: #ff9954;
+      --ice: #94d7ea;
+      --pad: clamp(14px, 2.2vw, 42px);
+      --code: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      color: var(--ink);
+      background: var(--bg);
+      font: 14px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body, h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    body { max-width: 1820px; margin: auto; padding: 0 var(--pad) 20px; }
+    button, select, a {
+      font: inherit;
+      color: inherit;
+      text-decoration: none;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+    }
+    button, a, .row { display: inline-flex; align-items: center; gap: 8px; }
+    button, a { min-height: 36px; padding: 6px 9px; justify-content: center; }
+    button:hover:enabled, a:hover, select:hover { background-color: var(--raised); color: white; }
+    button:disabled { cursor: default; opacity: .36; }
+    button:active:enabled { background: var(--rule); }
+    :is(button, a, input, select):focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+    select { min-width: 0; background: var(--raised); padding: 6px 8px; }
+    input { accent-color: var(--ember); cursor: pointer; margin: 0; }
+    svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    svg.defs { display: block; position: absolute; width: 0; height: 0; }
+    b, h1, h2, h3 { font-weight: 600; }
+    small, .subtle { color: var(--muted); font-size: 12px; }
+    .mono, time, output, dd { font-family: var(--code); font-variant-numeric: tabular-nums; }
+    .grow { flex: 1; min-width: 0; }
+    .ember { color: var(--ember); }
+    .ice { color: var(--ice); }
+    header { display: flex; align-items: center; gap: 5vw; border-bottom: 1px solid var(--rule); }
+    .brand { gap: 11px; font-weight: 600; font-size: 18px; letter-spacing: .03em; }
+    .brand svg { width: 29px; height: 29px; color: var(--ember); }
+    .brand .mono { font-size: 11px; letter-spacing: .085em; color: var(--muted); }
+    nav { display: flex; align-items: stretch; gap: 5px; }
+    nav button { height: 62px; border: 0; position: relative; color: var(--muted); padding-inline: 16px; border-radius: 0; }
+    nav button[aria-pressed=true] { color: var(--ink); font-weight: 600; }
+    nav button[aria-pressed=true]::after { content: ""; height: 2px; position: absolute; inset: auto 10px -1px; background: var(--ember); }
+    nav button[aria-pressed=true] svg { color: var(--ember); }
+    .state { margin-left: auto; color: var(--muted); font-size: 12px; }
+    .state svg { width: 15px; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(298px, 24vw, 368px); gap: clamp(14px, 1.8vw, 32px); align-items: start; }
+    section, aside { min-width: 0; }
+    .heading { display: flex; height: 58px; align-items: center; gap: 12px; }
+    h1 { font-size: 17px; letter-spacing: .03em; }
+    .heading .mono { font-size: 12px; color: var(--ember); }
+    .heading small { margin-left: auto; flex-shrink: 0; }
+    .heading h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #stage { position: relative; overflow: hidden; background: #060709; border-radius: 5px 5px 0 0; }
+    .canvas { width: 100%; margin: auto; aspect-ratio: 16 / 9; position: relative; }
+    @media(min-width: 960px) { .canvas { max-width: max(650px, calc((100vh - 306px) * 16 / 9)); } }
+    video, .still, #before { display: block; width: 100%; height: 100%; object-fit: contain; }
+    video { cursor: pointer; }
+    #old, #boxes { position: absolute; inset: 0; pointer-events: none; }
+    #old { clip-path: inset(0 calc(100% - var(--cut)) 0 0); background: black; }
+    #wipe { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+    #divider { pointer-events: none; position: absolute; inset: 0 auto 0 var(--cut); width: 2px; background: #fff; transform: translateX(-50%); box-shadow: 0 0 8px #0008; }
+    #divider i { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); display: grid; place-items: center; width: 38px; height: 38px; background: white; color: #111; border-radius: 50%; box-shadow: 0 1px 10px #0009; }
+    #wipe:focus-visible + #divider i { outline: 3px solid var(--ember); outline-offset: 3px; }
+    #compare small { background: #101113db; color: white; border-radius: 3px; padding: 4px 9px; position: absolute; top: 12px; left: 12px; pointer-events: none; }
+    #compare small + small { left: auto; right: 12px; color: var(--ember); }
+    .box { position: absolute; border: 2px solid var(--ember); box-shadow: 0 0 0 1px #15151575; min-width: 2px; min-height: 2px; }
+    .box span { position: absolute; top: 0; left: 0; padding: 1px 4px; color: #17130e; background: var(--ember); font: 600 12px/1.35 var(--code); }
+    #status { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); max-width: 92%; min-width: 220px; padding: 15px; background: #15171aed; border: 1px solid var(--rule); text-align: center; }
+    #bar { background: var(--panel); padding: 8px 12px 11px; border-radius: 0 0 5px 5px; }
+    #track { position: relative; height: 28px; }
+    #seek { display: block; width: 100%; height: 100%; appearance: none; -webkit-appearance: none; background: transparent; }
+    #seek::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right,var(--ember) var(--at),#535860 var(--at)); }
+    #seek::-moz-range-track { height: 4px; background: linear-gradient(to right,var(--ember) var(--at),#535860 var(--at)); }
+    #seek::-webkit-slider-thumb { appearance: none; width: 10px; height: 14px; margin-top: -5px; background: #ffd0af; border-radius: 2px; }
+    #seek::-moz-range-thumb { width: 10px; height: 14px; background: #ffd0af; border: 0; border-radius: 2px; }
+    #track i { width: 1px; height: 6px; position: absolute; top: 2px; background: #b1b6bd; pointer-events: none; }
+    .controls { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; }
+    .controls .row { gap: 4px; }
+    .controls .right { justify-self: end; }
+    time { font-size: 14px; color: var(--ember); }
+    #frames { font-size: 12px; margin-left: 5px; color: var(--muted); }
+    #play { height: 37px; width: 50px; background: var(--ember); color: #251609; }
+    #play:hover, #jump:hover { background: #ffb67f; color: black; }
+    #play svg { stroke-width: 1.2; fill: currentColor; }
+    #rate { font: 13px var(--code); padding-block: 8px; }
+    #samples { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+    #samples button { border-color: var(--rule); font: 13px var(--code); }
+    #samples button[aria-pressed=true], #toggle[aria-pressed=true] { color: var(--ember); background: #31261e; border-color: #97633e; }
+    #label { margin-right: auto; font-size: 13px; color: var(--muted); }
+    #toggle { font-size: 13px; }
+    #chapters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin-top: 15px; }
+    #chapters button { text-align: left; background: var(--panel); border: 1px solid var(--rule); padding: 7px; justify-content: flex-start; gap: 12px; }
+    #chapters button:hover { background: var(--raised); }
+    #chapters button[aria-pressed=true] { border-color: var(--ember); background: #211e1c; }
+    #chapters img { width: 35%; max-width: 112px; aspect-ratio: 16/9; object-fit: cover; border-radius: 2px; background: black; }
+    #chapters small { display: block; font: 12px/1.7 var(--code); }
+    #chapters button[aria-pressed=true] small { color: var(--ember); }
+    #chapters b { font-size: 14px; }
+    #hint { margin-top: 12px; min-height: 24px; font-size: 13px; color: var(--muted); }
+    aside { margin-top: 58px; border-top: 1px solid #454950; }
+    .module { padding: 16px 0 18px; border-bottom: 1px solid var(--rule); }
+    h2 { display: flex; align-items: center; gap: 9px; font-size: 15px; margin-bottom: 10px; }
+    h2 svg { color: var(--muted); }
+    .module p { color: #bfc4cc; font-size: 13px; line-height: 1.78; }
+    .module small { font-weight: 400; margin-left: auto; }
+    #blend { width: 100%; margin-top: 15px; font-size: 13px; background: var(--raised); border: 1px solid #41454b; }
+    #blend:hover { background: #31343a; }
+    #hero { color: var(--ice); margin-top: 10px; font-size: 13px; width: 100%; }
+    #fragments { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+    #fragments i { position:absolute; transform:translate(-50%,-50%); border:2px solid var(--ember);
+      box-shadow: 0 0 0 1px #141619ad; width:3.5%; aspect-ratio:1; border-radius:50%; }
+    #fragments i:last-child {border-color:var(--ice);}
+    #fragments:not(:empty)::after {content:"破碎后首个采样帧 · 两个碎片中心"; font-size:12px;
+      background:#101113dd; position:absolute; left:10px; top:10px; padding:4px 8px; border-radius:3px;}
+    .pairs { margin-top: 10px; font-size: 13px; display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: baseline; }
+    dt { color: var(--muted); }
+    dd { justify-self: end; text-align: right; overflow-wrap: anywhere; }
+    #inspection .finding { margin-top: 9px; padding: 10px 12px; background: var(--panel); border-left: 2px solid var(--ember); }
+    .finding h3 { font-size: 13px; }
+    .finding p { font-size: 12px; margin-top: 4px; }
+    #model { font: 12px var(--code); margin-bottom: 9px; overflow-wrap: anywhere; }
+    .jumpRow { display: flex; margin: 11px 0 6px; gap: 7px; }
+    #event { flex: 1; font-size: 13px; }
+    #jump { background: var(--ember); color: #23180e; font-size: 13px; font-weight: 600; }
+    #eventNote { font-size: 12px; color: var(--muted); }
+    footer { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; font-size: 12px; color: var(--muted); }
+    footer a { padding: 4px 0; min-height: 30px; color: var(--ice); flex: none; }
+    @media(max-width: 1100px) {
+      nav button { padding-inline: 10px; }
+      .brand .mono, #frames { display: none; }
+      #chapters button { gap: 7px; }
+      #chapters small { font-size: 11px; }
+      #chapters b { font-size: 13px; }
+    }
+    @media(max-width: 959px) {
+      main { display: block; }
+      aside { margin: 16px 0 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 24px; }
+      .module { min-width: 0; }
+      .heading { height: 50px; }
+    }
+    @media(max-width: 720px) {
+      header { display: grid; grid-template-columns: 1fr auto; gap: 0; }
+      .state { grid-area: 1 / 2; }
+      .brand { height: 50px; font-size: 16px; }
+      .brand svg { width: 24px; }
+      nav { grid-column: 1/-1; gap: 0; }
+      nav button { flex: 1; height: 44px; gap: 5px; padding: 0; font-size: 13px; white-space: nowrap; }
+      nav button svg { width: 16px; }
+      .heading { height: 44px; gap: 8px; }
+      h1 { font-size: 15px; }
+      .heading small { font-size: 11px; }
+      .controls .row { gap: 0; }
+      #bar { padding: 5px 8px 8px; }
+      #chapters { gap: 6px; }
+      #chapters button { display: block; padding: 5px; }
+      #chapters img { width: 100%; max-width: none; display: block; margin-bottom: 5px; }
+      #chapters small { font-size: 11px; }
+      #chapters b { font-size: 12px; }
+      .controls button { padding: 7px 8px; min-height: 40px; }
+      #play { width: 40px; }
+      #rate { font-size: 12px; padding: 8px 0; }
+      time { font-size: 12px; }
+      #label { width: 100%; font-size: 12px; }
+      #samples button { padding-inline: 8px; }
+      #toggle svg { display: none; }
+      #hint { font-size: 12px; }
+      #divider i { width: 30px; height: 30px; }
+      aside { display: block; }
+      footer { margin-top: 12px; gap: 4px; }
+      footer .grow { flex-basis: 100%; }
+    }
+    @media(max-width: 390px) {
+      :root { --pad: 10px; }
+      nav button svg, .heading .mono, #expand { display: none; }
+      #play { width: 35px; }
+      .controls button { padding-inline: 6px; }
+      .controls svg { width: 16px; }
+      time { font-size: 11px; }
+      #chapters { gap: 4px; }
+      #chapters small { font-size: 10px; }
+      #chapters button { padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true">
+    <symbol id="frame" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></symbol>
+    <symbol id="split" viewBox="0 0 24 24"><path d="M12 2v20M9 5H3v14h6M15 5h6v14h-6M9 12H6m9 0h3"/></symbol>
+    <symbol id="scope" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 7v6m-3-3h6"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="start" viewBox="0 0 24 24"><path d="M6 4L20 12 6 20z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+    <symbol id="step" viewBox="0 0 24 24"><path d="M5 5l10 7L5 19zM19 5v14"/></symbol>
+    <symbol id="full" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/></symbol>
+    <symbol id="grab" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5m8-10 5 5-5 5"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7zm0 20V12m9-5-9 5-9-5"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M2 12h5L10 4l4 16 3-8h5"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4m5 4V6m5 10V9"/></symbol>
+  </svg>
+  <header>
+    <div class="row brand">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path stroke-width="2.4" d="M10 3H3v7m15-7h7v7M3 18v7h7m8 0h7v-7"/><path fill="currentColor" stroke="none" d="M8 8h12v3h-9v3h7v3h-7v4H8z"/></svg>
+      镜证 <span class="mono">FRAMETRACE</span>
+    </div>
+    <nav aria-label="审片模式">
+      <button data-mode="film" aria-pressed="true"><svg><use href="#film"/></svg>成片播放</button>
+      <button data-mode="compare" aria-pressed="false"><svg><use href="#split"/></svg>画面对照</button>
+      <button data-mode="review" aria-pressed="false"><svg><use href="#frame"/></svg>视觉审片</button>
+    </nav>
+    <span class="state row"><svg><use href="#lock"/></svg>本机离线 · 内部样片</span>
+  </header>
+  <main>
+    <section aria-label="监看">
+      <div class="heading"><span class="mono" id="no"></span><h1 id="title"></h1><small id="format"></small></div>
+      <div id="stage">
+        <div class="canvas">
+          <video id="movie" muted playsinline preload="auto" aria-label="工业装配与湿磨剖面无声样片"></video>
+          <img class="still" id="preview" hidden alt="本轮渲染采样帧">
+          <div id="compare" style="--cut:50%" hidden>
+            <div id="old"><img id="before" alt="上轮参照画面"></div>
+            <input type="range" min="0" max="100" value="50" id="wipe" aria-label="左侧上轮画面占比">
+            <div id="divider"><i><svg><use href="#grab"/></svg></i></div>
+            <small>上轮</small><small>本轮</small>
+          </div>
+          <div id="boxes" aria-hidden="true" hidden></div>
+          <div id="fragments" aria-hidden="true"></div>
+          <div id="status" role="status" hidden></div>
+        </div>
+      </div>
+      <div id="bar">
+        <div id="transport">
+          <div id="track"><input id="seek" type="range" min="1" value="1" step="1" aria-label="成片帧号"></div>
+          <div class="controls">
+            <div class="row"><time id="tc" aria-label="时码"></time><span class="mono" id="frames"></span></div>
+            <div class="row">
+              <button id="prev" title="上一帧（←）" aria-label="上一帧"><svg style="transform:scaleX(-1)"><use href="#step"/></svg></button>
+              <button id="play" title="播放或暂停（空格）" aria-label="播放"><svg><use id="playIcon" href="#start"/></svg></button>
+              <button id="next" title="下一帧（→）" aria-label="下一帧"><svg><use href="#step"/></svg></button>
+            </div>
+            <div class="row right">
+              <select id="rate" aria-label="播放速度">
+                <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option>
+              </select>
+              <button id="expand" title="全屏播放" aria-label="全屏播放"><svg><use href="#full"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div id="samples" hidden>
+          <span id="label">镜头内帧号</span>
+          <button id="toggle" aria-pressed="true"><svg><use href="#frame"/></svg>定位框</button>
+        </div>
+      </div>
+      <div id="chapters" role="group" aria-label="选择镜头"></div>
+      <p id="hint"></p>
+    </section>
+    <aside aria-label="镜头详情">
+      <div class="module" id="inspection" hidden>
+        <h2><svg><use href="#scope"/></svg>模型标记<small id="boxCount"></small></h2>
+        <div class="ice" id="model"></div>
+        <div id="checks"></div>
+      </div>
+      <div class="module">
+        <h2><svg><use href="#box"/></svg>镜头说明<small id="length"></small></h2>
+        <p id="desc"></p>
+        <a id="blend" download><svg><use href="#save"/></svg>下载 Blender 工程</a>
+        <a id="hero" hidden target="_blank" rel="noopener">查看 4K 定帧 ↗</a>
+      </div>
+      <div class="module">
+        <h2><svg><use href="#wave"/></svg>破碎事件<small id="eventCount"></small></h2>
+        <div class="jumpRow"><select id="event" aria-label="湿磨镜头内破碎事件"></select><button id="jump">定位到帧</button></div>
+        <p id="eventNote"></p>
+        <dl class="pairs">
+          <dt>接近速度</dt><dd id="speed"></dd>
+          <dt>法向耗散能量</dt><dd id="energy"></dd>
+        </dl>
+      </div>
+      <div class="module">
+        <h2><svg><use href="#chart"/></svg>数值检查<small>湿磨截面</small></h2>
+        <dl class="pairs">
+          <dt>颗粒质量误差</dt><dd id="mass"></dd>
+          <dt>采样重叠峰值</dt><dd id="overlap"></dd>
+          <dt>液体相对质量误差</dt><dd id="fluid"></dd>
+        </dl>
+      </div>
+    </aside>
+  </main>
+  <footer>
+    <span class="grow">二维颗粒与一维浅水示例，未做现场标定或独立盲评。<span id="mae"></span></span>
+    <a id="download" download><svg><use href="#save"/></svg>下载成片 MP4</a>
+  </footer>
+  <script>
+    "use strict";
+    const DATA=__CINEMA_DATA__;
+    const $ = id => document.getElementById(id);
+    const {shots, stats, events} = DATA;
+    const fps = 24, total = shots.reduce((sum,s) => sum + s.count, 0);
+    const movie = $("movie"), seek = $("seek");
+    const modes = [...document.querySelectorAll("[data-mode]")];
+    const chapters = [], pad = (n, len=2) => String(n).padStart(len,"0");
+    const current = () => shots.find(s => frame >= s.start && frame < s.start+s.count);
+    const wet = shots.find(s => s.id === "wet");
+    const labels = {
+      penetration:"疑似穿模", floating:"疑似悬浮", plastic:"塑料感", mirror:"镜面过强",
+      cropped:"主体裁切", too_small:"主体偏小", defocus:"主体失焦",
+      crushed:"暗部压黑", blown:"亮部溢出", flat:"光线平淡"
+    };
+    let mode="film", frame=0, shown=null, raf=0;
+    function asset(path) {
+      if (typeof path !== "string" || !/^[\p{L}\p{N}_ .\/-]+$/u.test(path)
+          || path.startsWith("/") || path.split("/").some(part => !part || part === "..")) {
+        throw new Error("素材须使用本地相对路径");
+      }
+      return path;
+    }
+    function add(parent, tag, text) {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      parent.append(el);
+      return el;
+    }
+    function notice(message) {
+      $("status").textContent = message;
+      $("status").hidden = !message;
+    }
+    function tc(i) {
+      return [Math.floor(i/fps/60), Math.floor(i/fps)%60, i%fps].map(n=>pad(n)).join(":");
+    }
+    function readout(i) {
+      $("fragments").replaceChildren();
+      frame = Math.min(total-1, Math.max(0,i));
+      const shot = current();
+      seek.value = frame+1;
+      seek.style.setProperty("--at", (100*frame/(total-1))+"%");
+      seek.setAttribute("aria-valuetext", `第 ${frame+1} 帧，共 ${total} 帧`);
+      $("tc").textContent = tc(frame);
+      $("frames").textContent = `${pad(frame+1,3)} / ${total}`;
+      $("prev").disabled = frame === 0;
+      $("next").disabled = frame === total-1;
+      if (shown === shot) return;
+      shown = shot;
+      $("no").textContent = `${pad(shots.indexOf(shot)+1)} / ${pad(shots.length)}`;
+      $("title").textContent = shot.title;
+      $("length").textContent = `${shot.count} 帧 · ${shot.count/fps} 秒`;
+      $("desc").textContent = shot.desc;
+      $("blend").href = asset(shot.blend);
+      $("hero").hidden=!shot.hero;
+      if (shot.hero) $("hero").href=asset(shot.hero);
+      chapters.forEach(el => el.setAttribute("aria-pressed", el.dataset.shot===shot.id));
+    }
+    function scrub(i) {
+      movie.pause();
+      readout(i);
+      // Sample just inside the requested frame, without crossing the next PTS.
+      movie.currentTime = (frame+0.05)/fps;
+    }
+    function syncVideo() {
+      if (movie.seeking || mode !== "film") return;
+      const i = Math.min(total-1,Math.floor(movie.currentTime*fps+1e-5));
+      if (i !== frame) readout(i);
+    }
+    function transport() {
+      const active = !movie.paused && !movie.ended;
+      if(active) $("fragments").replaceChildren();
+      $("playIcon").setAttribute("href",active?"#pause":"#start");
+      $("play").setAttribute("aria-label",active?"暂停":"播放");
+      cancelAnimationFrame(raf);
+      function tick() {
+        syncVideo();
+        if (!movie.paused && !movie.ended) raf=requestAnimationFrame(tick);
+      }
+      tick();
+    }
+    function togglePlay() {
+      if (!movie.paused) return movie.pause();
+      if (movie.ended || frame===total-1) scrub(0);
+      movie.play().catch(() => {
+        if (mode==="film" && movie.error) notice("无法播放。请确认成片和审片页在同一目录。");
+      });
+    }
+    function review(sample) {
+      const boxes = sample.boxes || [], checks = sample.pixel_checks || [];
+      $("checks").replaceChildren();
+      $("boxes").replaceChildren();
+      $("boxCount").textContent = `${boxes.length} 处 · F${pad(sample.frame,3)}`;
+      if (!boxes.length) add($("checks"), "p", "模型未标记疑点。建议放大检查接触面、材质和焦点。");
+      let k=0;
+      boxes.forEach(({label,bbox_2d},i) => {
+        const [x,y,x2,y2] = bbox_2d;
+        const box=add($("boxes"), "div");
+        box.className="box";
+        Object.assign(box.style, {
+          left: x/10+"%", top: y/10+"%", width: (x2-x)/10+"%", height: (y2-y)/10+"%"
+        });
+        const badge=add(box,"span",pad(i+1));
+        if (x>900) Object.assign(badge.style,{left:"auto",right:0});
+        if (y>900) Object.assign(badge.style,{top:"auto",bottom:0});
+        const item=add($("checks"),"div");
+        item.className="finding";
+        add(item,"h3", `${pad(i+1)}　${labels[label] || label}`);
+        if (label==="blown" || label==="crushed") {
+          const check=checks[k++];
+          if (!check || check.label!==label) {
+            add(item,"p","缺少匹配的局部像素记录，请人工复核。");
+            return;
+          }
+          const relation=label==="blown"?"≥":"≤";
+          add(item,"p",`亮度 ${check.luma.join("–")}。${relation} ${check.threshold} 的像素有 ${check.clipped} / ${check.pixels} 个。`);
+          const verdict=add(item,"span",check.supports_edit?"像素支持调整，仍需人审":"像素证据不足，请目视复核");
+          verdict.className=check.supports_edit?"ember":"ice";
+        } else {
+          add(item,"p",label==="penetration"||label==="floating"
+            ? "二维画面无法判断深度关系，请回看工程中的几何间隙。"
+            : "请结合镜头意图和相邻帧复核，亮度阈值不适用。");
+        }
+      });
+    }
+    function still(shot,sample) {
+      readout(shot.start+sample.frame-1);
+      notice("");
+      $("preview").src = asset(sample.image);
+      $("preview").alt = `${shot.title} · 本轮第 ${sample.frame} 帧`;
+      if (mode==="compare") $("before").src = asset(shot.before);
+      if (mode==="review") review(sample);
+      for (const btn of document.querySelectorAll("[data-sample]")) {
+        btn.setAttribute("aria-pressed", +btn.dataset.sample===sample.frame);
+      }
+    }
+    function select(modeName,i) {
+      movie.pause();
+      mode=modeName;
+      notice("");
+      const film=mode==="film", compare=mode==="compare", inspect=mode==="review";
+      modes.forEach(el=>el.setAttribute("aria-pressed",el.dataset.mode===mode));
+      $("transport").hidden = movie.hidden = !film;
+      $("samples").hidden = $("preview").hidden = film;
+      $("compare").hidden = !compare;
+      $("inspection").hidden = $("toggle").hidden = !inspect;
+      $("boxes").hidden = !inspect || $("toggle").getAttribute("aria-pressed")==="false";
+      $("format").textContent = film?"1080p · 24 fps · 无声":compare?"拖动分割线":"模型定位 · 抽帧";
+      $("hint").textContent = film?"空格播放或暂停，← → 逐帧。时码按分、秒、帧显示。"
+        :compare?"左侧为上轮参考，右侧为本次采样。机位与时间可能不同，请勿据此判断单项改动的效果。"
+        :"框选为视觉模型的疑点。局部亮度复核仅用于过亮和过暗，未标记的区域仍可能存在缺陷。";
+      readout(i);
+      if (film) {
+        scrub(i);
+        if (movie.error) notice("成片加载失败，请确认本地文件完整。");
+        return;
+      }
+      const shot=current();
+      document.querySelectorAll("[data-sample]").forEach(el=>el.remove());
+      let closest=shot.samples[0];
+      const distance=s=>Math.abs(shot.start+s.frame-1-frame);
+      for (const sample of shot.samples) {
+        if (distance(sample)<distance(closest)) closest=sample;
+        const btn=document.createElement("button");
+        btn.textContent = "F"+pad(sample.frame,3);
+        btn.dataset.sample = sample.frame;
+        btn.setAttribute("aria-label",`镜头内第 ${sample.frame} 帧`);
+        btn.onclick = () => still(shot,sample);
+        $("toggle").before(btn);
+      }
+      still(shot,closest);
+    }
+    function eventInfo() {
+      $("fragments").replaceChildren();
+      const e=events[+$("event").value];
+      $("eventNote").textContent=`矿粒 #${e.parent} 分成 #${e.children.join(" 与 #")}`;
+      $("speed").textContent=e.impact_m_s.toFixed(3)+" m/s";
+      $("energy").textContent=e.lost_j.toFixed(3)+" J";
+    }
+    for (const shot of shots) {
+      if (shot.start) {
+        const marker=add($("track"),"i");
+        marker.style.left=(100*shot.start/(total-1))+"%";
+      }
+      const btn=add($("chapters"),"button");
+      btn.dataset.shot=shot.id;
+      btn.onclick=()=>select(mode,shot.start);
+      const img=add(btn,"img");
+      img.src=asset(shot.samples[Math.floor(shot.samples.length/2)].image);
+      img.alt="";
+      const text=add(btn,"span");
+      add(text,"small",tc(shot.start));
+      add(text,"b",shot.title);
+      chapters.push(btn);
+    }
+    $("eventCount").textContent = `湿磨 · ${stats.fractures} 次`;
+    events.forEach((e,index)=>{
+      add($("event"),"option",`F${pad(e.frame,3)}　矿粒 #${e.parent}`).value=index;
+    });
+    if (events.length) eventInfo();
+    else $("event").closest(".module").hidden=true;
+    $("event").onchange=eventInfo;
+    $("jump").onclick=()=>{
+      const point=events[+$("event").value];
+      select("film", wet.start+point.frame-1);
+      if (point.centres?.length===2) {
+        for(const [,x,y] of point.centres){
+          const dot=add($("fragments"),"i");
+          dot.style.left=x*100+"%";
+          dot.style.top=y*100+"%";
+        }
+      }
+      $("stage").scrollIntoView({block:"nearest"});
+    };
+    $("model").textContent=DATA.model;
+    const scientific=n=>n===0?"0":n.toExponential(3);
+    $("mass").textContent=scientific(stats.mass_error_kg)+" kg";
+    $("overlap").textContent=(stats.max_sample_overlap_m*1000).toFixed(3)+" mm";
+    $("fluid").textContent=scientific(stats.max_relative_mass_error);
+    $("mae").textContent=`成片缩略图逐帧对比，平均绝对误差峰值 ${DATA.mae.toFixed(3)} / 255。`;
+    $("toggle").onclick=()=>{
+      $("boxes").hidden=!$("boxes").hidden;
+      $("toggle").setAttribute("aria-pressed",!$("boxes").hidden);
+    };
+    $("wipe").oninput=()=>{
+      $("compare").style.setProperty("--cut",$("wipe").value+"%");
+      $("wipe").setAttribute("aria-valuetext","上轮 "+$("wipe").value+"%");
+    };
+    $("preview").onerror=()=>{ if (mode!=="film") notice("本轮采样图缺失，请检查素材目录。"); };
+    $("before").onerror=()=>{ if (mode==="compare") notice("缺少上轮对照图。"); };
+    movie.onerror=()=>{ if (mode==="film") notice("无法打开成片，请检查文件路径和格式。"); };
+    movie.src=$("download").href=asset(DATA.movie);
+    modes.forEach(el => el.onclick = () => select(el.dataset.mode,frame));
+    movie.onplay=movie.onpause=movie.onended=transport;
+    movie.onseeked=syncVideo;
+    movie.onclick=()=>{ if (!movie.controls) togglePlay(); };
+    $("play").onclick=togglePlay;
+    $("prev").onclick=()=>scrub(frame-1);
+    $("next").onclick=()=>scrub(frame+1);
+    $("rate").onchange=()=>movie.playbackRate=+$("rate").value;
+    $("expand").hidden=!(movie.requestFullscreen || movie.webkitEnterFullscreen);
+    $("expand").onclick=async()=>{
+      try {
+        if (movie.requestFullscreen) {
+          await movie.requestFullscreen();
+          movie.controls = true;
+        } else movie.webkitEnterFullscreen();
+      } catch { notice("浏览器未允许全屏。"); }
+    };
+    document.onfullscreenchange=()=>{ movie.controls=document.fullscreenElement===movie; };
+    seek.max=total;
+    seek.oninput=()=>scrub(+seek.value-1);
+    document.addEventListener("keydown", e=>{
+      if (e.metaKey || e.altKey || e.ctrlKey || e.target.closest("input,select") || document.fullscreenElement) return;
+      if (mode==="film" && e.code==="Space" && !e.target.closest("button,a")) {
+        e.preventDefault();
+        if (!e.repeat) togglePlay();
+      }
+      if (e.key!=="ArrowLeft" && e.key!=="ArrowRight") return;
+      e.preventDefault();
+      const d=e.key==="ArrowLeft"?-1:1;
+      if (mode==="film") scrub(frame+d);
+      else {
+        const shot=current();
+        const sample=shot.samples.findIndex(s=>shot.start+s.frame-1===frame);
+        if (shot.samples[sample+d]) still(shot,shot.samples[sample+d]);
+      }
+    });
+    select("film",0);
+  </script>
+</body>
+</html>

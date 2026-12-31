@@ -59,7 +59,9 @@ def validate_object(obj, cap=900000):
             )
 
     visit(obj)
-    return obj
+    from ..pipeline_registry.guard import clean
+
+    return clean(obj, cap)
 
 
 @lru_cache(maxsize=1)
@@ -140,6 +142,9 @@ def manifest():
     engine = {
         p.name: fingerprint(p.read_text()) for p in Path(__file__).parent.glob("*.py")
     }
+    engine["slurry_balance.py"] = fingerprint(
+        (Path(__file__).parents[1] / "slurry_balance.py").read_text()
+    )
     return {
         "actions": data,
         "domains": DOMAINS,

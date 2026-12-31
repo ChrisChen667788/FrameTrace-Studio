@@ -1,6 +1,6 @@
 {
   "name": "frametrace-studio",
-  "version": "8.6.0-rc.2",
+  "version": "8.6.0-rc.3",
   "private": true,
   "type": "module",
   "scripts": {

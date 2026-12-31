@@ -13,8 +13,11 @@ def office(files):
     fonts = set()
     warnings = []
     external = 0
+    hidden_parts = []
+    active = False
     for name, b in files:
         if name.lower().endswith(("vbaproject.bin", ".exe", ".js")):
+            active = True
             warnings.append("活动内容已隔离")
         if not name.endswith((".xml", ".rels")):
             continue
@@ -30,15 +33,28 @@ def office(files):
         for e in root.iter():
             if e.get("typeface"):
                 fonts.add(e.get("typeface")[:100])
+        # Conversion can reveal hidden text in Word, even when the viewer
+        # suppresses it. Include style, header and spreadsheet flags.
+        hidden = root.get("show", "1").casefold() in ("false", "0", "off") or any(
+            (
+                el.tag.split("}")[-1] in ("vanish", "webHidden", "specVanish")
+                and not any(
+                    k.split("}")[-1] == "val" and v.casefold() in ("0", "false", "off")
+                    for k, v in el.attrib.items()
+                )
+            )
+            or el.get("state", "").casefold() in ("hidden", "veryhidden")
+            or el.get("hidden", "").casefold() in ("1", "true", "on")
+            for el in root.iter()
+        )
+        if hidden:
+            hidden_parts.append(name)
         if re.fullmatch(
             r"ppt/slides/slide\d+\.xml|word/document\.xml|xl/worksheets/sheet\d+\.xml",
             name,
         ):
             text = "".join(
                 e.text or "" for e in root.iter() if e.tag.split("}")[-1] in ("t", "v")
-            )
-            hidden = root.get("show", "1") in ("false", "0") or any(
-                e.tag.split("}")[-1] in ("vanish", "webHidden") for e in root.iter()
             )
             pages.append(
                 dict(
@@ -48,13 +64,20 @@ def office(files):
                     missing="�" in text or "□" in text,
                 )
             )
-    if any(x["hidden"] for x in pages):
+    if hidden_parts:
         warnings.append("含隐藏页或隐藏文字")
     if any(x["missing"] for x in pages):
         warnings.append("可疑缺字，请比对渲染页")
     if external:
         warnings.append("存在外链，未读取外部目标")
-    return dict(parts=pages, fonts=sorted(fonts), external=external, warnings=warnings)
+    return dict(
+        parts=pages,
+        fonts=sorted(fonts),
+        external=external,
+        warnings=warnings,
+        hidden_parts=hidden_parts,
+        quarantine=bool(hidden_parts or active or not pages),
+    )
 
 
 def metadata(name, raw):
@@ -132,7 +155,12 @@ def scan(root, alias):
                 )
                 row.update(
                     state="隔离"
-                    if path.suffix.lower()
+                    if row["meta"].get("quarantine")
+                    or (
+                        path.suffix.lower() in (".docx", ".xlsx", ".pptx")
+                        and "quarantine" not in row["meta"]
+                    )
+                    or path.suffix.lower()
                     in (".blend", ".exe", ".js", ".sh", ".py", ".command")
                     else "已读取"
                 )

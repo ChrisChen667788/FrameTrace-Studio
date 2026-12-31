@@ -1,0 +1,146 @@
+.ftAdvisor .deSource {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ftAdvisor .deSource :is(summary, b) {
+  color: var(--ft-accent);
+}
+.ftAdvisor .deSource summary {
+  cursor: pointer;
+}
+.ftAdvisor .deSource details > div {
+  display: grid;
+  gap: 3px;
+  padding: 7px 0;
+  border-top: 1px solid var(--ft-line);
+}
+.ftAdvisor .deSource details span {
+  font-variant-numeric: tabular-nums;
+}
+.ftAdvisor .deWhy small {
+  display: block;
+  font-size: 12px;
+  color: var(--ft-muted);
+}
+.ftAdvisor .deBox,
+.ftAdvisor .deWhy {
+  border: 1px solid #394653;
+  background: var(--ft-bg);
+  border-radius: 7px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.ftAdvisor .deBox > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--ft-text);
+  list-style: none;
+  padding: 10px 11px;
+  cursor: pointer;
+}
+.ftAdvisor .deBox > summary::-webkit-details-marker {
+  display: none;
+}
+.ftAdvisor .deBox > summary small {
+  margin-left: auto;
+  max-width: 38%;
+}
+.ftAdvisor .deBox small,
+.ftAdvisor .deBox label {
+  color: var(--ft-muted);
+  font-size: 12px;
+  line-height: 1.65;
+  display: block;
+  min-width: 0;
+}
+.ftAdvisor .deBox > summary svg {
+  color: var(--ft-accent);
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.ftAdvisor .deBox[open] > summary svg:last-child {
+  transform: rotate(90deg);
+}
+.ftAdvisor .deBody {
+  padding: 0 11px 12px;
+  background: var(--ft-panel);
+}
+.ftAdvisor .deBody details {
+  padding-top: 10px;
+}
+.ftAdvisor .deBody fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  border: none;
+  min-width: 0;
+  padding: 3px 0;
+  margin: 10px 0 0;
+}
+.ftAdvisor .deBody legend {
+  color: var(--ft-text);
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ftAdvisor .deBody .deRow,
+.ftAdvisor .deFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px;
+}
+.ftAdvisor .deBody .deFields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ftAdvisor .deBody .deLine .deRow {
+  grid-template-columns: 1fr 1fr auto;
+}
+.ftAdvisor .deLine {
+  padding: 6px 8px;
+  background: var(--ft-raised);
+  border-radius: 6px;
+}
+.ftAdvisor .deBody :is(input, select) {
+  margin: 2px 0 0;
+  padding: 5px 7px;
+  min-width: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ftAdvisor .deBody button {
+  min-height: 33px;
+  justify-content: center;
+}
+.ftAdvisor .deBody [role="alert"] {
+  color: #ffb29f;
+}
+.ftAdvisor .deBody [role="status"],
+.ftAdvisor .deWhy strong {
+  color: var(--ft-accent);
+}
+.ftAdvisor .deWhy {
+  font-size: 13px;
+  padding: 9px 12px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.ftAdvisor .deWhy p {
+  margin: 3px 0 0;
+  font-size: 13px;
+}
+.ftAdvisor .deBox .deWhy {
+  margin: 0;
+}
+.ftAdvisor .deBox :focus-visible {
+  outline: 2px solid var(--ft-accent);
+  outline-offset: 1px;
+}

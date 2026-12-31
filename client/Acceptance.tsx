@@ -86,11 +86,17 @@ export default function Acceptance({
       parent.scrollTop = el.offsetTop - 12;
   }, [current, tab, pending, state]);
   function jump(id: string) {
-    if (id === "x601" && row)
-      sessionStorage.setItem(
-        "ft.approval." + p.pid + "." + p.v,
-        JSON.stringify({ gate: row.项目, build: state?.build || "" }),
-      );
+    if (id === "x601" && row) {
+      try {
+        sessionStorage.setItem(
+          "ft.approval." + p.pid + "." + p.v,
+          JSON.stringify({ gate: row.项目, build: state?.build || "" }),
+        );
+      } catch {
+        fail("浏览器暂存不可用，未传递核验项目。请恢复存储后重试。");
+        return;
+      }
+    }
     dlg.current?.close();
     launch(id);
   }

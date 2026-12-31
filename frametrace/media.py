@@ -7,9 +7,8 @@ The compiler never executes project code. All text is data, not shell syntax.
 from __future__ import annotations
 
 import csv
-import html
-import wave
 import hashlib
+import html
 import json
 import math
 import os
@@ -18,7 +17,10 @@ import re
 import shutil
 import subprocess as sp
 import tempfile
+import wave
+from contextvars import ContextVar
 from functools import lru_cache
+from io import BytesIO
 from itertools import pairwise
 from pathlib import Path
 
@@ -78,7 +80,6 @@ def _key(*items):
     return hashlib.sha256(raw).hexdigest()
 
 
-@lru_cache(maxsize=1)
 def _fonts():
     common = os.getenv("FRAMETRACE_FONT", "")
     for face, idx, bold, bi in [
@@ -112,10 +113,38 @@ def _fonts():
     )
 
 
+_render_font = ContextVar("render_font", default=None)
+
+
 @lru_cache(maxsize=128)
+def _preview_font(path, index, size, revision):
+    return ImageFont.truetype(path, size, index=index)
+
+
 def _font(size, bold=False):
-    path, i = _fonts()[bool(bold)]
-    return ImageFont.truetype(path, size, index=i)
+    active = _render_font.get()
+    if active is not None:
+        return active(size, bool(bold))
+    # Workshop previews can run without a movie render context.
+    path, index = _fonts()[bool(bold)]
+    st = os.stat(path)
+    revision = (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+    return _preview_font(path, index, size, revision)
+
+
+def _snapshot_faces():
+    # Hash and rasterize the exact same bytes, even if a font is replaced
+    # between two shots. A regular/bold collection only needs one read.
+    sources = _fonts()
+    buffers = {p: Path(p).read_bytes() for p in dict.fromkeys(p for p, _ in sources)}
+    digests = {p: hashlib.sha256(raw).hexdigest() for p, raw in buffers.items()}
+
+    @lru_cache(maxsize=128)
+    def face(size, bold):
+        path, index = sources[bold]
+        return ImageFont.truetype(BytesIO(buffers[path]), size, index=index)
+
+    return face, [(digests[p], idx) for p, idx in sources]
 
 
 def _fit(text, width, height, start, stop=16, bold=False):
@@ -691,7 +720,7 @@ def _indexer(t):
 def _draw_disk(im, colors, t):
     # Two orthographic cameras view the same positions. Draw supersampled.
     angle, points = _indexer(t)
-    _, ink, muted, accent, line, panel, hot, cold = colors
+    _, ink, muted, accent, line, panel, hot, _cold = colors
     tile = Image.new("RGB", (1200, 806), panel)
     pen = ImageDraw.Draw(tile)
     _text(pen, 38, 43, "八工位转盘  /  示意", ink, 40, True)
@@ -703,10 +732,10 @@ def _draw_disk(im, colors, t):
         k = math.cos(tilt)
         h = 86 * math.sin(tilt)
 
-        def iso(x, y, z=0):
+        def iso(x, y, z=0, *, cx=cx, cy=cy, k=k, tilt=tilt):
             return cx + 177 * x, cy - 177 * (y * k + z * math.sin(tilt))
 
-        def ring(x, y, r, fill, stroke, w=3):
+        def ring(x, y, r, fill, stroke, w=3, *, k=k):
             pen.ellipse(
                 (x - r, y - r * k, x + r, y + r * k), fill=fill, outline=stroke, width=w
             )
@@ -1142,13 +1171,21 @@ def _inspect(movie, total, shots, speech, poster):
 
 
 def _render(project, shots, tmp, cache, voice, audio_hits):
+    face, font_keys = _snapshot_faces()
+    token = _render_font.set(face)
+    try:
+        return _render_sequence(project, shots, tmp, cache, voice, audio_hits, font_keys)
+    finally:
+        _render_font.reset(token)
+
+
+def _render_sequence(project, shots, tmp, cache, voice, audio_hits, font_keys):
     cumulative = 0
     subtitles = []
     listing = []
     public = []
     warnings = []
     readability = []
-    font_keys = [(_hash(p), idx) for p, idx in _fonts()]
     ffmpeg_version = _run(["ffmpeg", "-version"]).splitlines()[0].decode()
     theme = project.get("theme", "graphite")
     palette = PALETTES[theme]
@@ -1210,10 +1247,12 @@ def _render(project, shots, tmp, cache, voice, audio_hits):
                 _store(build, pic)
                 build.unlink()
             shot_file = tmp / "shots" / (sid + ".mp4")
+            mux_hit = False
             if voice:
                 key = _key("mux", signature, hashlib.sha256(pcm).hexdigest())
                 previous = cache / (key + ".mp4")
-                if _valid(previous):
+                mux_hit = _valid(previous)
+                if mux_hit:
                     shutil.copyfile(previous, shot_file)
                 else:
                     _assemble(shot_file, pic, pcm)
@@ -1241,7 +1280,8 @@ def _render(project, shots, tmp, cache, voice, audio_hits):
                     "end_frame": cumulative + frames,
                     "frames": frames,
                     "source": shot["source"],
-                    "cached": hit and (audio_hit or not voice),
+                    "cached": hit and (not voice or (audio_hit and mux_hit)),
+                    "mux_cached": mux_hit,
                     "picture_cached": hit,
                     "audio_cached": audio_hit,
                     "layout_issues": issues,

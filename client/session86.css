@@ -298,3 +298,21 @@
   background: var(--ft-surface, #1b2028);
   border-color: var(--ft-edge, #414b58);
 }
+.session86 .voice-controls {
+  position: sticky;
+  top: 0;
+  bottom: 0;
+  padding: 8px 0;
+  background: var(--ft-panel);
+  z-index: 2;
+}
+.session86 .voice-controls button {
+  min-height: 44px;
+}
+.session86 .voice-controls button:first-child {
+  touch-action: none;
+  user-select: none;
+}
+.session86 .voice-controls button:first-child:active {
+  outline: 2px solid var(--ft-accent, #63bcfa);
+}

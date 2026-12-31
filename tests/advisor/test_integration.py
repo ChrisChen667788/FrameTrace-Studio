@@ -321,6 +321,9 @@ def test_source_revocation(client, pid):
     material["plant_photos"]["photos"][0]["sha256"] = sha
     material["plant_photos"]["photos"][1]["sha256"] = sha
     body = {"task": "现场照片去重", "inputs": material}
+    saved = [{**body, "task": t} for t in (body["task"], "检查同号照片")]
+    prior = [post(client, pid, "plan", order) for order in saved]
+    assert all(p["status"] == "matched" for p in prior)
     row = execute(client, pid, body)
     assert sha in row["result"]["data"]["source_hashes"]
     detail = f"/api/studio/{pid}/1/runs/{row['rid']}"
@@ -331,6 +334,8 @@ def test_source_revocation(client, pid):
     ).raise_for_status()
     for url in (detail, detail + "/advisor.json"):
         assert client.get(url).status_code in {403, 422}
-    for task in (body["task"], "检查同号照片"):
-        execute(client, pid, {**body, "task": task}, status=422)
+    for order, previous in zip(saved, prior, strict=True):
+        blocked = post(client, pid, "plan", order)
+        assert blocked["status"] == "blocked" and not blocked["token"]
+        execute(client, pid, order, plan=previous, status=422)
     assert len(history(client, pid)) == 1

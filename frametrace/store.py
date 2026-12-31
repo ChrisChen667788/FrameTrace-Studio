@@ -15,7 +15,7 @@ class Stale(ValueError):
 
 
 class Store:
-    def __init__(self, root, *, build_samples=True):
+    def __init__(self, root, *, build_samples=True, seed_samples=True):
         self.root = Path(root).resolve()
         self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.pool = ThreadPoolExecutor(max_workers=1)
@@ -35,7 +35,7 @@ class Store:
         from . import desk
 
         desk.initialize(self)
-        if empty:
+        if empty and seed_samples:
             for name in ("flange", "heat", "panel"):
                 pid = self.create(sample(name))
                 if build_samples:

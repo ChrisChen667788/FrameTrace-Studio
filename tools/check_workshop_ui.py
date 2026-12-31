@@ -10,11 +10,27 @@ from pathlib import Path
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
+# Only sample the failed locator after measuring it. Never retain DOM content,
+# input values, URLs, or Playwright's exception message in the audit.
+OPEN_STATE = """
+nodes => {
+  const state = {matches:nodes.length, taps:window.__entryAudit.taps};
+  if (nodes.length !== 1) return state;
+  const n = nodes[0], r = n.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  return {...state, disabled:n.matches(':disabled'),
+    visible:r.width > 0 && r.height > 0 && getComputedStyle(n).visibility === 'visible',
+    inViewport:x >= 0 && x < innerWidth && y >= 0 && y < innerHeight,
+    centerHit:n.contains(document.elementFromPoint(x,y))};
+}
+"""
+
 CHECK = r"""
 (t) => {
   const q = (s,e=document)=>e.querySelector(s);
   const a = (s,e=document)=>Array.from(e.querySelectorAll(s));
   const out={issues:[],fields:0, controls:0, focusable:0, hit:0, capture:0, overflow:[],types:{}};
+  const seen = new Set(t.alreadyChecked||[]);
   const issue = (what,n)=>out.issues.push(what+(n===undefined?'':'#'+n));
   const normalize = s=>String(s).trim().replace(/\s/g,'');
   const same = (node,text)=>node && normalize(node.textContent)===normalize(text);
@@ -49,6 +65,7 @@ CHECK = r"""
     }
     const wrap=seq[j++];
     if(!wrap){issue('missing-field',i);return}
+    if(seen.has(f.key))return;
     out.fields++;
     const inputs=a('input,select,textarea',wrap), first=inputs[0];
     if(!first){issue('empty-field',i);return}
@@ -69,7 +86,7 @@ CHECK = r"""
   if(j>=5&&q('.wsLocator select')?.options.length!==j+1)issue('quick-locator');
   if(!t.fields.length&&!q('fieldset > p',form))issue('empty-help');
   if(t.id==='v512')reachable(q('.tl8-capture .tl8-begin',form),'capture');
-  reachable(q('.wsgo button[type=submit]',form),'submit');
+  if(!seen.size)reachable(q('.wsgo button[type=submit]',form),'submit');
   for(const name of ['body','.ws','.wsbody','.wsnav','.wswork','.wsconfig','.wsgo','.wsout','fieldset','.wsParam'])
     for(const el of a(name)){
       const excess=el.scrollWidth-el.clientWidth;
@@ -199,6 +216,7 @@ def run(args):
                 search = p.locator(".wsnav input[type=search]")
                 search.wait_for()
                 p.set_default_timeout(2200)
+                startup_taps = p.evaluate("window.__entryAudit.taps")
                 for t in tools:
                     if t["kind"] == "all" and kind != args.general_project:
                         continue
@@ -239,11 +257,104 @@ def run(args):
                             arg=t["title"],
                             polling=12,
                         )
+                        if current == "x209":
+                            stage = "markers-to-scale"
+                            mode = p.locator(".wsconfig fieldset select").first
+                            grid = p.locator(".wsconfig .wsgrid")
+                            grid.wait_for(state="detached")
+                            mode.select_option(index=2)
+                            grid.wait_for(state="visible")
+                        if current == "x204":
+                            stage = "entity-to-winding"
+                            source = p.locator(".wsconfig fieldset select").first
+                            upload = p.locator('.wsconfig fieldset input[type="file"]')
+                            upload.wait_for(state="detached")
+                            source.select_option(index=2)
+                            upload.wait_for(state="attached")
                         stage = "audit"
-                        row.update(p.evaluate(CHECK, t))
+                        if current == "x209":
+                            scale = [
+                                f
+                                for f in t["fields"]
+                                if f["key"] not in {"geometry", "pixels"}
+                            ]
+                            row.update(p.evaluate(CHECK, dict(t, fields=scale)))
+                            stage = "scale-to-six-views"
+                            mode.select_option(index=4)
+                            grid.wait_for(state="detached")
+                            datum = [f for f in t["fields"] if f["key"] != "axes"]
+                            follow = p.evaluate(CHECK, dict(t, fields=datum))
+                            stage = "six-views-to-markers"
+                            mode.select_option(index=0)
+                            common = [
+                                f for f in t["fields"] if not f.get("visibleWhen")
+                            ]
+                            baseline = p.evaluate(CHECK, dict(t, fields=common))
+                            row["six_view_check"] = follow
+                            row["marker_check"] = baseline
+                            for probe in (follow, baseline):
+                                row["issues"].extend(probe["issues"])
+                                row["overflow"].extend(probe["overflow"])
+                            # All three modes have the same core fields and submit button.
+                            for key in ("fields", "controls", "hit", "focusable"):
+                                row[key] += follow[key] - baseline[key]
+                            row["types"] = dict(
+                                Counter(row["types"])
+                                + Counter(follow["types"])
+                                - Counter(baseline["types"])
+                            )
+                        elif current == "v301":
+                            mode = p.locator(".wsconfig fieldset select").first
+                            visited = set()
+                            reports = []
+                            for idx, action in enumerate(t["fields"][0]["options"]):
+                                stage = f"handoff-mode-{idx}"
+                                mode.select_option(index=idx)
+                                fields = [
+                                    f
+                                    for f in t["fields"]
+                                    if "visibleWhen" not in f
+                                    or action in f["visibleWhen"]["value"]
+                                ]
+                                probe = p.evaluate(
+                                    CHECK,
+                                    dict(
+                                        t, fields=fields, alreadyChecked=sorted(visited)
+                                    ),
+                                )
+                                visited.update(f["key"] for f in fields)
+                                reports.append(probe)
+                            mode.select_option(index=0)
+                            row["handoff_modes"] = reports
+                            row["types"] = dict(
+                                sum((Counter(r["types"]) for r in reports), Counter())
+                            )
+                            for key in (
+                                "fields",
+                                "controls",
+                                "hit",
+                                "focusable",
+                                "capture",
+                            ):
+                                row[key] = sum(r[key] for r in reports)
+                            for key in ("issues", "overflow"):
+                                row[key] = [issue for r in reports for issue in r[key]]
+                            if len(visited) != len(t["fields"]):
+                                row["issues"].append("unreachable-field")
+                        else:
+                            row.update(p.evaluate(CHECK, t))
+                        if current == "x204":
+                            stage = "winding-to-entity"
+                            source.select_option(index=0)
+                            upload.wait_for(state="detached")
                     except PlaywrightError as exc:
                         row["issues"].append(stage + "-" + type(exc).__name__)
                     row["elapsedMs"] = round((time.monotonic() - start) * 1000, 1)
+                    if stage == "open" and row["issues"]:
+                        try:
+                            row["afterFailure"] = match.evaluate_all(OPEN_STATE)
+                        except PlaywrightError:
+                            row["afterFailure"] = {"unavailable": True}
                     out["rows"].append(row)
                     if row["issues"] or row.get("overflow"):
                         print(
@@ -259,13 +370,14 @@ def run(args):
                     "()=>({...window.__entryAudit,width:innerWidth,height:innerHeight,scale:devicePixelRatio,points:navigator.maxTouchPoints})"
                 )
                 observed["project"] = kind
+                observed["startupTaps"] = startup_taps
                 out["contexts"].append(observed)
                 if observed["submits"] or (
                     args.touch
-                    and observed["taps"]
+                    and observed["taps"] - startup_taps
                     < sum(x["project"] == kind for x in out["rows"])
                 ):
-                    record("unexpected-input")
+                    out["errors"].append([f"project:{kind}", "unexpected-input"])
                 ctx.close()
         finally:
             save()

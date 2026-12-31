@@ -1,3 +1,5 @@
+import { composing, protectComposition } from "./EditKeys";
+import { PanelProvider, usePanelGroups, trackFocus } from "./PanelGroups";
 import {
   useEffect,
   useLayoutEffect,
@@ -24,17 +26,14 @@ import { workspaceKey } from "./WorkspaceKeys";
 import "./dock.css";
 import { mirrorAppearance } from "./Appearance";
 
-type Monitor = {
-  availLeft: number;
-  availTop: number;
-  availWidth: number;
-  availHeight: number;
-};
+import { visibleOnScreen, type ScreenArea as Monitor } from "./PanelLayout";
 type ExtendedWindow = Window & {
-  getScreenDetails?: () => Promise<{
-    screens: Monitor[];
-    currentScreen: Monitor;
-  }>;
+  getScreenDetails?: () => Promise<
+    EventTarget & {
+      screens: Monitor[];
+      currentScreen: Monitor;
+    }
+  >;
 };
 
 // Screen discovery is opt-in and limited to this open window. Negative
@@ -43,6 +42,7 @@ function screenButton(
   win: ExtendedWindow,
   cap: HTMLElement,
   label: HTMLElement,
+  recover: () => void,
 ) {
   const button = win.document.createElement("button");
   const base = label.textContent;
@@ -50,13 +50,36 @@ function screenButton(
   button.textContent = "移至下一屏";
   button.title = "按显示器顺序移动窗口，首次使用时浏览器可能询问屏幕权限";
   label.setAttribute("role", "status");
+  let detach: (() => void) | undefined;
+  let disposed = false;
   const refresh = () => {
     button.hidden =
       !win.getScreenDetails ||
       !(win.screen as Screen & { isExtended?: boolean }).isExtended;
   };
+  // screen.change is available without detailed screen coordinates in some
+  // browsers. Observe a transition, never interpret initial denial as loss.
+  const screen = win.screen as Screen &
+    Partial<EventTarget> & { isExtended?: boolean };
+  const main = window.screen as Screen &
+    Partial<EventTarget> & { isExtended?: boolean };
+  let extended = screen.isExtended;
+  const changedScreen = () => {
+    if (disposed || win.closed) return;
+    const wasExtended = extended;
+    extended = screen.isExtended;
+    if (wasExtended && extended === false) recover();
+    else refresh();
+  };
   refresh();
-  win.addEventListener("focus", refresh);
+  screen.addEventListener?.("change", changedScreen);
+  const mainChanged = () => {
+    if (disposed || win.closed) return;
+    if (extended && main.isExtended === false) recover();
+    else changedScreen();
+  };
+  main.addEventListener?.("change", mainChanged);
+  win.addEventListener("focus", changedScreen);
   button.onclick = async () => {
     const hint = () => {
       label.textContent = "请手动拖动窗口";
@@ -64,7 +87,16 @@ function screenButton(
     button.disabled = true;
     try {
       const info = await win.getScreenDetails!();
-      if (win.closed) return;
+      if (win.closed || disposed) return;
+      detach?.();
+      const changed = () => {
+        if (disposed || win.closed) return;
+        if (!visibleOnScreen(info.screens, win) || info.screens.length <= 1)
+          recover();
+        else refresh();
+      };
+      info.addEventListener?.("screenschange", changed);
+      detach = () => info.removeEventListener?.("screenschange", changed);
       const i = info.screens.indexOf(info.currentScreen);
       if (i < 0 || info.screens.length < 2) {
         hint();
@@ -94,7 +126,13 @@ function screenButton(
     }
   };
   cap.append(button);
-  return () => win.removeEventListener("focus", refresh);
+  return () => {
+    disposed = true;
+    main.removeEventListener?.("change", mainChanged);
+    detach?.();
+    screen.removeEventListener?.("change", changedScreen);
+    win.removeEventListener("focus", changedScreen);
+  };
 }
 
 const choices = [
@@ -147,8 +185,26 @@ function copyStyles(doc: Document) {
         if (n.tagName === "STYLE") tags.get(n)!.textContent = n.textContent;
         continue;
       }
-      const copy = n.cloneNode(true) as HTMLElement;
-      if (n instanceof HTMLLinkElement) copy.setAttribute("href", n.href);
+      // about:blank popup documents can reject cross-document stylesheet
+      // requests. Reuse loaded same-origin CSS rules, with an absolute link
+      // fallback for styles still in flight.
+      let copy = n.cloneNode(true) as HTMLElement;
+      if (n instanceof HTMLLinkElement) {
+        copy.setAttribute("href", n.href);
+        try {
+          if (n.sheet) {
+            const text = Array.from(
+              n.sheet.cssRules,
+              (rule) => rule.cssText,
+            ).join("\n");
+            const style = doc.createElement("style");
+            style.textContent = text;
+            copy = style;
+          }
+        } catch {
+          /* unreadable sheets retain the original link */
+        }
+      }
       doc.head.appendChild(copy);
       tags.set(n, copy);
     }
@@ -170,10 +226,14 @@ export function DockSurface({
   title,
   active = true,
   scope,
+  before,
+  groupClass,
   children,
   restore,
 }: {
-  name: "production" | "inspector" | "shot";
+  name: "production" | "inspector" | "shot" | "workspace";
+  before?: ReactNode;
+  groupClass?: string;
   title: string;
   active?: boolean;
   scope: string;
@@ -203,8 +263,33 @@ export function DockSurface({
     resize: boolean;
   } | null>(null);
   const live = active && wide;
+  const panelsOnly = name === "workspace";
+  const panelKind = {
+    workspace: groupClass || "",
+    production: "prod",
+    inspector: "inspector",
+    shot: "ft6-edit ft6-inspect",
+  }[name];
+  const groups = usePanelGroups(
+    key + ".groups",
+    live,
+    panelKind,
+    screenButton,
+    copyStyles,
+    note,
+  );
+  const focus = useRef<ReturnType<typeof trackFocus> | null>(null);
+  useLayoutEffect(() => {
+    const f = trackFocus(mount);
+    focus.current = f;
+    return f.dispose;
+  }, [mount]);
   const place = live ? state.place : "right";
   const put = (pos: Place, rect = state.rect) => {
+    if (pos !== place) {
+      const back = focus.current?.snapshot();
+      if (back) requestAnimationFrame(back);
+    }
     const next = { place: pos, rect: fit(rect) };
     set(next);
     try {
@@ -225,12 +310,17 @@ export function DockSurface({
         popup.current.focus();
         return;
       }
-      const win = window.open(
-        "",
-        "_blank",
-        "popup=yes,width=494,height=798,resizable=yes,scrollbars=yes",
-      );
-      if (!win) {
+      let win: Window | null = null;
+      try {
+        win = window.open(
+          "",
+          "_blank",
+          "popup=yes,width=494,height=798,resizable=yes,scrollbars=yes",
+        );
+      } catch {
+        /* popup permission denied */
+      }
+      if (!win || win.closed) {
         put("float");
         note("浏览器拦截了新窗口，已改用浮动面板");
         return;
@@ -264,6 +354,7 @@ export function DockSurface({
     return () => clearTimeout(id);
   }, [notice]);
   useLayoutEffect(() => {
+    if (panelsOnly) return;
     const box = home.current!;
     const win = popup.current;
     if (place !== "window" || !win || win.closed) {
@@ -290,6 +381,7 @@ export function DockSurface({
     syncTitle();
     win.addEventListener("load", syncTitle, { once: true });
     const stop = copyStyles(doc);
+    const stopTyping = protectComposition(win);
     const stopAppearance = mirrorAppearance(doc);
     doc.body.className = "ftAuxBody";
     const outer = doc.createElement("div");
@@ -311,13 +403,18 @@ export function DockSurface({
     done.type = "button";
     done.className = "dockReturn";
     cap.append(label);
-    const stopScreen = screenButton(win, cap, label);
+    const stopScreen = screenButton(win, cap, label, () => done.click());
     cap.append(done);
     outer.append(cap, content);
     doc.body.append(outer);
     content.appendChild(mount);
+    let recovered = false;
     const close = () => {
+      if (recovered) return;
+      recovered = true;
+      const back = focus.current?.snapshot();
       box.appendChild(mount);
+      if (back) requestAnimationFrame(back);
       set((s) => ({ ...s, place: "right" }));
     };
     done.onclick = () => {
@@ -327,7 +424,7 @@ export function DockSurface({
     };
     const keydown = (e: KeyboardEvent) => {
       if (
-        e.isComposing ||
+        composing(e) ||
         e.defaultPrevented ||
         doc.querySelector("dialog[open]")
       )
@@ -374,31 +471,36 @@ export function DockSurface({
       stopAppearance();
       stop();
       window.removeEventListener("pagehide", end);
-      if (!win.closed) {
-        try {
-          stopScreen();
+      try {
+        stopScreen();
+        stopTyping();
+        if (!win.closed) {
           win.removeEventListener("load", syncTitle);
           win.removeEventListener("pagehide", close);
           win.removeEventListener("keydown", keydown);
-        } catch {
-          /* navigated */
         }
+      } catch {
+        /* navigated */
       }
       box.appendChild(mount);
       popup.current = null;
       end();
     };
-  }, [place, mount, name, title]);
+  }, [place, mount, name, title, panelsOnly]);
   useLayoutEffect(() => {
     if (!live) return;
     const shortcut = (e: Event) => {
       const next = (e as CustomEvent).detail;
       if (next === "reset") {
+        groups.reset();
         put("right", initial());
         restore?.();
         toggle(false);
       } else if (next === "dock") flushSync(() => toggle((v) => !v));
-      else if (next === "detach") dock(place === "window" ? "right" : "window");
+      else if (next === "detach") {
+        if (panelsOnly) groups.detach();
+        else dock(place === "window" ? "right" : "window");
+      }
     };
     window.addEventListener("ft-layout", shortcut);
     return () => window.removeEventListener("ft-layout", shortcut);
@@ -417,7 +519,9 @@ export function DockSurface({
         Math.min(innerWidth - el.offsetWidth - 8, rect.right - el.offsetWidth),
       ) + "px";
     el.style.top = rect.bottom + 7 + "px";
-    el.querySelector<HTMLElement>("[aria-pressed=true]")?.focus();
+    el.querySelector<HTMLElement>(
+      "[aria-pressed=true], summary, .dockReset",
+    )?.focus();
     function away(e: Event) {
       const node = e.target as Node;
       if (!el.contains(node) && !launcher.current?.contains(node))
@@ -478,6 +582,7 @@ export function DockSurface({
   return (
     <>
       {live &&
+        (!panelsOnly || groups.controls) &&
         target &&
         createPortal(
           <>
@@ -510,10 +615,11 @@ export function DockSurface({
                     toggle(false);
                     launcher.current?.focus();
                   }
+                  if ((e.target as HTMLElement).closest(".groupConfig")) return;
                   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                     e.preventDefault();
                     const btn = Array.from(
-                      e.currentTarget.querySelectorAll("button"),
+                      e.currentTarget.querySelectorAll<HTMLButtonElement>(":scope > button"),
                     );
                     btn[
                       (btn.indexOf(e.target as HTMLButtonElement) +
@@ -525,22 +631,25 @@ export function DockSurface({
                 }}
               >
                 <strong>{title}</strong>
-                {choices.map(([k, label, Icon]) => (
-                  <button
-                    aria-pressed={place === k}
-                    key={k}
-                    onClick={() => dock(k)}
-                  >
-                    <Icon />
-                    {label}
-                    {k === place && <Check />}
-                  </button>
-                ))}
+                {!panelsOnly &&
+                  choices.map(([k, label, Icon]) => (
+                    <button
+                      aria-pressed={place === k}
+                      key={k}
+                      onClick={() => dock(k)}
+                    >
+                      <Icon />
+                      {label}
+                      {k === place && <Check />}
+                    </button>
+                  ))}
+                {groups.controls}
                 <button
                   className="dockReset"
                   onClick={() => {
                     toggle(false);
                     restore?.();
+                    groups.reset();
                     put("right", initial());
                     launcher.current?.focus();
                   }}
@@ -566,73 +675,98 @@ export function DockSurface({
           <span>松开停靠</span>
         </div>
       )}
-      <div
-        className="dockSlot"
-        data-slot={name}
-        data-position={place}
-        ref={home}
-        style={
-          place === "float"
-            ? { width: r.w, height: r.h, left: r.x, top: r.y }
-            : undefined
-        }
-      >
-        {place === "float" && (
-          <div className="dockBar">
-            <button
-              className="dockGrip"
-              aria-label={"移动" + title}
-              title="拖到左右边缘停靠，方向键移动，Shift 加方向键调整大小"
-              onPointerDown={(e) => start(e, false)}
-              onPointerMove={move}
-              onPointerUp={finish}
-              onPointerCancel={finish}
-              onDoubleClick={() => dock("right")}
-              onKeyDown={(e) => {
-                if (!e.key.startsWith("Arrow")) return;
-                e.preventDefault();
-                e.stopPropagation();
-                const dx =
-                    e.key === "ArrowRight"
-                      ? 16
-                      : e.key === "ArrowLeft"
-                        ? -16
-                        : 0,
-                  dy =
-                    e.key === "ArrowDown" ? 16 : e.key === "ArrowUp" ? -16 : 0;
-                put(
-                  "float",
-                  e.shiftKey
-                    ? { ...r, w: r.w + dx, h: r.h + dy }
-                    : { ...r, x: r.x + dx, y: r.y + dy },
-                );
-              }}
-            >
-              <GripHorizontal />
-              {title}
-            </button>
-            <button aria-label="独立窗口打开" onClick={() => dock("window")}>
-              <Maximize2 />
-            </button>
-            <button aria-label="放回右侧" onClick={() => dock("right")}>
-              <X />
-            </button>
-          </div>
-        )}
-        {place === "float" && (
-          <span
-            className="dockResize"
-            aria-hidden="true"
-            onPointerDown={(e) => start(e, true)}
-            onPointerMove={move}
-            onPointerUp={finish}
-            onPointerCancel={finish}
+      {before && (
+        <PanelProvider value={groups.register}>{before}</PanelProvider>
+      )}
+      {panelsOnly ? (
+        <PanelProvider value={groups.register}>{children}</PanelProvider>
+      ) : (
+        <>
+          <div
+            className="dockSlot"
+            data-slot={name}
+            data-position={place}
+            ref={home}
+            style={
+              place === "float"
+                ? { width: r.w, height: r.h, left: r.x, top: r.y }
+                : undefined
+            }
           >
-            <ArrowDownRight />
-          </span>
-        )}
-      </div>
-      {createPortal(children, mount)}
+            {place === "float" && (
+              <div className="dockBar">
+                <button
+                  className="dockGrip"
+                  aria-label={"移动" + title}
+                  title="拖到左右边缘停靠，方向键移动，Shift 加方向键调整大小"
+                  onPointerDown={(e) => start(e, false)}
+                  onPointerMove={move}
+                  onPointerUp={finish}
+                  onPointerCancel={finish}
+                  onDoubleClick={() => dock("right")}
+                  onKeyDown={(e) => {
+                    if (!e.key.startsWith("Arrow")) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const dx =
+                        e.key === "ArrowRight"
+                          ? 16
+                          : e.key === "ArrowLeft"
+                            ? -16
+                            : 0,
+                      dy =
+                        e.key === "ArrowDown"
+                          ? 16
+                          : e.key === "ArrowUp"
+                            ? -16
+                            : 0;
+                    put(
+                      "float",
+                      e.shiftKey
+                        ? { ...r, w: r.w + dx, h: r.h + dy }
+                        : { ...r, x: r.x + dx, y: r.y + dy },
+                    );
+                  }}
+                >
+                  <GripHorizontal />
+                  {title}
+                </button>
+                <button
+                  aria-label="独立窗口打开"
+                  onClick={() => dock("window")}
+                >
+                  <Maximize2 />
+                </button>
+                <button aria-label="放回右侧" onClick={() => dock("right")}>
+                  <X />
+                </button>
+              </div>
+            )}
+            {place === "float" && (
+              <span
+                className="dockResize"
+                aria-hidden="true"
+                onPointerDown={(e) => start(e, true)}
+                onPointerMove={move}
+                onPointerUp={finish}
+                onPointerCancel={finish}
+              >
+                <ArrowDownRight />
+              </span>
+            )}
+          </div>
+          {createPortal(
+            <PanelProvider value={groups.register}>{children}</PanelProvider>,
+            mount,
+          )}
+        </>
+      )}
+      {panelsOnly && groups.allMoved && (
+        <button className="returnPanels" onClick={groups.returnPage}>
+          <RotateCcw /> 取回本页全部面板
+        </button>
+      )}
+      {groups.views}
     </>
   );
 }

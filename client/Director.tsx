@@ -1,3 +1,9 @@
+import { isLocalACE } from "./AceScore";
+import PhotoLibrary from "./PhotoLibrary";
+import { changesOnUse, readOriginal, type LibraryPhoto } from "./PhotoUse";
+import EvidencePanel from "./EvidencePanel";
+import { BriefReview } from "./BriefReview";
+import { deliveries, examples, type CasePreview } from "./EntryCases";
 import { useEffect, useLayoutEffect, useRef, useState, useId } from "react";
 import {
   Layers3,
@@ -11,9 +17,6 @@ import {
   ShieldCheck,
   FileText,
   Workflow,
-  Mountain,
-  Zap,
-  Landmark,
   Clapperboard,
   ChevronLeft,
   ChevronRight,
@@ -37,6 +40,11 @@ import {
 } from "lucide-react";
 import { api, Project } from "./model";
 import "./director.css";
+import { DraftBackup } from "./DraftBackup";
+import { ServicePanel } from "./ServicePanel";
+import BlindPanel, { ResumePanel, type SeatReview } from "./BlindPanel";
+import { TransferPanel } from "./TransferPanel";
+import { Server, ShieldEllipsis } from "lucide-react";
 
 const providers = {
   codex: "Codex Image",
@@ -57,13 +65,10 @@ const weights = {
   light: "光照 · 20%",
   composition: "构图 · 15%",
 };
-const examples = [
-  ["plant", "矿业", "滤扇追踪", Mountain],
-  ["power", "电力", "购电敞口", Zap],
-  ["bank", "金融", "跨日回执", Landmark],
-  ["film", "大模型", "评测口径", Clapperboard],
-] as const;
 type Channel = {
+  source?: string;
+  version?: string;
+  media?: string[];
   id: string;
   label: string;
   model: string;
@@ -97,6 +102,7 @@ type Card = {
   issues: string[];
 };
 type Decision = {
+  votes?: { seat: number; winner: string | null; status: string }[];
   status: string;
   issues: string[];
   winner: string | null;
@@ -108,7 +114,8 @@ type Decision = {
     ratings: Record<string, number>;
   }[];
 };
-type Batch = {
+export type Batch = {
+  panel?: SeatReview;
   batch: string;
   contract: string;
   issues: string[];
@@ -140,10 +147,12 @@ const empty: Draft = {
 const message = (e: unknown) =>
   e instanceof Error ? e.message : "请求未完成，请核对工程状态";
 function useDraft<T extends object>(
-  key: string,
+  key: string | null,
   start: T,
-): [T, (change: Partial<T>) => void] {
+): [T, (change: Partial<T>) => void, boolean] {
+  const [ok, available] = useState(true);
   const [value, set] = useState<T>(() => {
+    if (!key) return start;
     try {
       return { ...start, ...JSON.parse(sessionStorage.getItem(key) || "{}") };
     } catch {
@@ -155,12 +164,15 @@ function useDraft<T extends object>(
     (patch) => {
       const next = { ...value, ...patch };
       set(next);
+      if (!key) return;
       try {
         sessionStorage.setItem(key, JSON.stringify(next));
+        available(true);
       } catch {
-        /* Private sessions can disable browser storage. */
+        available(false);
       }
     },
+    ok,
   ];
 }
 function readImage(file: File) {
@@ -488,6 +500,7 @@ const endpoints = [
   ["管线设置", SlidersHorizontal],
 ] as const;
 type DirectorProps = {
+  initialBrief?: CasePreview;
   p: Project;
   accept: (updated: Project) => void;
   blocked: boolean;
@@ -495,7 +508,7 @@ type DirectorProps = {
 export default function Director(props: DirectorProps) {
   return <DirectorSession key={props.p.pid + "." + props.p.v} {...props} />;
 }
-function DirectorSession({ p, accept, blocked }: DirectorProps) {
+function DirectorSession({ p, accept, blocked, initialBrief }: DirectorProps) {
   const prefix = "director/" + p.pid + "/" + p.v + "/",
     cache = "ft.director." + p.pid + "." + p.v + ".";
   const [tab, setTab] = useState(0),
@@ -505,17 +518,23 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
   const [saved, configure] = useState<Settings>(),
     [edits, patch] = useState<any>({}),
     [preview, previewConfig] = useState<Settings>();
-  const [req, edit] = useDraft(cache + "brief", {
+  // A one-click case starts an isolated working copy. Neither the brief nor
+  // the scene may read or overwrite the user's existing revision drafts.
+  const [req, edit, briefOk] = useDraft(initialBrief ? null : cache + "brief", {
       task: "",
       source: "",
       audience: "general",
-      delivery: "both",
+      delivery: (initialBrief?.delivery ?? "both") as string,
       codex: "",
       claude: "",
     }),
     [brief, show] = useState<any>();
-  const [scene, update] = useDraft(cache + "scene", empty),
+  const [scene, update, sceneOk] = useDraft(
+      initialBrief ? null : cache + "scene",
+      empty,
+    ),
     [files, upload] = useState<Record<string, File | undefined>>({}),
+    [incoming, replace] = useState<LibraryPhoto>(),
     [estimate, setEstimate] = useState<any>(),
     [approve, confirm] = useState(false);
   const [review, setReview] = useState<Batch>(),
@@ -529,6 +548,28 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
   const [loading, initialize] = useState(true);
   const [loadError, loadFailure] = useState("");
   const [attempt, refresh] = useState(0);
+  const [panel, setPanel] = useState<"steps" | "services" | "transfer">(
+    "steps",
+  );
+  function inspectPanel(next: "services" | "transfer") {
+    setPanel(next);
+    requestAnimationFrame(() => {
+      page.current?.scrollTo({ top: 0 });
+      page.current?.querySelector<HTMLButtonElement>(".svHead button")?.focus();
+    });
+  }
+  function closePanel() {
+    setPanel("steps");
+    requestAnimationFrame(() =>
+      page.current
+        ?.querySelector<HTMLButtonElement>(
+          panel === "services"
+            ? ".svTools button:first-child"
+            : ".svTools button:nth-child(2)",
+        )
+        ?.focus(),
+    );
+  }
   const [query, search] = useState("");
   const [filter, filterBy] = useState("any");
   const requests = useRef(false);
@@ -536,6 +577,7 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
   const briefing = useRef<HTMLDivElement>(null);
   const info = useRef<HTMLDivElement>(null);
   const estimatePanel = useRef<HTMLDivElement>(null);
+  const taskInput = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const [resumable, keep] = useState<Batch>();
@@ -609,7 +651,57 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
       alive = false;
     };
   }, [prefix, attempt]);
+  const photoEffects = changesOnUse(files, scene.box, !!estimate);
+  const libraryGroup = useRef<HTMLDivElement>(null);
+  const restoreLibraryFocus = useRef(false);
+  const currentEffects = useRef(photoEffects);
+  useLayoutEffect(() => {
+    currentEffects.current = photoEffects;
+  });
+  useLayoutEffect(() => {
+    if (incoming) {
+      libraryGroup.current
+        ?.querySelector<HTMLButtonElement>(".ftReplacePhoto button")
+        ?.focus();
+    } else if (restoreLibraryFocus.current) {
+      libraryGroup.current?.querySelector("summary")?.focus();
+      restoreLibraryFocus.current = false;
+    }
+  }, [incoming]);
+  const returnToLibrary = () => {
+    restoreLibraryFocus.current = true;
+  };
+  function adopt(photo: LibraryPhoto) {
+    clearPrice();
+    upload({ reference: photo.file });
+    update({ width: photo.width, height: photo.height, box: "" });
+    setNote(
+      "已应用原件 " +
+        photo.file.name +
+        " · " +
+        photo.width +
+        " × " +
+        photo.height +
+        "。展示和发送许可需另行核对。",
+    );
+  }
+  function fromLibrary(
+    id: string,
+    original: string,
+    width: number,
+    height: number,
+  ) {
+    try {
+      const photo = readOriginal(id, original, width, height);
+      if (currentEffects.current.length) {
+        replace(photo);
+      } else adopt(photo);
+    } catch (e) {
+      report(message(e));
+    }
+  }
   function clearPrice() {
+    replace(undefined);
     setEstimate(undefined);
     confirm(false);
     setNote("");
@@ -748,7 +840,14 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
       const drafts = Object.fromEntries(
         Object.entries({ codex, claude })
           .filter(([, v]) => v.trim())
-          .map(([k, v]) => [k, v.trim().split(/\n/)]),
+          .map(([k, v]) => {
+            const rows = v.split(/\n/);
+            // Preserve leading, interior and trailing missing shots. Discard a
+            // single editor-added final newline only when it is surplus.
+            if (rows.length === lines.length + 1 && !rows.at(-1)?.trim())
+              rows.pop();
+            return [k, rows];
+          }),
       );
       const r = await api(
         prefix + "brief",
@@ -761,6 +860,30 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
       stage(false);
       show(r);
     });
+  }
+  const ranExample = useRef(false);
+  useEffect(() => {
+    if (!initialBrief || ranExample.current || loading || loadError) return;
+    ranExample.current = true;
+    make(initialBrief.id);
+  }, [initialBrief, loading, loadError]);
+  function jumpToLine(line: number, span?: [number, number]) {
+    const input = field.current;
+    if (!input) return;
+    const parts = input.value.split(/[\n\v\f\x1c-\x1e\x85\u2028\u2029]/u);
+    if (parts[line - 1] === undefined) return;
+    const start = parts
+      .slice(0, line - 1)
+      .reduce((n, s) => n + s.length + 1, 0);
+    // The service counts code points. DOM selections use UTF-16 units.
+    const chars = Array.from(parts[line - 1]);
+    const offset = (n: number) => start + chars.slice(0, n).join("").length;
+    input.focus();
+    input.setSelectionRange(
+      offset(span?.[0] ?? 0),
+      offset(span?.[1] ?? chars.length),
+    );
+    input.scrollIntoView({ block: "center" });
   }
   function revise(delta: Partial<typeof req>) {
     edit(delta);
@@ -787,6 +910,7 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
   function visit(next: number) {
     if (tab === next || busy) return;
     clearPrice();
+    if (next !== tab) setPanel("steps");
     setTab(next);
     stage(false);
     focus("");
@@ -810,7 +934,14 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
         s.id,
         s.title,
         ...s.selected,
-        ...s.choices.flatMap((c) => [c.model, c.label]),
+        ...s.choices.flatMap((c) => [
+          c.model,
+          c.label,
+          c.id,
+          c.version,
+          c.protocol,
+          ...(c.media || []),
+        ]),
       ]
         .join(" ")
         .toLowerCase()
@@ -934,9 +1065,11 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                   value={req.delivery}
                   onChange={(e) => revise({ delivery: e.target.value })}
                 >
-                  <option value="film">成片</option>
-                  <option value="asset">可编辑工程</option>
-                  <option value="both">工程和成片</option>
+                  {deliveries.map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className="ftExamples">
@@ -955,11 +1088,17 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                   </button>
                 ))}
               </div>
+              <EvidencePanel
+                key={prefix}
+                prefix={prefix}
+                first={lines[0]?.trim() || ""}
+              />
               <div className="ftColumns ftBrief">
                 <div>
                   <label>
                     制作要求
                     <input
+                      ref={taskInput}
                       placeholder="例如，核对购电需求与净用电"
                       value={req.task}
                       onChange={(e) => revise({ task: e.target.value })}
@@ -993,7 +1132,7 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                       逐句对照稿 · 可选
                     </summary>
                     <small>
-                      粘贴已有对照稿，每行对应一条原文。只比对数字与已识别单位。
+                      每行对应一条非空原文。缺稿留空行。仅在本机标出数值、单位、方向和条件变化。
                     </small>
                     {(["codex", "claude"] as const).map((k) => (
                       <label key={k}>
@@ -1025,7 +1164,25 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                       编排我的材料
                     </button>
                   </div>
-                  <small>文字草稿仅在当前标签页按项目和修订暂存。</small>
+                  <small>
+                    {initialBrief
+                      ? "本次预演独立于项目草稿，关闭后清空临时输入。"
+                      : "文字草稿仅在当前标签页按项目和修订暂存。"}
+                  </small>
+                  {!initialBrief && (
+                    <DraftBackup
+                      pid={p.pid}
+                      v={p.v}
+                      sessionOk={briefOk && sceneOk}
+                      payload={{ brief: req, scene }}
+                      apply={(copy) => {
+                        leaveBatch();
+                        revise(copy.brief);
+                        change(copy.scene);
+                        upload({});
+                      }}
+                    />
+                  )}
                 </div>
                 <div ref={briefing} tabIndex={-1} className="ftPanel ftPreview">
                   {!brief ? (
@@ -1071,14 +1228,15 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                       <strong>{brief.task}</strong>
                       <p
                         className={
-                          brief.state === "draft" ? "ftHint" : "ftFlag"
+                          brief.state === "draft" ? "ftBriefNotice" : "ftFlag"
                         }
                       >
                         {brief.reason}
                       </p>
                       {brief.domains.map((x: any) => (
-                        <p key={x.name}>
-                          {x.name}　{x.rule}
+                        <p key={x.name} className="entryRule">
+                          <strong>证据域 · {x.name}</strong>
+                          {x.rule}
                         </p>
                       ))}
                       {brief.steps.length > 0 && (
@@ -1096,25 +1254,30 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                       {brief.units.map((s: any) => (
                         <div className="ftUnit" key={s.line}>
                           <small>
-                            <code>L{s.line}</code> {s.facts.join("　")}
+                            {brief.sample ? (
+                              <code>L{s.line}</code>
+                            ) : (
+                              <button
+                                className="entryAnchor"
+                                aria-label={`定位原文第 ${s.line} 行`}
+                                onClick={() => jumpToLine(s.line)}
+                              >
+                                L{s.line}
+                                <ArrowUpRight />
+                              </button>
+                            )}{" "}
+                            {s.facts.join("　")}
                           </small>
                           {s.narration}
                         </div>
                       ))}
-                      {Object.entries(brief.comparisons).map(([k, rows]) => (
-                        <div key={k}>
-                          <h4>{k === "codex" ? "Codex" : "Claude"}</h4>
-                          {(rows as any[]).map((x) => (
-                            <p
-                              key={x.line}
-                              className={!x.numberMatch ? "ftFlag" : ""}
-                            >
-                              L{x.line}　
-                              {x.numberMatch ? "数值一致" : "数值或单位有变化"}
-                              　{x.candidate}
-                            </p>
-                          ))}
-                        </div>
+                      {Object.entries(brief.comparisons).map(([k]) => (
+                        <BriefReview
+                          key={k}
+                          name={k === "codex" ? "Codex" : "Claude"}
+                          rows={brief.comparisons[k]}
+                          locate={jumpToLine}
+                        />
                       ))}
                       {(brief.alternatives.length > 0 ||
                         brief.excluded.length > 0) && (
@@ -1137,7 +1300,11 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                             className="ftQuiet"
                             onClick={() => {
                               revise({});
-                              field.current?.focus();
+                              const input = initialBrief
+                                ? taskInput.current
+                                : field.current;
+                              input?.focus();
+                              input?.scrollIntoView({ block: "center" });
                             }}
                           >
                             换用我的资料
@@ -1169,28 +1336,29 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                               从原文建立分镜
                             </button>
                           )}
-                        {brief.units.length > 0 && (
-                          <button
-                            className="primary"
-                            onClick={() => {
-                              if (
-                                scene.prompt.trim() ||
-                                scene.task.trim() ||
-                                scene.box.trim() ||
-                                scene.width !== empty.width ||
-                                scene.height !== empty.height ||
-                                scene.constraints !== empty.constraints ||
-                                scene.camera !== empty.camera ||
-                                Object.values(files).some(Boolean)
-                              )
-                                stage(true);
-                              else startScene();
-                            }}
-                          >
-                            为首镜准备候选
-                            <ArrowRight />
-                          </button>
-                        )}
+                        {brief.units.length > 0 &&
+                          !(initialBrief && brief.sample) && (
+                            <button
+                              className="primary"
+                              onClick={() => {
+                                if (
+                                  scene.prompt.trim() ||
+                                  scene.task.trim() ||
+                                  scene.box.trim() ||
+                                  scene.width !== empty.width ||
+                                  scene.height !== empty.height ||
+                                  scene.constraints !== empty.constraints ||
+                                  scene.camera !== empty.camera ||
+                                  Object.values(files).some(Boolean)
+                                )
+                                  stage(true);
+                                else startScene();
+                              }}
+                            >
+                              为首镜准备候选
+                              <ArrowRight />
+                            </button>
+                          )}
                       </div>
                       {promptConflict && (
                         <div role="group" aria-label="已有场景草稿">
@@ -1214,6 +1382,12 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
 
           {tab === 1 && !review && (
             <>
+              <ResumePanel
+                prefix={prefix}
+                disabled={blocked || busy}
+                run={run}
+                show={openBatch}
+              />
               <div className="ftTitle">
                 <div>
                   <h3>同一场景，三份候选</h3>
@@ -1226,7 +1400,51 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                   质量优先
                 </span>
               </div>
-              <div className="ftColumns">
+              <div ref={libraryGroup}>
+                <div inert={!!incoming}>
+                  <PhotoLibrary
+                    key={prefix}
+                    prefix={prefix}
+                    onUse={fromLibrary}
+                  />
+                </div>
+                {incoming && (
+                  <div
+                    className="ftReplacePhoto"
+                    role="group"
+                    aria-label="更换参考原件"
+                  >
+                    <strong>
+                      使用 {incoming.file.name} · {incoming.width} ×{" "}
+                      {incoming.height}？
+                    </strong>
+                    <small className="ftFlag">
+                      确认后将清除{photoEffects.join("、")}
+                      ，尺寸以新原件为准。保留场景描述和照片库原件。
+                    </small>
+                    <div className="ftActions">
+                      <button
+                        onClick={() => {
+                          replace(undefined);
+                          returnToLibrary();
+                        }}
+                      >
+                        保留原设置
+                      </button>
+                      <button
+                        className="primary"
+                        onClick={() => {
+                          adopt(incoming);
+                          returnToLibrary();
+                        }}
+                      >
+                        确认更换参考图
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <div className="ftColumns" inert={!!incoming}>
                 <div>
                   {resumable &&
                     !resumable.decision &&
@@ -1468,12 +1686,28 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                 <p>
                   每项 0–100 分。工程保真须至少 80 分，加权总分须至少 70
                   分。合格首位并列时暂不选图。揭晓后不能修改本批评分。
-                  {!decision && (
+                  {!decision && !review.panel && (
                     <small>
                       按 Enter 跳至下一项。放大后，用左右方向键对照同一区域。
                     </small>
                   )}
                 </p>
+              )}
+              {review.status === "review" && (review.panel || !decision) && (
+                <BlindPanel
+                  key={review.batch}
+                  prefix={prefix}
+                  run={run}
+                  disabled={blocked || busy}
+                  review={review}
+                  show={(x) => {
+                    setReview(x);
+                    keep(x);
+                    rate({});
+                    delete previousScores.current[x.batch];
+                    if (x.decision?.winner) previous(x);
+                  }}
+                />
               )}
               {decision?.issues.length ? (
                 <div className="ftAlert">{decision.issues.join("。")}</div>
@@ -1523,79 +1757,83 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                           {x}
                         </p>
                       ))}
-                      {review.status === "review" && (
-                        <>
-                          {Object.entries(weights).map(([k, label]) => {
-                            const v = result?.ratings[k] ?? scores[c.id]?.[k];
-                            return (
-                              <label className="ftScore" key={k}>
-                                {label}
-                                <input
-                                  type="number"
-                                  min={0}
-                                  max={100}
-                                  step={1}
-                                  inputMode="numeric"
-                                  placeholder="—"
-                                  aria-label={c.id + " " + label}
-                                  aria-invalid={
-                                    v !== undefined && !validScore(v)
-                                  }
-                                  readOnly={!!decision}
-                                  onKeyDown={(e) => {
-                                    if (
-                                      e.key !== "Enter" ||
-                                      decision ||
-                                      e.nativeEvent.isComposing
-                                    )
-                                      return;
-                                    e.preventDefault();
-                                    const fields = Array.from(
-                                      page.current!.querySelectorAll<HTMLInputElement>(
-                                        ".ftScore input",
-                                      ),
-                                    );
-                                    const next =
-                                      fields[
-                                        fields.indexOf(e.currentTarget) +
-                                          (e.shiftKey ? -1 : 1)
-                                      ];
-                                    next?.focus();
-                                    next?.select();
-                                  }}
-                                  value={v ?? ""}
-                                  onChange={(e) => {
-                                    const row = { ...scores[c.id] };
-                                    if (e.target.value === "") delete row[k];
-                                    else row[k] = Number(e.target.value);
-                                    rate({ ...scores, [c.id]: row });
-                                  }}
-                                />
-                              </label>
-                            );
-                          })}
-                          <div className="ftLabelLine ftSum" aria-live="polite">
-                            {result ? (
-                              <b>{result.score} 分</b>
-                            ) : summary.total === undefined ? (
-                              <small>已评 {summary.done} / 4 项</small>
-                            ) : (
-                              <b>加权 {summary.total} 分</b>
-                            )}
-                            {!decision && (
-                              <small className="ftFlag">
-                                {invalid ? "仅限 0–100 整数" : summary.issue}
-                              </small>
-                            )}
-                          </div>
-                        </>
-                      )}
+                      {review.status === "review" &&
+                        (!review.panel || decision) && (
+                          <>
+                            {Object.entries(weights).map(([k, label]) => {
+                              const v = result?.ratings[k] ?? scores[c.id]?.[k];
+                              return (
+                                <label className="ftScore" key={k}>
+                                  {label}
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    step={1}
+                                    inputMode="numeric"
+                                    placeholder="—"
+                                    aria-label={c.id + " " + label}
+                                    aria-invalid={
+                                      v !== undefined && !validScore(v)
+                                    }
+                                    readOnly={!!decision}
+                                    onKeyDown={(e) => {
+                                      if (
+                                        e.key !== "Enter" ||
+                                        decision ||
+                                        e.nativeEvent.isComposing
+                                      )
+                                        return;
+                                      e.preventDefault();
+                                      const fields = Array.from(
+                                        page.current!.querySelectorAll<HTMLInputElement>(
+                                          ".ftScore input",
+                                        ),
+                                      );
+                                      const next =
+                                        fields[
+                                          fields.indexOf(e.currentTarget) +
+                                            (e.shiftKey ? -1 : 1)
+                                        ];
+                                      next?.focus();
+                                      next?.select();
+                                    }}
+                                    value={v ?? ""}
+                                    onChange={(e) => {
+                                      const row = { ...scores[c.id] };
+                                      if (e.target.value === "") delete row[k];
+                                      else row[k] = Number(e.target.value);
+                                      rate({ ...scores, [c.id]: row });
+                                    }}
+                                  />
+                                </label>
+                              );
+                            })}
+                            <div
+                              className="ftLabelLine ftSum"
+                              aria-live="polite"
+                            >
+                              {result ? (
+                                <b>{result.score} 分</b>
+                              ) : summary.total === undefined ? (
+                                <small>已评 {summary.done} / 4 项</small>
+                              ) : (
+                                <b>加权 {summary.total} 分</b>
+                              )}
+                              {!decision && (
+                                <small className="ftFlag">
+                                  {invalid ? "仅限 0–100 整数" : summary.issue}
+                                </small>
+                              )}
+                            </div>
+                          </>
+                        )}
                     </div>
                   );
                 })}
               </div>
               <div className="ftActions ftResultActions">
-                {review.status === "review" && !decision && (
+                {review.status === "review" && !decision && !review.panel && (
                   <>
                     <small>已评 {totalScores} / 12 项</small>
                     <button
@@ -1675,7 +1913,25 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
               </div>
             </>
           )}
-          {tab === 2 && current && (
+          {tab === 2 && current && panel === "services" && (
+            <ServicePanel
+              prefix={prefix}
+              version={current.catalog_revision}
+              selection={current.steps.flatMap((s) => s.selected)}
+              close={closePanel}
+            />
+          )}
+          {tab === 2 && current && panel === "transfer" && (
+            <TransferPanel
+              prefix={prefix}
+              steps={current.steps}
+              revision={current.revision}
+              catalogRevision={current.catalog_revision}
+              unsaved={!!preview}
+              close={closePanel}
+            />
+          )}
+          {tab === 2 && current && panel === "steps" && (
             <>
               <div className="ftTitle">
                 <div>
@@ -1727,6 +1983,19 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                   "已允许申请三家同题。提交前仍需确认价格和素材范围。"}
                 　配置不代表服务已联通。
               </p>
+              <div className="svTools">
+                <button onClick={() => inspectPanel("services")}>
+                  <Server />
+                  服务目录
+                </button>
+                <button onClick={() => inspectPanel("transfer")}>
+                  <ShieldEllipsis />
+                  外发预检
+                </button>
+                <small>
+                  目录 R{current.catalog_revision} · 仅查看，无需凭据
+                </small>
+              </div>
               <div className="ftActions ftFilters">
                 <div>
                   <Search />
@@ -1818,7 +2087,13 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                         </option>
                         {s.choices.map((x) => (
                           <option key={x.id} value={x.id} disabled={!x.enabled}>
-                            {x.label} · {x.model}
+                            {x.label}
+                            {!isLocalACE(x) && " · " + x.model}
+                            {s.choices.some(
+                              (c) => c.id !== x.id && c.label === x.label,
+                            )
+                              ? " · " + x.protocol + " / " + x.id
+                              : ""}
                             {!x.enabled ? "（" + x.reason + "）" : ""}
                           </option>
                         ))}
@@ -1831,6 +2106,20 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
                           : s.status === "skipped"
                             ? "已跳过"
                             : "待处理")}
+                      {s.id === "music" &&
+                        s.status === "planned" &&
+                        s.selected.length === 1 &&
+                        s.choices.some(
+                          (c) =>
+                            c.id === s.selected[0] &&
+                            c.enabled &&
+                            isLocalACE(c),
+                        ) && (
+                          <span>
+                            {preview ? " · 保存后" : " · "}在「快速前往」搜 ACE
+                            Music 开始配乐
+                          </span>
+                        )}
                       {s.outbound.length > 0 && (
                         <span>　{s.outbound.join("、")}</span>
                       )}
@@ -1842,7 +2131,7 @@ function DirectorSession({ p, accept, blocked }: DirectorProps) {
           )}
         </fieldset>
       </div>
-      {tab === 2 && current && (
+      {tab === 2 && current && panel === "steps" && (
         <div className="ftConfigFooter">
           <small className={preview ? "ftFlag" : ""} role="status">
             {preview ? "预演中，尚未保存" : "配置保存于本机"}

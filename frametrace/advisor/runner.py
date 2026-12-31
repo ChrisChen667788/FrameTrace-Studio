@@ -3,7 +3,7 @@
 import re
 from copy import deepcopy
 
-from ..egress8 import inspect, keys, sources
+from ..egress8 import art_ancestry, inspect, keys, sources
 from ..production import compact, dump, fingerprint, grid, need, result, spec, text
 from ..store import Stale
 from ..workbench import unpack
@@ -50,14 +50,54 @@ def resolve(value, prior, budget=None):
 
 
 def hashes(value):
-    if type(value) == str and re.fullmatch(r"[a-f0-9]{64}", value):
-        yield value
+    if type(value) == str and re.fullmatch(r"[a-fA-F0-9]{64}", value):
+        yield value.lower()
     elif type(value) == dict:
         for x in value.values():
             yield from hashes(x)
     elif type(value) == list:
         for x in value:
             yield from hashes(x)
+
+
+def permitted(db, pid, project, inputs):
+    """Use the same withdrawal rules for suggestions, runs and result writes."""
+    refs = set(hashes(inputs)) | keys(project)
+    return not inspect(db, art_ancestry(db, pid, refs), [])
+
+
+def checked_plan(store, pid, v, body):
+    from ..decision_local.events import _read
+    from .catalog import validate_object
+
+    validate_object(body)
+    with store.tx() as db:
+        state = read(db, pid, v)
+        project = _read(db, pid, v)
+        ok = permitted(db, pid, project, body.get("inputs", {}))
+    if not ok:
+        return {
+            "status": "blocked",
+            "reason": "素材权限已撤回或过期，暂停匹配",
+            "steps": [],
+            "options": [],
+            "excluded": [],
+            "exclusion_reasons": {},
+            "context": context(pid, v, project, state),
+            "demo": False,
+            "token": None,
+        }
+    # Ranking can start an embedding worker. Do not hold a SQLite writer
+    # lock during that work, or return a plan after the underlying state changed.
+    proposal = plan(pid, v, project, body, state)
+    with store.tx() as db:
+        if read(db, pid, v) != state or _read(db, pid, v) != project:
+            raise Stale("匹配期间规则或工程变化，请重新匹配")
+        need(
+            permitted(db, pid, project, body.get("inputs", {})),
+            "匹配期间素材权限变化，请重新核对",
+        )
+    return proposal
 
 
 def batch(steps, inp, demo=False):
@@ -80,6 +120,14 @@ def batch(steps, inp, demo=False):
             sequence.append(
                 {"id": key, "status": "ok" if passed else "review", "output": out}
             )
+            if key == "plant_slurry":
+                from .slurry import freeze
+
+                sequence[-1]["worksheet"] = freeze(args, out)
+            if key == "plant_circuit":
+                from .circuit_review import snapshot
+
+                sequence[-1]["circuit"] = snapshot(args)
             stopped = not passed
         except (
             ValueError,
@@ -111,7 +159,7 @@ def run(ctx, d):
     demo = proposal["demo"]
     with ctx.store.tx() as db:
         need(
-            not inspect(db, set(hashes(inp)) | keys(ctx.project), []),
+            permitted(db, ctx.pid, ctx.project, inp),
             "受限素材不可处理",
         )
     performed = batch(proposal["steps"], inp, demo)
@@ -139,6 +187,10 @@ def run(ctx, d):
         "demo": demo,
         "src": "local",
         "approved": False,
+        **({"decision": proposal["decision"]} if "decision" in proposal else {}),
+        "internal_only": any(
+            "worksheet" in step or "circuit" in step for step in performed
+        ),
     }
     need(len(compact(record)) < 8000000, "输出过大，请分批处理")
     dump(ctx, "advisor.json", record)
@@ -157,7 +209,7 @@ def before_save(db, ctx, result):
     if read(db, ctx.pid, ctx.v) != ctx.advisor_state:
         raise Stale("工程偏好已变更，请重新匹配")
     need(
-        not inspect(db, set(result["data"]["source_hashes"]) | keys(ctx.project), []),
+        permitted(db, ctx.pid, ctx.project, result["data"]["source_hashes"]),
         "受限素材不可留存",
     )
     row = db.execute(

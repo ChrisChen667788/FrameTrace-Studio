@@ -1,10 +1,11 @@
 """Project-scoped draft director and art review. Import and preview never submit an order."""
 
 import hashlib
-import re
 import threading
 
-from fastapi import Response
+from fastapi import Request, Response
+from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from . import desk
 from .advisor import policy
@@ -38,9 +39,6 @@ CASES = {
 }
 GUARD = threading.RLock()
 TEXT_FIELDS = ("task", "prompt", "camera", "constraints")
-MATCH = re.compile(
-    r"[+-]?\d+(?:[.:]\d+)?(?:\s*(?:kW/K|元/MWh|元/kWh|MWh|kWh|GWh|kW|MW|GW|mm|cm|MPa|kPa|°C|°|%|万元|元|秒|分钟|分|小时|题|道|毫秒|t/h|kg/h|m³/h|kg|吨|转/分|rpm|Hz))?"
-)
 
 
 def require_current(store, pid, version):
@@ -56,6 +54,8 @@ def require_current(store, pid, version):
 
 
 def brief(store, pid, v, body):
+    from .brief_evidence import anchors, compare_shot
+
     validate_object(body)
     need(
         set(body) <= {"task", "case", "source", "delivery", "audience", "drafts"},
@@ -108,14 +108,21 @@ def brief(store, pid, v, body):
             if not line.strip():
                 continue
             need(len(line) <= 300, "每行最多 300 字，请按讲解单元换行")
-            facts = [m.group(0) for m in MATCH.finditer(line)]
+            quantities = anchors(line)
+            facts = [item["text"] for item in quantities]
             lead = {
                 "general": "",
                 "procurement": "核对采购口径。",
                 "maintenance": "现场复核条件。",
             }[audience]
             shots.append(
-                dict(line=i, quote=line, narration=lead + line.strip(), facts=facts)
+                {
+                    "line": i,
+                    "quote": line,
+                    "narration": lead + line.strip(),
+                    "facts": facts,
+                    "anchors": quantities,
+                }
             )
         need(len(shots) <= 24, "每批最多 24 个讲解单元")
     drafts = body.get("drafts", {})
@@ -129,16 +136,9 @@ def brief(store, pid, v, body):
             type(rows) is list
             and len(rows) == len(shots)
             and all(type(x) is str and len(x) <= 500 for x in rows),
-            "请提交与原文行数相同的逐句对照稿",
+            f"{provider} 对照稿请提供 {len(shots)} 行，每行最多 500 字。缺稿请保留对应空行。",
         )
-        changes[provider] = [
-            dict(
-                line=s["line"],
-                candidate=line,
-                numberMatch=[m.group(0) for m in MATCH.finditer(line)] == s["facts"],
-            )
-            for s, line in zip(shots, rows)
-        ]
+        changes[provider] = [compare_shot(s, line) for s, line in zip(shots, rows)]
     reason = result["reason"]
     if result["status"] == "blocked":
         state = "blocked"
@@ -159,14 +159,14 @@ def brief(store, pid, v, body):
         action(a) for a in result["options"] if a["id"] not in {x["id"] for x in steps}
     ]
     if state == "clarify":
-        from .advisor.semantic import suggest
         from .advisor.router import task_hash
+        from .advisor.semantic import suggest
 
         blocked = set(result["excluded"]) | set(
             pref.get("avoid", {}).get(task_hash(task), [])
         )
         suggestions = [
-            action(dict(id=x["id"], signals=["本机语义候选，仅供复核"]))
+            action({"id": x["id"], "signals": ["本机语义候选，仅供复核"]})
             for x in suggest(task)
             if x["id"] in catalog and x["id"] not in blocked
         ]
@@ -183,6 +183,11 @@ def brief(store, pid, v, body):
         outputs=outputs,
         domains=[{"name": DOMAINS[k], "rule": RULES[k]} for k in sorted(domains)],
         steps=steps,
+        **(
+            {"suggested_batches": result["suggested_batches"]}
+            if "suggested_batches" in result
+            else {}
+        ),
         alternatives=alternatives,
         excluded=[catalog[k]["title"] for k in result["excluded"] if k in catalog],
         units=shots,
@@ -233,8 +238,8 @@ def mint_plan(store, pid, v, body):
 
 def dispatch(store, pid, v, body):
     from . import art_review as art
-    from .pipeline_registry import Registry
     from .enterprise8 import meter
+    from .pipeline_registry import Registry
 
     path = require_current(store, pid, v)
     args = dict(body)
@@ -305,9 +310,55 @@ def dispatch(store, pid, v, body):
 
 def mount(app, get_store):
     from . import art_review as art
+    from .art_review.panel import mount as mount_panel
+    from .art_review.panel import operate as panel_operation
     from .pipeline_registry import Registry
 
     prefix = "/api/director/{pid}/{v}"
+    mount_panel(app, get_store, prefix)
+
+    @app.get(prefix + "/catalog")
+    def read_catalog(pid: str, v: int):
+        store = get_store()
+        require_current(store, pid, v)
+        return Registry(store.root).catalog()
+
+    @app.post(prefix + "/transfer")
+    async def transfer_preview(pid: str, v: int, request: Request):
+        from .pipeline_registry.transfer import MAX_ENVELOPE, preview
+
+        need(
+            request.headers.get("content-type", "").split(";")[0].strip().lower()
+            == "application/json",
+            "请输入 JSON 检查单",
+        )
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > MAX_ENVELOPE:
+                return JSONResponse(
+                    {"detail": "含附件的检查单不能超过 4 MiB"}, status_code=413
+                )
+            data.extend(chunk)
+
+        def review():
+            store = get_store()
+            require_current(store, pid, v)
+            return preview(Registry(store.root), pid, bytes(data))
+
+        return await run_in_threadpool(review)
+
+    @app.get(prefix + "/diagnostics")
+    def download_diagnostics(pid: str, v: int):
+        from .pipeline_registry.transfer import diagnostics
+
+        store = get_store()
+        require_current(store, pid, v)
+        return JSONResponse(
+            diagnostics(Registry(store.root).view(pid)),
+            headers={
+                "Content-Disposition": 'attachment; filename="frametrace-diagnostics.json"'
+            },
+        )
 
     @app.get(prefix + "/settings")
     def view(pid: str, v: int):
@@ -336,6 +387,10 @@ def mount(app, get_store):
 
     def checked_path(store, pid, v, batch):
         path = require_current(store, pid, v)
+        if "panel" in art.get_review(path, batch):
+            # Recalculate the blind result and permissions before display or use.
+            panel_operation(store, pid, v, "resume", {"batch": batch})
+            return path
         for h in art.source_hashes(path, batch):
             check_rights(store, pid, h)
         return path

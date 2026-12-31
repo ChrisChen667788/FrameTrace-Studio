@@ -7,16 +7,17 @@ import subprocess
 from http.client import HTTPConnection, HTTPException, HTTPSConnection
 from pathlib import Path
 from types import MappingProxyType
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
+from .catalog import probe_kind
 from .guard import need
 
 
 def probe_service(row):
-    if row["protocol"] == "binary":
+    probe = probe_kind(row)
+    if probe == "binary":
         # A project cannot pick the executable, set arguments or change the search path.
         name = row["id"]
-        need(name in {"ffprobe", "ffmpeg"}, "本机探测只支持 FFmpeg 与 FFprobe")
         paths = [
             Path(folder) / name
             for folder in ("/opt/homebrew/bin", "/usr/local/bin", "/usr/bin")
@@ -42,14 +43,18 @@ def probe_service(row):
             return {"kind": "binary", "reachable": False}
         return {"kind": "binary", "reachable": proc.returncode == 0}
     need(
-        row["zone"] in ("machine", "lan") and row["protocol"] == "http",
-        "仅支持已登记的本机或内网 HTTP 探测",
+        probe == "http_head",
+        "仅支持 FFmpeg、FFprobe 或已登记的本机及内网 HTTP 探测",
     )
     parts = urlsplit(row["address"])
     kind = HTTPSConnection if parts.scheme == "https" else HTTPConnection
     connection = kind(parts.hostname, parts.port, timeout=min(3, row["timeout_s"]))
     try:
-        connection.request("HEAD", parts.path, headers={"Connection": "close"})
+        connection.request(
+            "HEAD",
+            quote(parts.path, safe="/:@!$&'()*+,;="),
+            headers={"Connection": "close"},
+        )
         with connection.getresponse() as response:
             return {
                 "kind": "http_head",

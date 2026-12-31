@@ -8,7 +8,29 @@ from ..desk import current
 from ..production import compact, need
 from ..store import Stale
 from .catalog import registry, validate_object
-from .router import BLOCK, NEG, index, norm, task_hash
+from .router import BLOCK, REASONS, index, norm, restricted_alias, scene_key, task_hash
+
+
+def _quote_history(events):
+    """Derive when each action last gained an original, including undone sheets.
+
+    Event sequence is local and monotone. A different quote number, reviewer
+    or transcription of the same original cannot resolve a price objection.
+    """
+    seen = {}
+    for event in events:
+        if event["op"] != "quote":
+            continue
+        source = event["sheet"].get("source", {})
+        if source.get("mode") != "reviewed":
+            continue
+        latest = {}
+        for row in source["origins"]:
+            action = row["id"]
+            origin = (event["key"], event.get("scene"), action, row["original"])
+            first = seen.setdefault(origin, event["n"])
+            latest[action] = max(first, latest.get(action, 0))
+        event["latest_original_n"] = latest
 
 
 def read(db, pid, v, now=None):
@@ -27,7 +49,37 @@ def read(db, pid, v, now=None):
             "select n,body,expires from advisor_pref where pid=? order by n", (pid,)
         )
     ]
-    return fold(events, int(time()) if now is None else now)
+    clock = int(time()) if now is None else now
+    _quote_history(events)
+    state = fold(events, clock)
+    # Revalidate only the active sheet per scope. Undoing a replacement
+    # makes its predecessor current again, so it too is checked before use.
+    checked = set()
+    for e in reversed(state["active"]):
+        if e["op"] == "avoid" and "panel" in e:
+            from .style_feedback import valid_record
+
+            if not valid_record(db, pid, v, e):
+                # Derive a stop for this read only. Preserve the original record
+                # and allow the operator to undo it, including after revocation.
+                del e["panel"]
+                e["reason"] = "permission"
+                e["source_issue"] = "盲评原件、授权或修订变化，请复核"
+        if e["op"] != "quote":
+            continue
+        key = e["key"], e.get("scene")
+        if key in checked:
+            continue
+        checked.add(key)
+        if "source" in e["sheet"] and not e["expired"] and e["revision"] == v:
+            from .quotes import recheck
+
+            try:
+                recheck(db, None, pid, e, clock)
+            except ValueError:
+                e["expired"] = True
+                e["source_issue"] = "报价来源、许可或项目账本已变化，请重新核对"
+    return state
 
 
 def fold(events, now):
@@ -38,7 +90,7 @@ def fold(events, now):
         if e["op"] != "undo"
         and e["n"] not in undone
         and (not e["until"] or e["until"] > now)
-        and e["id"] in registry()
+        and (e["op"] == "quote" or e["id"] in registry())
     ]
     disabled = set()
     aliases = {}
@@ -47,16 +99,19 @@ def fold(events, now):
     for e in active:
         k = e["id"]
         op = e["op"]
+        if op == "quote":
+            # Never drop an expired quote: omission would remove the ceiling.
+            e["expired"] = now >= e["sheet"]["expires"]
         if op == "disable":
             disabled.add(k)
         if op == "enable":
             disabled.discard(k)
         if op == "alias":
             aliases[e["word"]] = k
-        if op == "prefer":
+        if op == "prefer" and not e.get("scene"):
             prefer[e["key"]] = k
             avoid.setdefault(e["key"], set()).discard(k)
-        if op == "avoid":
+        if op == "avoid" and "reason" not in e:
             avoid.setdefault(e["key"], set()).add(k)
     return {
         "disabled": sorted(disabled),
@@ -84,11 +139,22 @@ def edit(db, pid, v, req, now=None):
     for row in ops:
         need(
             type(row) == dict
-            and set(row) <= {"op", "id", "word", "task", "days", "ref"},
+            and set(row)
+            <= {"op", "id", "word", "task", "days", "ref", "reason", "scene"},
             "偏好内容不合法",
         )
         op = row.get("op")
         event = {"op": op}
+        if op == "prefer" and "scene" in row and "reason" not in row:
+            need(row["scene"] is not None, "请提供完整首选范围")
+            event.update(scene=scene_key(row["scene"]), revision=v)
+        elif "reason" in row or "scene" in row:
+            reason = row.get("reason")
+            need(
+                op == "avoid" and type(reason) is str and reason in REASONS,
+                "请核对反馈原因",
+            )
+            event.update(reason=reason, scene=scene_key(row.get("scene")), revision=v)
         days = row.get("days", 0)
         need(type(days) == int and 0 <= days <= 365, "有效期为 0 至 365 天，0 表示长期")
         if op == "undo":
@@ -119,7 +185,7 @@ def edit(db, pid, v, req, now=None):
                 )
                 word = norm(word)
                 need(
-                    not BLOCK.search(word) and not NEG.match(word),
+                    not restricted_alias(word),
                     "别名不可包含受限操作",
                 )
                 need(

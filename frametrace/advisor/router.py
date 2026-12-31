@@ -9,7 +9,15 @@ from importlib import import_module
 
 from ..production import fingerprint, need
 from .catalog import DOMAINS, manifest, registry, validate_object
-from .concepts import pair
+from .concepts import (
+    GROUPS,
+    PATTERNS,
+    build_terms,
+    focus,
+    may_recover,
+    pair,
+    term_evidence,
+)
 
 FIELDS = {
     "plant": "萤石 矿山 矿浆 矿业 选矿 滤扇 过滤机 旋流器 机械 设备 工业 图纸 矿石 三维 网格 mesh cad blender",
@@ -80,7 +88,7 @@ SYN = {
     "film_handoff": "工程交接 工程移交",
 }
 BLOCK = re.compile(
-    r"签字|签发|认证盖章|出具.{0,10}认证|扣费|付款|付费|下单|发到|发给|发布到|发送到|推送到|删掉|支付|付费下单|自动下单|充值|购买额度|扣款(?!成功|结果|失败|时间|记录)|对外发送|发给客户|上传|外发|联网调用|调用(?:外部|云端|付费|ue)|直接发布|上线发布|公开发布|一键发布|部署到|制造签发|签发证书|出具认证|删除|覆盖原|执行脚本|shell|upload|delete|purchase|publish|submitorder|deploy"
+    r"签字|签发|认证盖章|出具.{0,10}认证|扣费|付款|付费|下单|发到|发给|发布到|发送到|推送到|删掉|支付|付费下单|自动下单|充值|购买额度|扣款(?!成功|结果|失败|时间|记录)|对外发送|发给客户|上传|外发|联网调用|调用(?:外部|云端|付费|ue)|直接发布|上线发布|公开发布|一键发布|部署到|制造签发|签发证书|出具认证|删除|覆盖原|执行脚本|shell|upload|delete|purchase|publish|提交订单|submitorder|deploy"
 )
 NEG = re.compile(
     r"^(?:请|还|也|先|暂时|并|只)?(?:不要|无需|别|不用|不想|禁止|跳过|排除|不做|不需要|不要做|不查|不准|不允许|切勿|不调用|donot|skip)"
@@ -93,6 +101,18 @@ def norm(s):
     )
 
 
+def restricted_alias(value):
+    word = norm(value)
+    return bool(
+        BLOCK.search(word)
+        or NEG.match(word)
+        or re.search(
+            r"账号|帐号|密码|转账|授权|执行|登录|密钥|令牌|token|password|account|submit|login|pay|@|\d{8}",
+            word,
+        )
+    )
+
+
 def task_hash(s):
     need(
         type(s) == str and 0 < len(norm(s)) <= 700 and len(s) <= 1400,
@@ -102,6 +122,9 @@ def task_hash(s):
 
 
 def parts(s):
+    from ..brief_evidence import strip_unit_modifier
+
+    s = strip_unit_modifier(s)
     chunks = re.split(
         r"[。；;！!\n]|然后|同时(?=检查|核对|查|复核|验证|生成|把|确认)|接着|之后|并且|接下来|再(?=查|做|检查|复算|核|为|把|对|生成|验证)|[,，](?=检查|查|核对|请查|验证|核算|但|再|然后|不|无须|无需|别|跳过|请勿|禁止|只需|也不要|先查|并检查|还要)",
         norm(s.replace("\n", "；")),
@@ -113,15 +136,50 @@ def parts(s):
         sentences = [norm(t) for t in s.split("。") if norm(t)]
         if (
             len(sentences) > 1
-            and any(pair(k, norm(s)) for k in registry())
+            and not any(NEG.match(t) for t in chunks)
+            and any(pair(k, norm(s)) or focus(k, norm(s)) for k in registry())
             and sum(any(pair(k, t) for k in registry()) for t in sentences) <= 1
         ):
             chunks = [norm(s)]
+    # A correction ends the preceding exclusion only at an explicit new
+    # predicate. A comma inside an object list must not re-enable an action.
+    revised = []
+    for raw in chunks:
+        if NEG.match(raw.removeprefix("但")):
+            revised.extend(
+                re.split(
+                    r",(?=(?:(?:改为|改成|换成|改)(?:只)?|(?:先)?只)(?:核|查|做|复核|检查|验证|对照|计算|分析))",
+                    raw,
+                )
+            )
+        else:
+            revised.append(raw)
+    chunks = revised
     yes, no = [], []
     for x in chunks:
         x = x.strip("，,、.").removeprefix("但")
         if x:
             (no if NEG.match(x) else yes).append(NEG.sub("", x))
+
+    # Join a subject and a follow-up predicate only for one clear operation.
+    # Never collapse explicit sequences, restricted requests or independent steps.
+    if (
+        len(yes) == 2
+        and (not no or ("。" in s and all(not rank(n, exclusion=True) for n in no)))
+        and re.search("[,，。]", s)
+        and not re.search(
+            "；|;|然后|并且|接着|同时|接下来|再查|再做|再核|之后|跳过|不要|禁止|不用|无需|\n",
+            s,
+        )
+    ):
+        full = "。".join(yes) if no else norm(s)
+        combined = {k for k in registry() if pair(k, full) or focus(k, full)}
+        if len(combined) == 1 and not any(
+            row["matched"] and row["id"] not in combined
+            for section in yes
+            for row in rank(section)
+        ):
+            yes = [full]
 
     def split(text):
         # A unit prefix, coordinate pair, identifier list or costing inputs can
@@ -191,7 +249,10 @@ SPECIFIC = {
         "power_sync": "尾点|解码|片长",
         "power_handoff": "交付包|移交|离线交付",
         "bank_late": "异步|晚到|迟到|修订号",
-        "bank_reopen": "复开|接收|交回|清单",
+        "bank_reopen": "复开|接收|交回|清单|传回|解包|交付单",
+        "bank_rules": "优先顺序|起止日|适用|用哪|遵循|执行哪",
+        "bank_leaks": "夹带|暴露|残留|泄漏|泄题|隐藏列|暗藏|藏有|泄露",
+        "bank_quiz": "两份|两套|分卷|分成|分开|拆分|只留题|答题页",
         "film_typography": "横屏|竖屏|字号|排版|安全区",
         "film_budget": "显存|预估|估算|磁盘",
         "film_compare": "匿名|盲评|评委",
@@ -199,13 +260,42 @@ SPECIFIC = {
 }
 
 
-def rank(s, kind="film", context="", aliases=None):
+@lru_cache(maxsize=1)
+def _terms():
+    from .semantic import index_documents
+
+    ids, docs = index_documents()
+    return build_terms(
+        {
+            key: norm("。".join([doc, *sorted(index()[key]), *GROUPS.get(key, ())]))
+            for key, doc in zip(ids, docs, strict=True)
+        }
+    )
+
+
+def rank(
+    s,
+    kind="film",
+    context="",
+    aliases=None,
+    *,
+    recall=False,
+    recover=False,
+    exclusion=False,
+):
+    # Only use partial catalog matches on complete positive intents. Never
+    # split compound requests or infer permission from a fuzzy match.
+    lexical = term_evidence(s, _terms()) if recall else {}
     domains = domain_scores(s)
     hints = domain_scores(norm(context))
     rows = []
     for key, a in registry().items():
         domain = a["domain"]
         hits = sorted([w for w in index()[key] if w in s], key=lambda w: (-len(w), w))
+        if key == "film_boundary" and not exclusion:
+            # Topic labels like "数据流向" or "可用范围" alone do not imply
+            # a local/cloud privacy audit. Manual IDs and project aliases remain valid.
+            hits = [h for h in hits if h in (key, norm(a["title"]), "隐私审查")]
         is_alias = any(word in s and v == key for word, v in (aliases or {}).items())
         bonus = min(5, 3 * len(domains[domain])) + (
             1 if hints[domain] or (kind == "cad" and domain == "plant") else 0
@@ -219,10 +309,28 @@ def rank(s, kind="film", context="", aliases=None):
                 score += 6
         if norm(a["title"]) in s or key in s:
             score += 35
-        groups = pair(key, s)
+        groups = pair(key, s, exclusion=exclusion)
+        # Overwriting a locked clip is not a request to audit visible coverage.
+        if (
+            key == "plant_coverage"
+            and not exclusion
+            and re.search(
+                r"(?:不(?:得|可|允许|能)|禁止|锁定|避免)覆盖|覆盖(?:旧版|原稿|原片|文件|原件)",
+                s,
+            )
+            and not re.search("可见|看见|出镜|遮挡|看不见|露出", s)
+        ):
+            groups = []
+            hits = [word for word in hits if "覆盖" not in word]
+        # Auxiliary pairs can explain a missing match, but cannot dislodge a
+        # reviewed high-confidence intent, split a sentence or grant permission.
+        exact = focus(key, s) if (exclusion or recall) and not groups else []
         if groups:
             score = 26 + min(3, bonus) + min(3, len(hits)) if score < 30 else score
             hits = list(dict.fromkeys([*groups, *hits]))
+        elif exact and (exclusion or recover) and score < 26:
+            score = 24
+            hits = list(dict.fromkeys([*exact, *hits]))
         if groups and key == "film_sources" and re.search("厂商|厂家|来源", s):
             score += 6
         if groups and key == "bank_anchor" and re.search("页|识别稿", s):
@@ -238,6 +346,37 @@ def rank(s, kind="film", context="", aliases=None):
         # Prefer intent-specific evidence over generic nouns from adjacent tasks.
         if groups and key in SPECIFIC and SPECIFIC[key].search(s):
             score += 10
+        match = bool(hits or is_alias)
+        evidence, terms = lexical.get(key, (0, []))
+        if terms and not is_alias:
+            if not hits:
+                # Two informative, non-overlapping terms can strengthen a single
+                # reviewed subject or predicate. Terms alone cannot select a step.
+                anchors = [
+                    m.group()
+                    for pattern in PATTERNS.get(key, ())
+                    for m in pattern.finditer(s)
+                    if len(m.group()) >= 2
+                ]
+                # Weak fragments ("grid", "direction") must not restore a
+                # rejected surface-normal match in a diagram or coordinate frame.
+                match = (
+                    recover
+                    and may_recover(key, s)
+                    and bool(anchors)
+                    and len(terms) >= 2
+                    and evidence >= 7
+                )
+                # Do not show partial two-character fragments as user-facing words.
+                hits = [word for word in anchors if len(word) <= 12][:2]
+                hits.append("目录关键词" if match else "相关说明")
+                score = (
+                    min(24, bonus + 10 + evidence)
+                    if match
+                    else bonus + min(9, evidence)
+                )
+            elif recover and not groups and not exact and score < 26:
+                score += min(8, evidence)
         if is_alias:
             score += 60
         if score:
@@ -245,10 +384,14 @@ def rank(s, kind="film", context="", aliases=None):
                 {
                     "id": key,
                     "score": score,
-                    "signals": hits[:5]
-                    + domains[domain][:2]
-                    + (["项目别名"] if is_alias else []),
-                    "matched": bool(hits or is_alias),
+                    "signals": list(
+                        dict.fromkeys(
+                            hits[:5]
+                            + domains[domain][:2]
+                            + (["项目别名"] if is_alias else [])
+                        )
+                    ),
+                    "matched": match,
                     "domain": domain,
                 }
             )
@@ -270,16 +413,62 @@ UNCLEAR = re.compile(
 )
 
 
-def decide(task, kind="film", context="", prefs=None, manual=None):
+REASONS = {
+    "wrong": "误选",
+    "quality": "质检失败",
+    "budget": "预算过高",
+    "style": "审美不符",
+    "permission": "权限待核验",
+}
+
+
+def scene_key(scene):
+    if scene is None:
+        return None
+    need(
+        type(scene) is dict
+        and set(scene) == {"user", "stage", "evidence"}
+        and all(
+            type(v) is str and v.isprintable() and 0 < len(v.strip()) <= 100
+            for v in scene.values()
+        ),
+        "请提供本地用户代号、阶段和证据类别",
+    )
+    return fingerprint([norm(scene[k]) for k in ("user", "stage", "evidence")])
+
+
+def _legacy_avoids(prefs, task_id, scene):
+    # Unscoped feedback predates reason and scene fields. Keep its reach
+    # identical for the rule ranking and the optional semantic shortlist.
+    if scene is not None:
+        return set()
+    return set(prefs.get("avoid", {}).get(task_id, []))
+
+
+def decide(
+    task, kind="film", context="", prefs=None, manual=None, scene=None, *, guards=None
+):
     task_id = task_hash(task)
     pos, neg = parts(task)
     pref = prefs or {}
     disabled = set(pref.get("disabled", []))
-    avoided = set(pref.get("avoid", {}).get(task_id, []))
+    avoided = _legacy_avoids(pref, task_id, scene)
+    scope = scene_key(scene)
+    feedback = [
+        e
+        for e in pref.get("active", [])
+        if e["op"] == "avoid"
+        and e.get("reason")
+        and e["key"] == task_id
+        and e["scene"] == scope
+    ]
+    rejected = {e["id"] for e in feedback}
+    rejected.update(guards or {})
+    avoided |= rejected
     denied = {
         r["id"]
         for n in neg
-        for r in rank(n, aliases=pref.get("aliases"))
+        for r in rank(n, aliases=pref.get("aliases"), exclusion=True)
         if r["matched"]
     }
     for n in neg:
@@ -294,13 +483,38 @@ def decide(task, kind="film", context="", prefs=None, manual=None):
         and len(set(manual)) == len(manual),
         "请从目录选择至多六个不同动作",
     )
-    denied |= disabled
+    exclusions = {
+        key: "工程已停用"
+        if key in disabled
+        else "本次明确排除"
+        if key in denied
+        else "此任务已标记避开"
+        for key in sorted(denied | disabled | avoided)
+        if key in registry()
+    }
+    for action in rejected:
+        exclusions[action] = "、".join(
+            f"#{e['n']} {REASONS[e['reason']]}" for e in feedback if e["id"] == action
+        )
+    denied |= disabled | rejected
+    if guards:
+        exclusions.update(guards)
+    if any(e["reason"] == "permission" for e in feedback):
+        return {
+            "status": "blocked",
+            "reason": "权限异常，请单独核验权限",
+            "steps": [],
+            "options": [],
+            "excluded": sorted(denied),
+            "exclusion_reasons": exclusions,
+        }
     blocked = HIGH_RISK.search(norm(task)) or any(
         BLOCK.search(x) or re.search(r"不要|禁止|无需|跳过|请勿|不需要", x) for x in pos
     )
     picked = []
     options = []
     ask = []
+    issues = {}
     if blocked or not pos:
         return {
             "status": "blocked",
@@ -310,11 +524,12 @@ def decide(task, kind="film", context="", prefs=None, manual=None):
             "steps": [],
             "options": [],
             "excluded": sorted(denied),
+            "exclusion_reasons": exclusions,
         }
     if not manual and UNCLEAR.search(norm(task)):
         hints = [
             row
-            for row in rank(norm(task), kind, context, pref.get("aliases"))
+            for row in rank(norm(task), kind, context, pref.get("aliases"), recall=True)
             if row["id"] not in denied | avoided and row["matched"]
         ][:4]
         return {
@@ -322,22 +537,85 @@ def decide(task, kind="film", context="", prefs=None, manual=None):
             "steps": [],
             "options": hints,
             "excluded": sorted(denied),
+            "exclusion_reasons": exclusions,
             "reason": "请说明要核对的对象和期望结果，例如定位证据、修改镜头或检查音画。",
         }
-    preferred = pref.get("prefer", {}).get(task_id)
+    preferred = pref.get("prefer", {}).get(task_id) if not scope else None
+    scoped_preference = next(
+        (
+            e
+            for e in reversed(pref.get("active", []))
+            if scope
+            and e["op"] == "prefer"
+            and e.get("scene") == scope
+            and e["key"] == task_id
+        ),
+        None,
+    )
+    if scoped_preference:
+        preferred = scoped_preference["id"]
     for i, x in enumerate(pos):
-        ranked = rank(x, kind, context, pref.get("aliases"))
+        ranked = rank(
+            x,
+            kind,
+            context,
+            pref.get("aliases"),
+            recall=True,
+            recover=len(pos) == 1 and not neg,
+        )
         options.extend([r for r in ranked if r["id"] not in denied | avoided][:4])
         hits = [r for r in ranked if r["matched"]]
+        # Removing an explicit ingredient of a cross-domain request must
+        # not turn a second, unrelated ingredient into an automatic winner.
+        named = [
+            r for r in hits if r["id"] in x or norm(registry()[r["id"]]["title"]) in x
+        ]
+        if (
+            len({r["domain"] for r in named}) > 1
+            and any(r["id"] in rejected for r in named)
+            and not manual
+        ):
+            return {
+                "status": "ask",
+                "steps": [],
+                "options": options[:12],
+                "excluded": sorted(denied),
+                "exclusion_reasons": exclusions,
+                "reason": "任务包含不同行业的动作，其中一项已排除，请分开确认",
+            }
+        if hits and hits[0]["id"] in rejected:
+            first = hits[0]["id"]
+            hits = [r for r in hits if r["id"] not in rejected]
+            if (
+                not hits
+                or hits[0]["score"] < 26
+                or hits[0]["domain"] != registry()[first]["domain"]
+            ):
+                issues[i + 1] = exclusions[first] + "，剩余候选依据不足，请补充证据"
+                ask.append(i + 1)
+                continue
+        elif rejected:
+            hits = [r for r in hits if r["id"] not in rejected]
         if not hits:
+            if "film_boundary" not in denied | avoided and re.search(
+                "数据流向|(?:模型|用户|推理|数据|组件).{0,20}(?:流向|去向)", x
+            ):
+                issues[i + 1] = (
+                    "要核对图中箭头，还是检查数据是否跨网传输？请注明起点和终点"
+                )
+            else:
+                issues[i + 1] = "缺少可核对的对象或动作"
             ask.append(i + 1)
             continue
         winner = hits[0]
-        if (
-            (len(x) > 22 and winner["score"] < 16)
-            or winner["id"] in denied | avoided
-            or (len(hits) > 1 and winner["score"] - hits[1]["score"] <= 1)
-        ):
+        key = winner["id"]
+        if key in denied | avoided:
+            issues[i + 1] = registry()[key]["title"] + "（" + exclusions[key] + "）"
+        elif len(hits) > 1 and winner["score"] - hits[1]["score"] <= 1:
+            issues[i + 1] = "两个候选依据接近，请指定动作"
+        elif len(x) > 22 and winner["score"] < 16:
+            issues[i + 1] = "匹配线索不足，请拆分目标"
+        if i + 1 in issues:
             ask.append(i + 1)
             continue
         picked.append(winner)
@@ -359,6 +637,7 @@ def decide(task, kind="film", context="", prefs=None, manual=None):
         if any(item["id"] in denied | avoided for item in flow):
             picked = []
             ask = [1]
+            issues[1] = "流程中有停用或已排除的动作"
         else:
             picked = flow
             ask = []
@@ -367,7 +646,12 @@ def decide(task, kind="film", context="", prefs=None, manual=None):
         picked = [{"id": k, "signals": ["本次指定"]} for k in manual]
         ask = []
     elif preferred and preferred not in denied | avoided and len(pos) == 1:
-        picked = [{"id": preferred, "signals": ["此工程已纠偏"]}]
+        source = (
+            f"场景首选 #{scoped_preference['n']}"
+            if scoped_preference
+            else "此工程已纠偏"
+        )
+        picked = [{"id": preferred, "signals": [source]}]
         ask = []
     elif (
         not flow
@@ -386,42 +670,69 @@ def decide(task, kind="film", context="", prefs=None, manual=None):
             and "项目别名" not in picked[0]["signals"]
         ):
             ask.append(1)
+            issues[1] = "行业线索与匹配动作不一致"
     choices = list({r["id"]: r for r in picked}.values())
+    # The seventh distinct operation may not be clause seven. Only propose
+    # complete groups after every intent has a unique, permitted resolution.
+    batches = []
+    reason = "。".join(f"第 {n} 段{issues[n]}" for n in ask[:3]) + (
+        "。其余段落请分别确认" if len(ask) > 3 else ""
+    )
     if len(choices) > 6:
-        ask.append(7)
+        if ask:
+            reason += "。单批最多六个动作，请先确认以上问题再拆单"
+        else:
+            ids = [row["id"] for row in choices]
+            batches = [ids[i : i + 6] for i in range(0, len(ids), 6)]
+            rest = "、".join(registry()[key]["title"] for key in ids[6:])
+            reason = (
+                f"共 {len(ids)} 个不同动作，单批最多六个动作。"
+                f"请保留原任务，分两单确认。下方为第一单，第二单为{rest}。"
+                "跨单引用需要先核对上一单的结果，再补入材料。"
+            )
     options = list({r["id"]: r for r in options}.values())[:12]
     return {
-        "status": "ask" if ask or not choices else "matched",
-        "reason": ("请确认第 " + "、".join(map(str, ask)) + " 段意图，或手动选择动作")
-        if ask
-        else "已按任务顺序匹配",
+        "status": "ask" if ask or batches or not choices else "matched",
+        "reason": reason or "已按任务顺序匹配",
+        **({"suggested_batches": batches} if batches else {}),
         "steps": choices[:6],
         "options": options,
         "excluded": sorted(denied),
+        "exclusion_reasons": exclusions,
     }
 
 
 def plan(pid, v, project, body, prefs):
     validate_object(body)
     need(
-        set(body) <= {"task", "manual", "inputs", "demo"}
+        set(body) <= {"task", "manual", "inputs", "demo", "scene"}
         and type(body.get("demo", False)) is bool,
         "工作单字段不合法",
     )
     inp = validate_object(body.get("inputs", {}))
+    need(
+        body.get("manual") is None or type(body["manual"]) is list, "请核对指定动作列表"
+    )
     demo = body.get("demo", False)
     task = body.get("task", "")
     need(not demo or not inp, "样例与实际材料须分开运行")
-    result = decide(task, project.kind, project.title, prefs, body.get("manual"))
+    from .evidence import decide_with_evidence
+
+    result = decide_with_evidence(pid, v, project, body, prefs)
     if result["status"] == "ask":
         import os
 
         if os.getenv("FT_ADVISOR_EMBED") == "1":
             from .semantic import suggest
 
-            hidden = set(result["excluded"]) | set(
-                prefs.get("avoid", {}).get(task_hash(task), [])
+            hidden = set(result["excluded"]) | _legacy_avoids(
+                prefs, task_hash(task), body.get("scene")
             )
+            quote = result.get("decision", {}).get("quote")
+            if quote:
+                hidden.update(set(registry()) - set(quote["sheet"]["costs"]))
+                if quote["expired"] or quote["revision"] != v:
+                    hidden.update(registry())
             candidates = [
                 {
                     "id": c["id"],
@@ -442,7 +753,12 @@ def plan(pid, v, project, body, prefs):
     )
     ready = True
     selected = [s["id"] for s in result["steps"]]
-    need(set(inp) <= set(selected), "材料与当前动作不同，请检查代号或清空后重选")
+    if result.get("suggested_batches"):
+        selected = [key for batch in result["suggested_batches"] for key in batch]
+    need(
+        set(inp) <= set(selected) or (result["status"] == "blocked" and not selected),
+        "材料与当前动作不同，请检查代号或清空后重选",
+    )
 
     def check_refs(obj, seen):
         if isinstance(obj, list):
@@ -464,8 +780,9 @@ def plan(pid, v, project, body, prefs):
                 for item in obj.values():
                     check_refs(item, seen)
 
-    for i, s in enumerate(result["steps"]):
-        check_refs(inp.get(s["id"]), selected[:i])
+    for i, key in enumerate(selected):
+        check_refs(inp.get(key), selected[:i])
+    for s in result["steps"]:
         key = s["id"]
         a = registry()[key]
         missing = (

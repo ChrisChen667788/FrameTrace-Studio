@@ -1,3 +1,6 @@
+import { DockSurface } from "./Dock";
+import { DockPanel } from "./PanelGroups";
+import { preference, remember } from "./NavigationStorage";
 import { useState, useEffect, useRef, ReactNode } from "react";
 import {
   X,
@@ -94,12 +97,12 @@ function QuickLook({
   }
   useEffect(() => {
     const dialog = el.current!;
-    const previous = document.activeElement;
+    const previous = dialog.ownerDocument.activeElement;
     dialog.showModal();
     return () => {
       dialog.close();
-      if (previous instanceof HTMLElement && previous.isConnected)
-        previous.focus({ preventScroll: true });
+      if (previous?.isConnected && "focus" in previous)
+        (previous as HTMLElement).focus({ preventScroll: true });
     };
   }, []);
   return (
@@ -243,13 +246,13 @@ function Block({
   extra?: ReactNode;
 }) {
   return (
-    <div className="desk-block">
+    <DockPanel title={name}><div className="desk-block">
       <div className="desk-line">
         <h3>{name}</h3>
         {extra}
       </div>
       {children}
-    </div>
+    </div></DockPanel>
   );
 }
 function Changes({ rows }: { rows: any[] }) {
@@ -288,21 +291,17 @@ export default function Desk({
     [links, connect] = useState<any[]>([]),
     [jobs, queue] = useState<any[]>([]);
   const [grid, asGrid] = useState(
-    () => localStorage.getItem("ft.desk.layout") !== "list",
+    () => preference("ft.desk.layout") !== "list",
   );
   const [quick, peek] = useState<Item>();
   const [broken, markBroken] = useState<Set<string>>(() => new Set());
   const [sort, orderBy] = useState(() => {
-    const saved = localStorage.getItem("ft.desk.sort");
+    const saved = preference("ft.desk.sort");
     return saved === "version" || saved === "name" ? saved : "source";
   });
   useEffect(() => {
-    try {
-      localStorage.setItem("ft.desk.layout", grid ? "grid" : "list");
-      localStorage.setItem("ft.desk.sort", sort);
-    } catch {
-      /* Session-only in restricted profiles. */
-    }
+    remember("ft.desk.layout", grid ? "grid" : "list");
+    remember("ft.desk.sort", sort);
   }, [grid, sort]);
   const [undoArchive, setUndoArchive] = useState<boolean>();
   const searchBox = useRef<HTMLInputElement>(null);
@@ -548,6 +547,7 @@ export default function Desk({
     });
   }
   return (
+    <DockSurface name="workspace" title="项目台面板" scope={"desk." + p.data.kind} groupClass="desk6 desk-body">
     <div className="desk6">
       <nav aria-label="项目台功能" onKeyDown={navigateSections}>
         {sections.map(([t, I], i) => (
@@ -603,7 +603,7 @@ export default function Desk({
         )}
         {page === 0 && (
           <>
-            <div
+            <DockPanel title="查找项目"><div
               className="desk-tools desk-search"
               role="search"
               aria-label="查找项目"
@@ -873,7 +873,7 @@ export default function Desk({
                   );
                 })
               )}
-            </div>
+            </div></DockPanel>
             <Block
               name="当前项目"
               extra={
@@ -1515,5 +1515,6 @@ export default function Desk({
         )}
       </div>
     </div>
+    </DockSurface>
   );
 }

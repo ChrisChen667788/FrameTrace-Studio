@@ -322,7 +322,8 @@
     "owner": "工业与三维",
     "inputs": [
       "streams",
-      "tolerance_kg_s"
+      "tolerance_kg_s",
+      "steady"
     ],
     "after": "9.5.0",
     "gate": "开发目标 · 需集成回归，商业发布另审"

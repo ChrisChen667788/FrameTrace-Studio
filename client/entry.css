@@ -1,0 +1,384 @@
+/* Project creation keeps the template map visible while editing a source. */
+.shellDialog:has(.startProject) {
+  width: min(880px, 94vw);
+  scroll-padding-block: 60px 78px;
+}
+.shellDialog:has(.startProject) > section {
+  padding-bottom: 0;
+}
+.shellDialog .startProject {
+  display: grid;
+  grid-template-columns: minmax(255px, 2fr) minmax(0, 3fr);
+  column-gap: 22px;
+  align-items: start;
+}
+.shellDialog .startProject .templates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+.shellDialog .startProject .templates button {
+  min-height: 100px;
+  padding: 6px 3px 8px;
+  border-radius: var(--ft-card);
+  gap: 3px;
+  transition:
+    border-color var(--ft-ease),
+    background-color var(--ft-ease);
+}
+.shellDialog .startProject .templates button:first-child {
+  min-height: 74px;
+  gap: 10px;
+  text-align: left;
+}
+.startProject .templates button small {
+  display: block;
+  color: var(--ft-muted);
+  font-size: 11px;
+  margin-top: 2px;
+}
+.startProject .templates button[aria-pressed="true"] small {
+  color: var(--ft-mark);
+}
+.shellDialog .startProject .templates .lucide-check {
+  position: absolute;
+  top: 8px;
+  right: 7px;
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
+}
+.startProject .templates button:last-child .blueprint {
+  color: var(--ft-violet);
+}
+.startProject .entryFields {
+  min-width: 0;
+}
+.startProject .entryFields > label {
+  margin: 0 0 10px;
+}
+.startProject .entryFields > .startLabel {
+  margin-bottom: 5px;
+  min-height: 32px;
+}
+.startProject .entryFields .startLabel label {
+  margin: 0;
+}
+.startProject .startLabel small {
+  font-size: 12px;
+  margin-left: auto;
+}
+.shellDialog .startProject button.entryExample {
+  padding: 0 6px;
+  min-height: 30px;
+  font-size: 12px;
+  color: var(--ft-mark);
+  gap: 5px;
+}
+.entryExample .lucide {
+  width: 14px;
+  height: 14px;
+}
+.startProject .entrySample {
+  display: grid;
+  justify-items: center;
+  padding: 20px;
+  margin-top: 20px;
+  gap: 8px;
+  border: 1px solid var(--ft-line);
+  border-radius: var(--ft-card);
+  background:
+    radial-gradient(ellipse at top, #273644, transparent 78%), var(--ft-soft);
+}
+.entrySample .blueprint {
+  width: min(100%, 245px);
+  height: auto;
+  color: var(--ft-blue);
+}
+.entrySample strong {
+  font-size: 15px;
+  font-weight: 550;
+}
+.entrySample p {
+  margin: 0;
+  color: var(--ft-muted);
+  max-width: 27em;
+  line-height: 1.7;
+}
+.startProject .entryPreview {
+  font-size: 12px;
+}
+.entryPreview > div,
+.entryConfirm,
+.entryConfirm > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.entryPreview > div small {
+  margin-left: auto;
+}
+.entryPreview > div svg {
+  color: var(--ft-violet);
+}
+.entryPreview ol {
+  list-style: none;
+  background: var(--ft-soft);
+  padding: 3px;
+  margin: 7px 0 0;
+  border: 1px solid var(--ft-line);
+  border-radius: var(--ft-field);
+  max-height: 122px;
+  overflow: auto;
+}
+.entryPreview button {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 38px;
+  padding: 6px 9px;
+  gap: 10px;
+}
+.entryPreview button.entryLimit {
+  color: var(--ft-warn);
+  margin-top: 5px;
+  background: #3c3023;
+}
+.entryPreview li + li {
+  border-top: 1px solid var(--ft-line);
+}
+.entryPreview button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.entryPreview button b {
+  font: 12px var(--ft-mono);
+  color: var(--ft-mark);
+}
+.entryPreview small {
+  font-size: 12px;
+  color: var(--ft-muted);
+}
+.entryPreview button small {
+  margin-left: auto;
+}
+.entryConfirm {
+  grid-column: 1/-1;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  justify-content: space-between;
+  margin-top: 17px;
+  padding: 13px 0;
+  background: #1a1e25;
+  border-top: 1px solid var(--ft-line);
+}
+.entryConfirm > span {
+  font-size: 12px;
+  color: var(--ft-muted);
+}
+.entryConfirm > span i {
+  height: 11px;
+  width: 1px;
+  background: var(--ft-edge);
+}
+.entryConfirm button.primary {
+  min-height: 40px;
+  padding-inline: 18px;
+  gap: 10px;
+}
+.shell .entryConfirm kbd {
+  color: #194c44;
+  background: none;
+  border: 0;
+  font-size: 12px;
+  padding: 0;
+}
+@media (max-width: 740px) {
+  .shellDialog:has(.startProject) {
+    width: min(510px, 94vw);
+  }
+  .shellDialog .startProject {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 14px;
+  }
+  .shellDialog .startProject .templates {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .shellDialog .startProject .templates button {
+    min-height: 60px;
+    padding: 4px 1px;
+    gap: 0;
+  }
+  .shellDialog .startProject .templates button:first-child {
+    min-height: 44px;
+    grid-column: span 3;
+  }
+  .startProject .templates button small,
+  .entryConfirm kbd {
+    display: none;
+  }
+  .entryConfirm {
+    margin: 0;
+  }
+  .startProject .entrySample {
+    gap: 5px;
+    padding: 12px;
+    margin-top: 12px;
+  }
+  .entrySample .blueprint {
+    width: 105px;
+  }
+  .shellDialog .startProject .templates .lucide-check {
+    top: 6px;
+    right: 6px;
+    width: 12px;
+    height: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .entryConfirm > span svg,
+  .entryExample svg {
+    display: none;
+  }
+  .entryConfirm button.primary {
+    padding-inline: 10px;
+  }
+  .startProject .startLabel small {
+    font-size: 11px;
+  }
+}
+@media (max-height: 650px) {
+  .shellDialog .startProject .templates button {
+    min-height: 44px;
+  }
+  .entryConfirm {
+    padding-block: 7px;
+  }
+}
+@media (pointer: coarse) {
+  .startProject .entryPreview button,
+  .shellDialog .startProject button.entryExample,
+  .entryConfirm button.primary {
+    min-height: 44px;
+  }
+}
+
+.entryBoot {
+  text-align: center;
+  padding: 20px;
+  gap: 16px;
+  overflow: auto;
+}
+.entryBoot h1 {
+  font-size: 22px;
+  margin: 0;
+}
+.entryBoot p {
+  color: var(--ft-muted);
+  max-width: 34em;
+  overflow-wrap: anywhere;
+}
+.entryBoot dialog {
+  text-align: left;
+}
+.entryBoot > button {
+  min-height: 42px;
+  padding-inline: 20px;
+}
+.shellDialog .startProject .entryPreview button {
+  scroll-margin-block: 2px;
+}
+.entryGuide,
+.entryGuide > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.entryGuide {
+  padding: 5px 14px;
+  flex: none;
+  background: linear-gradient(95deg, var(--ft-selected), var(--ft-soft) 75%);
+  border-bottom: 1px solid var(--ft-line);
+  font-size: 12px;
+}
+.entryGuide > span {
+  color: var(--ft-mark);
+  margin-right: 8px;
+}
+.entryGuide > svg {
+  width: 12px;
+  height: 12px;
+  color: var(--ft-muted);
+}
+.entryGuide button {
+  padding-inline: 8px;
+  color: var(--ft-text);
+}
+.entryGuide b {
+  font: 12px var(--ft-mono);
+  color: var(--ft-mark);
+}
+@media (max-width: 900px) {
+  .entryGuide > span,
+  .entryGuide > svg {
+    display: none;
+  }
+  .entryGuide {
+    justify-content: space-evenly;
+    gap: 2px;
+    padding-inline: 4px;
+  }
+  .entryGuide button {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 440px) {
+  .entryGuide button {
+    flex-direction: column;
+    gap: 1px;
+    min-height: 44px;
+  }
+}
+.entryGuide button[aria-current="step"] {
+  box-shadow: inset 0 0 0 1px var(--ft-mark-stroke);
+  background: var(--ft-selected);
+  color: var(--ft-mark);
+}
+.startProject .entryHint {
+  display: flex;
+  background: var(--ft-soft);
+  border-radius: var(--ft-field);
+  padding: 14px;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 12px;
+}
+.entryHint .lucide {
+  margin-top: 1px;
+  color: var(--ft-violet);
+}
+.entryHint .blueprint {
+  width: 70px;
+  height: 46px;
+  color: var(--ft-blue);
+}
+.entryHint strong {
+  font-weight: 550;
+}
+.entryHint p {
+  font-size: 12px;
+  color: var(--ft-muted);
+  margin: 5px 0 0;
+}
+@media (max-width: 740px) {
+  .startProject .entryHint:has(.lucide),
+  .entryHint .blueprint {
+    display: none;
+  }
+}
+@media (max-height: 420px) {
+  .entryConfirm {
+    position: static;
+  }
+}

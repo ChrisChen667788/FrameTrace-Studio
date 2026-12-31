@@ -82,6 +82,26 @@ def test_reject_untrusted(fixture):
     assert not (project.parent / "tampered").exists()
 
 
+def test_all_member_problems_before_install(fixture):
+    project, cache, kit_dir = fixture
+    checksum = kit.prepare(project, cache, kit_dir)["manifest_sha256"]
+    (kit_dir / "web/index.html").unlink()
+    (kit_dir / "app/docs/paired86.json").unlink()
+    (kit_dir / "python/sample.py").write_bytes(b"changed")
+    (kit_dir / "unplanned.bin").write_bytes(b"x")
+    target = project.parent / "never-installed"
+    with pytest.raises(ValueError) as caught:
+        kit.install(project, kit_dir, checksum, target)
+    for issue in (
+        "missing web/index.html",
+        "missing app/docs/paired86.json",
+        "changed python/sample.py",
+        "extra unplanned.bin",
+    ):
+        assert issue in str(caught.value)
+    assert not target.exists()
+
+
 def test_reject_bad_cache(fixture):
     project, cache, location = fixture
     (cache / "sample.py").write_text("corrupt")

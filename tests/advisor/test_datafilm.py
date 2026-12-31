@@ -142,6 +142,34 @@ def test_compare():
     reject("compare", d)
 
 
+def test_comparison_declared_equal_terms_only():
+    d = fixture("compare")
+    assert not run("compare", d)["budget_comparable"]
+    terms = {
+        "brief_sha256": "c" * 64,
+        "currency": "CNY",
+        "cap_minor": 100,
+        "used_minor": 75,
+        "licensed": True,
+    }
+    d["left"][0]["contract"] = terms
+    assert not run("compare", d)["comparable"]
+    for field, value in (
+        ("currency", "USD"),
+        ("brief_sha256", "e" * 64),
+        ("cap_minor", 101),
+        ("used_minor", 102),
+        ("licensed", False),
+    ):
+        d["right"][0]["contract"] = {**terms, field: value}
+        r = run("compare", d)
+        assert not r["comparable"] and not sum(r["preference"].values())
+    d["right"][0]["contract"] = {**terms, "used_minor": 62}
+    assert run("compare", d)["budget_comparable"] == 1
+    d["votes"].append({**d["votes"][0], "judge": "ｊ０１"})
+    reject("compare", d)
+
+
 def test_trace():
     d = fixture("trace")
     r = run("trace", d)

@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from frametrace.app import create_app
 from frametrace.studio_ops import v208
-from tools.workshop_audit import audit, domain
+from tools.workshop_audit import audit, check_outputs, domain, select_entries
 from tools.workshop_cases import pack
 from tools.workshop_probe import MARKER, checked_file, digest, save
 
@@ -100,6 +100,33 @@ def test_corrupt_archive_and_domain():
     assert not domain("x511", {"physical_machines_verified": True})
 
 
+@pytest.mark.parametrize("only", [[], ["v200", "v200"], ["v20"], ["n055"]])
+def test_audit_requires_distinct_exact_ids(only):
+    entry = {"id": "v200"}
+    with pytest.raises(ValueError):
+        select_entries({"tools": [entry], "total": 1}, only)
+    with pytest.raises(ValueError):
+        select_entries({"tools": [entry, entry], "total": 2}, ["v200"])
+
+
+def test_audit_checks_delegated_and_fileless_contracts():
+    entry = {"files": [{"name": "timeline.json"}]}
+    current = {
+        "output_writer": "n045.output",
+        "output_hints": ["timeline.json"],
+        "result_hint": "",
+    }
+    assert check_outputs(entry, current)["observed"] == ["timeline.json"]
+    with pytest.raises(ValueError, match="委托"):
+        check_outputs({"files": []}, current)
+    with pytest.raises(ValueError, match="无文件"):
+        check_outputs(
+            entry, {"output_writer": "", "output_hints": [], "result_hint": "返回草稿"}
+        )
+    with pytest.raises(ValueError, match="重复"):
+        check_outputs({"files": entry["files"] * 2}, current)
+
+
 def test_real_response_readback_and_corruption(dbctx):
     root = dbctx.store.root
     out = root.parent / "scratch"
@@ -134,7 +161,25 @@ def test_real_response_readback_and_corruption(dbctx):
         {"version": row["version"], "total": 1, "tools": [record]},
     )
     assert audit(out)["passed"]
+    full = (out / "audit.json").read_bytes()
+    pending = {"id": "v112", "state": "pending"}
+    save(
+        out / "workshop.json",
+        {"version": row["version"], "total": 2, "tools": [record, pending]},
+    )
+    sample = audit(out, only=["v200"])
+    assert sample["selection_consistent"] and not sample["passed"]
+    assert not sample["independent_acceptance"]
+    assert sample["records"][0]["outputs"]["observed"] == [artifact["name"]]
+    assert sample["selected"] == 1 and sample["catalog_total"] == 2
+    assert not audit(out, only=["v200", "v112"])["selection_consistent"]
+    assert (out / "audit.json").read_bytes() == full
     path.write_bytes(b"bad")
+    assert not audit(out, only=["v200"])["selection_consistent"]
+    save(
+        out / "workshop.json",
+        {"version": row["version"], "total": 1, "tools": [record]},
+    )
     assert not audit(out)["passed"]
 
 

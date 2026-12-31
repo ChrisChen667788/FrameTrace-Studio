@@ -1,3 +1,7 @@
+import { ReviewPins, useMasterProof } from "./ReviewPins";
+import { useEditKeys, EditKeyBindings } from "./EditKeyBindings";
+import { composing, editKey, displayKey } from "./EditKeys";
+import { useTrackPlace } from "./useTrackPlace";
 import { frameStamp } from "./timecode";
 import { TimecodeField } from "./CutBrowser";
 import type { Stroke } from "./InkDeck";
@@ -209,6 +213,9 @@ function preview(cuts: Cut[], e: Edit, step: number) {
   return next;
 }
 export default function Timeline8({ p, locked, onRun }: Props) {
+  const keys = useEditKeys();
+  const prevKey = displayKey(keys.ArrowLeft),
+    nextKey = displayKey(keys.ArrowRight);
   const path = "studio/" + p.pid + "/" + p.v + "/";
   const [data, setData] = useState<History>(),
     [busy, setBusy] = useState(true),
@@ -307,10 +314,36 @@ export default function Timeline8({ p, locked, onRun }: Props) {
   });
   const prepared = useMemo(() => cuts.map((x) => prepare(x, doc!)), [doc]);
   const off = busy || locked;
+  const laneFrame = useTrackPlace(
+    data && total ? "ft.track." + path + data.signature : "",
+    f,
+    lane,
+    total,
+    zoom,
+    snap,
+    left,
+    (x) => {
+      inspect(x.lane);
+      jump(x.positions[x.lane]);
+      scale(x.zoom);
+      toggle(x.snap);
+      requestAnimationFrame(() => {
+        if (viewport.current && x.left <= viewport.current.scrollWidth) {
+          viewport.current.scrollLeft = x.left;
+          scrollFrom(viewport.current.scrollLeft);
+        }
+      });
+    },
+    back,
+    changes.length > 0,
+    tell,
+  );
   const lastZoom = useRef(zoom);
   const orig = p.report?.shots?.find((s: { id: string }) => s.id === c?.source);
   const sourceFrame = orig && c ? orig.start_frame + c.offset + f - c.start : 0;
   const seekPreview = useSourceFrame(video, sourceFrame);
+  const hasOriginal = !!orig && !doc?.independent;
+  const proof = useMasterProof(p, hasOriginal, "movie.mp4", "rough");
   useLayoutEffect(() => {
     const el = viewport.current;
     if (!el) return;
@@ -433,7 +466,7 @@ export default function Timeline8({ p, locked, onRun }: Props) {
             ? "当前仅可查阅"
             : changes.length
               ? "预览中 · " + changes.length + " 条修改尚未写入"
-              : "拖动标尺定位 · ← → 逐帧 · Shift + ← → 切镜")}
+              : `拖动标尺定位 · ${prevKey} ${nextKey} 逐帧 · 加 Shift 切镜`)}
     </div>
   );
   const refresh = (
@@ -609,12 +642,13 @@ export default function Timeline8({ p, locked, onRun }: Props) {
   const ctrl = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (
       e.defaultPrevented ||
-      e.nativeEvent.isComposing ||
+      composing(e.nativeEvent) ||
       (e.target as HTMLElement).closest(
-        "input,select,textarea,video,audio,[contenteditable=true]",
+        "input,select,textarea,video,audio,[contenteditable]",
       )
     )
       return;
+    const key = editKey(e.nativeEvent, keys);
     const handled = () => {
       // An End/Home jump or shuttle may recycle the focused tile immediately.
       // Retain keyboard navigation on the stable region across window changes.
@@ -628,48 +662,48 @@ export default function Timeline8({ p, locked, onRun }: Props) {
       e.target === e.currentTarget ||
       (e.target as Element).closest(".tl8-view, .tl8-heads");
     if (onTrack && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
-      if (e.key === " " && !(e.target as Element).closest(".tl8-heads")) {
+      if (key === " " && !(e.target as Element).closest(".tl8-heads")) {
         if (!e.repeat) shuttle.playPause();
         return handled();
       }
-      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      if (key === "ArrowUp" || key === "ArrowDown") {
         inspect(
-          clamp(lane + (e.key === "ArrowUp" ? -1 : 1), 0, lanes.length - 1),
+          clamp(lane + (key === "ArrowUp" ? -1 : 1), 0, lanes.length - 1),
         );
         e.currentTarget.focus({ preventScroll: true });
         return handled();
       }
     }
-    if (shuttle.shortcut(e)) return handled();
+    if (shuttle.shortcut(e, key)) return handled();
     if (e.altKey) return;
-    if (e.key === "?" && !e.metaKey && !e.ctrlKey) showHelp(!help);
-    else if (e.key === "Escape" && help) showHelp(false);
-    else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+    if (key === "?" && !e.metaKey && !e.ctrlKey) showHelp(!help);
+    else if (key === "Escape" && help) showHelp(false);
+    else if ((e.metaKey || e.ctrlKey) && key.toLowerCase() === "s") {
       if (!e.repeat && changes.length && !off) void save();
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-      const d = e.key === "ArrowLeft" ? -1 : 1;
+    } else if (key === "ArrowLeft" || key === "ArrowRight") {
+      const d = key === "ArrowLeft" ? -1 : 1;
       if (e.ctrlKey || e.metaKey) move(index + d);
       else
         go(
           e.shiftKey ? cuts[clamp(index + d, 0, cuts.length - 1)].start : f + d,
         );
-    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z")
+    } else if ((e.metaKey || e.ctrlKey) && key.toLowerCase() === "z")
       back(e.shiftKey);
-    else if (!e.metaKey && !e.ctrlKey && e.key.toLowerCase() === "s") {
+    else if (!e.metaKey && !e.ctrlKey && key.toLowerCase() === "s") {
       if (!e.repeat) split();
-    } else if (!e.ctrlKey && !e.metaKey && ["+", "=", "-", "0"].includes(e.key))
+    } else if (!e.ctrlKey && !e.metaKey && ["+", "=", "-", "0"].includes(key))
       scale((z) =>
-        e.key === "0" ? 1 : clamp(z * (e.key === "-" ? 0.5 : 2), 1, 64),
+        key === "0" ? 1 : clamp(z * (key === "-" ? 0.5 : 2), 1, 64),
       );
     else if (
       !e.ctrlKey &&
       !e.metaKey &&
       !e.shiftKey &&
-      e.key.toLowerCase() === "z"
+      key.toLowerCase() === "z"
     )
       zoomSelection();
-    else if (e.key === "Home") go(0);
-    else if (e.key === "End") go(total - 1);
+    else if (key === "Home") go(0);
+    else if (key === "End") go(total - 1);
     else return;
     handled();
   };
@@ -750,20 +784,30 @@ export default function Timeline8({ p, locked, onRun }: Props) {
           {[
             ["空格", "在轨道区播放 / 暂停静音草剪"],
             ["↑ / ↓", "在轨道区切换检查轨道"],
-            ["J / K / L", "反向 / 暂停 / 正向巡帧，连按提速"],
-            ["I / O", "标记入点 / 出点，含首尾帧"],
-            ["Shift + I / O", "跳到入点 / 出点"],
+            [
+              [keys.j, keys.k, keys.l].map(displayKey).join(" / "),
+              "反向 / 暂停 / 正向巡帧，连按提速",
+            ],
+            [
+              [keys.i, keys.o].map(displayKey).join(" / "),
+              "标记入点 / 出点，含首尾帧",
+            ],
+            [
+              "Shift + " + [keys.i, keys.o].map(displayKey).join(" / "),
+              "跳到入点 / 出点",
+            ],
             ["Shift + 空格", "循环巡帧"],
             ["Alt + X", "清除选区"],
-            ["← / →", "前后逐帧"],
-            ["Shift + ← / →", "切换镜头"],
+            [prevKey + " / " + nextKey, "前后逐帧"],
+            ["Shift + " + prevKey + " / " + nextKey, "切换镜头"],
             ["⌘ / Ctrl + ← / →", "调整镜序"],
             ["Home / End", "首帧 / 末帧"],
-            ["Z", "适配选区或当前镜头"],
+            [displayKey(keys.z), "适配选区或当前镜头"],
             ["+ / − / 0", "放大 / 缩小 / 适配全部"],
             ["输入时码 + Enter", "按时码或帧号定位"],
             ["Shift + 拖标尺", "临时切换磁吸"],
-            ["S", "在播放头拆镜"],
+            ["Alt + 单击轨道名", "恢复该轨上次位置"],
+            [displayKey(keys.s), "在播放头拆镜"],
             ["⌘ / Ctrl + Z", "撤销 · 加 Shift 重做"],
             ["⌘ / Ctrl + S", "写入剪辑"],
             ["Esc", "收起快捷键"],
@@ -773,6 +817,7 @@ export default function Timeline8({ p, locked, onRun }: Props) {
               {t}
             </div>
           ))}
+          <EditKeyBindings />
           <small>
             聚焦时间线后生效。巡帧按草剪 24
             帧时基静音定位，原片解码可能跳帧。选区为临时标记，编辑后清空。检查转场与音轨请看合成预览。
@@ -780,6 +825,34 @@ export default function Timeline8({ p, locked, onRun }: Props) {
         </div>
       )}
       <div className="tl8-row tl8-tools">
+        {changes.length > 0 && (
+          <button
+            type="button"
+            title="导出本地时间线草稿，含批注，不含源媒体"
+            onClick={() => {
+              const record = {
+                format: "ft-edit-preview/1",
+                pid: p.pid,
+                revision: p.v,
+                basis: data?.signature,
+                changes,
+                frame: f,
+                lane,
+              };
+              const link = document.createElement("a");
+              link.href = URL.createObjectURL(
+                new Blob([JSON.stringify(record, null, 2)], {
+                  type: "application/json",
+                }),
+              );
+              link.download = "Timeline-R" + p.v + ".json";
+              link.click();
+              window.setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+            }}
+          >
+            导出剪辑草稿
+          </button>
+        )}
         <button
           type="button"
           aria-label="撤销"
@@ -841,7 +914,7 @@ export default function Timeline8({ p, locked, onRun }: Props) {
           <button
             type="button"
             aria-label="适配选区或当前镜头"
-            title="适配选区或当前镜头 · Z"
+            title={"适配选区或当前镜头 · " + displayKey(keys.z)}
             onClick={zoomSelection}
           >
             <Scan />
@@ -876,9 +949,12 @@ export default function Timeline8({ p, locked, onRun }: Props) {
                 title={
                   ["镜头与运镜", "对象与手绘标注", "旁白与波形", "知识与原文"][
                     j
-                  ]
+                  ] + " · 按住 Option / Alt 单击返回此轨上次位置"
                 }
-                onClick={() => inspect(j)}
+                onClick={(e) => {
+                  if (e.altKey) go(laneFrame(j));
+                  inspect(j);
+                }}
               >
                 <I />
                 {l}
@@ -981,6 +1057,18 @@ export default function Timeline8({ p, locked, onRun }: Props) {
           </div>
         </div>
       </div>
+      <ReviewPins
+        project={p}
+        frames={total}
+        fps={24}
+        target="rough"
+        proof={hasOriginal ? proof : undefined}
+        source={hasOriginal ? video : undefined}
+        auto
+        frame={f}
+        binding={changes.length || busy ? "" : data!.signature}
+        seek={go}
+      />
       <div className="tl8-console">
         <div
           className="tl8-row tl8-transport"
@@ -990,7 +1078,7 @@ export default function Timeline8({ p, locked, onRun }: Props) {
           <button
             type="button"
             aria-label="上一镜"
-            title="上一镜 · Shift + ←"
+            title={"上一镜 · Shift + " + prevKey}
             disabled={!index}
             onClick={() => go(cuts[index - 1].start)}
           >
@@ -999,7 +1087,7 @@ export default function Timeline8({ p, locked, onRun }: Props) {
           <button
             type="button"
             aria-label="上一帧"
-            title="上一帧 · ←"
+            title={"上一帧 · " + prevKey}
             disabled={!f}
             onClick={() => go(f - 1)}
           >
@@ -1016,7 +1104,7 @@ export default function Timeline8({ p, locked, onRun }: Props) {
           <button
             type="button"
             aria-label="下一帧"
-            title="下一帧 · →"
+            title={"下一帧 · " + nextKey}
             disabled={f === total - 1}
             onClick={() => go(f + 1)}
           >
@@ -1025,7 +1113,7 @@ export default function Timeline8({ p, locked, onRun }: Props) {
           <button
             type="button"
             aria-label="下一镜"
-            title="下一镜 · Shift + →"
+            title={"下一镜 · Shift + " + nextKey}
             disabled={index === cuts.length - 1}
             onClick={() => go(cuts[index + 1].start)}
           >
@@ -1071,7 +1159,7 @@ export default function Timeline8({ p, locked, onRun }: Props) {
             playsInline
             preload="metadata"
             ref={video}
-            src={fileURL(p, "movie.mp4")}
+            src={proof.src}
             onLoadedMetadata={seekPreview}
             onSeeked={seekPreview}
           />
@@ -1100,6 +1188,41 @@ export default function Timeline8({ p, locked, onRun }: Props) {
             </small>
           )}
           <small>来源 · {doc.claims[c.claim]?.source || "待核"}</small>
+          <details>
+            <summary>
+              定位剪辑步骤与依据 · {c.source} / {c.claim}
+            </summary>
+            <p>
+              R{p.v} · {data?.signature.slice(0, 12)} ·{" "}
+              {doc.claims[c.claim]?.quote || "原文待核"}
+            </p>
+            <div className="tl8-row tl8-tools">
+              <button
+                type="button"
+                onClick={() => {
+                  inspect(3);
+                  go(c.start);
+                }}
+              >
+                知识轨 · F{c.start}
+              </button>
+              {data &&
+                [...data.ops, ...changes].map((op, i) => {
+                  const cut = cuts.find((x) => x.id === op.id);
+                  const local = op.frame ?? 0;
+                  if (!cut || local < 0 || local >= cut.frames) return null;
+                  return (
+                    <button
+                      type="button"
+                      key={i}
+                      onClick={() => go(cut.start + local)}
+                    >
+                      #{i + 1} {op.action} · {cut.id} F{cut.start + local}
+                    </button>
+                  );
+                })}
+            </div>
+          </details>
           <div className="tl8-row tl8-tools">
             <button
               type="button"
@@ -1121,7 +1244,7 @@ export default function Timeline8({ p, locked, onRun }: Props) {
             </button>
             <button
               type="button"
-              title="在当前帧拆镜 · S"
+              title={"在当前帧拆镜 · " + displayKey(keys.s)}
               disabled={uneditable || f === c.start}
               onClick={split}
             >

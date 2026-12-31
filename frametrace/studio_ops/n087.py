@@ -1,10 +1,17 @@
 """Lossless RGB environment-only candidate with verified decoded locked pixels."""
 
-import subprocess, json, io, hashlib, tempfile
-from pathlib import Path
+import hashlib
+import io
+import json
+import subprocess
+import tempfile
 from fractions import Fraction
-from PIL import Image, ImageChops
-from ..production import spec, text, need, upload, result, dump
+from pathlib import Path
+
+from PIL import Image
+
+from ..asset_review.stream import combine
+from ..production import dump, need, result, spec, text, upload
 from .v500 import code
 
 SPEC = spec(
@@ -23,8 +30,7 @@ def proc(args, **kw):
         return subprocess.run(
             args,
             check=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             timeout=50,
             **kw,
         ).stdout
@@ -32,7 +38,7 @@ def proc(args, **kw):
         raise ValueError("媒体解码或无损编码失败") from e
 
 
-def decode(p, tmp):
+def probe(p):
     opts = ["-v", "error", "-protocol_whitelist", "file", "-f", "mov"]
     obj = json.loads(
         proc(
@@ -53,16 +59,23 @@ def decode(p, tmp):
     v = obj[0]
     w, h = v["width"], v["height"]
     n = int(v.get("nb_frames", "0"))
-    rate = Fraction(v["avg_frame_rate"])
+    try:
+        rate = Fraction(v["avg_frame_rate"])
+        reported_rate = Fraction(v["r_frame_rate"])
+    except (KeyError, ZeroDivisionError, ValueError) as exc:
+        raise ValueError("无法确定恒定帧率") from exc
     need(
-        3 <= n <= 160
-        and w * h <= 2073600
-        and w * h * n <= 60000000
-        and rate == Fraction(v["r_frame_rate"])
+        3 <= n <= 3600
+        and 0 < min(w, h) <= 2160
+        and max(w, h) <= 3840
+        and w * h * n <= 3_100_000_000
+        and rate > 0
+        and n / rate <= 60
+        and rate == reported_rate
         and 1 <= rate <= 60
-        and abs(float(v["duration"]) - float(n / rate)) < 0.001
+        and abs(float(v.get("duration", "nan")) - float(n / rate)) < 0.001
         and abs(float(v.get("start_time", 0))) < 0.001,
-        "须为零起点恒帧率，3–160 帧，总像素不超过 6000 万",
+        "须为零起点恒帧率，至少 3 帧，最长 60 秒，最高 UHD，总像素不超过 31 亿",
     )
     times = json.loads(
         proc(
@@ -78,35 +91,17 @@ def decode(p, tmp):
                 str(p),
             ]
         )
-    )["packets"]
+    ).get("packets", [])
     need(
         len(times) == n
         and all(
             abs(t - float(i / rate)) <= 0.0001
-            for i, t in enumerate(sorted(float(z["pts_time"]) for z in times))
+            for i, t in enumerate(
+                sorted(float(z.get("pts_time", "nan")) for z in times)
+            )
         ),
         "帧时间戳不连续",
     )
-    proc(
-        [
-            "ffmpeg",
-            "-nostdin",
-            *opts,
-            "-noautorotate",
-            "-xerror",
-            "-i",
-            str(p),
-            "-an",
-            "-frames:v",
-            str(n + 1),
-            "-pix_fmt",
-            "rgb24",
-            "-f",
-            "rawvideo",
-            str(tmp),
-        ]
-    )
-    need(tmp.stat().st_size == w * h * n * 3, "解码长度异常")
     return (w, h, n, rate)
 
 
@@ -126,11 +121,8 @@ def run(ctx, d):
         src.write_bytes(d["source"])
         cand = root / "source.mp4"
         cand.write_bytes(d["candidate"])
-        A = root / "a"
-        B = root / "b"
-        C = root / "c"
-        w, h, n, fps = info = decode(src, A)
-        need(decode(cand, B) == info, "分辨率、帧数、帧率必须相同")
+        w, h, n, fps = info = probe(src)
+        need(probe(cand) == info, "分辨率、帧数、帧率必须相同")
         with Image.open(io.BytesIO(d["mask"]), formats=["PNG"]) as im:
             need(
                 im.size == (w, h) and im.mode in ("L", "1") and not im.is_animated,
@@ -142,86 +134,30 @@ def run(ctx, d):
         from ..enterprise8.compose import lock_tracks
 
         tracked = lock_tracks(d.get("tracks", []), w, h, n)
-        changed = 0
-        size = w * h * 3
-        with A.open("rb") as a, B.open("rb") as b, C.open("wb") as c:
-            for i in range(n):
-                x = a.read(size)
-                y = b.read(size)
-                z = (
-                    x
-                    if i in (0, n - 1)
-                    else Image.composite(
-                        Image.frombytes("RGB", (w, h), x),
-                        Image.frombytes("RGB", (w, h), y),
-                        tracked(mask, i),
-                    ).tobytes()
-                )
-                if z != x:
-                    changed += 1
-                c.write(z)
-        need(changed, "候选未改变环境")
-        out = ctx.out / "overlay.mp4"
-        proc(
-            [
-                "ffmpeg",
-                "-nostdin",
-                "-v",
-                "error",
-                "-f",
-                "rawvideo",
-                "-pixel_format",
-                "rgb24",
-                "-video_size",
-                f"{w}x{h}",
-                "-framerate",
-                str(fps),
-                "-i",
-                str(C),
-                "-c:v",
-                "libx264rgb",
-                "-qp",
-                "0",
-                "-preset",
-                "veryfast",
-                "-an",
-                "-y",
-                str(out),
-            ]
-        )
-        need(
-            out.stat().st_size < 40000000 and decode(out, root / "verify") == info,
-            "输出超限或时间轴变化",
-        )
-        with (root / "verify").open("rb") as r, C.open("rb") as c, A.open("rb") as a:
-            blank = Image.new("RGB", (w, h))
-            for i in range(n):
-                x = a.read(size)
-                z = r.read(size)
-                need(z == c.read(size), "回读像素不同")
-                delta = ImageChops.difference(
-                    Image.frombytes("RGB", (w, h), x), Image.frombytes("RGB", (w, h), z)
-                )
-                need(
-                    not Image.composite(delta, blank, tracked(mask, i)).getbbox(),
-                    "锁区像素变化",
-                )
-    data = dict(
-        review=ticket,
-        channel=channel,
-        frames=n,
-        fps=str(fps),
-        changed=changed,
-        tracks=d.get("tracks", []),
-        locked=hist[255],
-        sha={
+        target = root / "composite.mp4"
+        changed, digest = combine(src, cand, target, mask, tracked, info, probe)
+        (ctx.out / "overlay.mp4").write_bytes(target.read_bytes())
+    data = {
+        "review": ticket,
+        "channel": channel,
+        "frames": n,
+        "fps": str(fps),
+        "changed": changed,
+        "decoded_sha256": digest,
+        "verified_frames": n,
+        "locked_pixel_changes": 0,
+        "handoff_frames": [0, n - 1],
+        "occlusion_reviewed": False,
+        "tracks": d.get("tracks", []),
+        "locked": hist[255],
+        "sha": {
             k: hashlib.sha256(d[k]).hexdigest() for k in ("source", "candidate", "mask")
         },
-    )
+    }
     dump(ctx, "locked.json", data)
     return result(
         f"{changed} 帧环境变化 · 锁区逐帧一致",
-        [dict(帧数=n, 保护像素=hist[255], 帧率=str(fps))],
+        [{"帧数": n, "保护像素": hist[255], "帧率": str(fps)}],
         ["静态蒙版不跟踪移动物体。需复核遮挡、语义及重新配音。"],
         **data,
     )

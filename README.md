@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/actions/workflows/ci.yml"><img alt="Studio checks" src="https://github.com/ChrisChen667788/FrameTrace-Studio/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-67dbc7?style=flat"></a>
-  <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases"><img alt="Source preview 8.6.0 RC2" src="https://img.shields.io/badge/source_preview-8.6.0_rc.2-8dcaff"></a>
+  <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases"><img alt="Source preview 8.6.0 RC3" src="https://img.shields.io/badge/source_preview-8.6.0_rc.3-8dcaff"></a>
 </p>
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a>　 /　<a href="#本机启动">本机启动</a> · <a href="docs/showcase.md">操作图解</a> · <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases/download/v8.6.0-rc.2/FrameTrace-heat-exchanger.mp4">24 秒样片</a> · <a href="CONTRIBUTING.md">参与开发</a></p>
@@ -13,6 +13,18 @@
 **把设备参数和技术资料做成能核对、能改稿的三维模型与讲解视频。**
 
 镜证是面向工程师、技术方案团队和动画制作者的本地开源可视化 Agent。客户改了一处工况，你可以沿着原文找到对应的镜头、检查计算和旁白，再生成新修订。几何尺寸、模型、镜头、旁白和知识依据分别保存，便于交接。
+
+## 查看工业工作流
+
+[实机画廊](docs/gallery.md) · [基础](docs/production-lab/README.md) · [进阶](docs/production-plus/README.md) · [工坊](docs/production-workshop/README.md) · [本机复验说明](docs/batch-review.md)
+
+[![湿磨计算截面，点击查看 4K 定帧与工作台](assets/studio/wet-mill-4k.jpg)](docs/gallery.md)
+
+这张定帧来自可独立复现的湿磨教学算例。打开工坊 **421** 试算回水与补水，在 **477** 选择湿磨截面并复制精修命令。工坊提供 450 个基础、进阶与专项示例。模型、旁白、知识依据和镜头可以分别核对。
+
+| 旋转模型与切换材质 | 逆流换热讲解节选 |
+| --- | --- |
+| [![三维视图](assets/studio/workbench-orbit.gif)](docs/gallery.md) | [![教学动效](assets/studio/counterflow.gif)](docs/gallery.md) |
 
 | 想先做什么 | 从这里开始 | 可以检查什么 |
 | --- | --- | --- |

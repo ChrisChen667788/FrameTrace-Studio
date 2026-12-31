@@ -1,0 +1,233 @@
+.ftDirector .ftLibrary {
+  margin: 0 0 17px;
+  padding: 0 13px;
+  border-radius: var(--ft-card);
+  border: 1px solid var(--ft-line);
+  background: var(--ft-soft);
+  container: photos / inline-size;
+}
+.ftDirector .ftLibrary summary {
+  width: 100%;
+  min-height: 44px;
+  color: var(--ft-text);
+  font-weight: 550;
+  gap: 9px;
+}
+.ftDirector .ftLibrary summary svg:first-child {
+  transform: none;
+  color: var(--ft-blue);
+}
+.ftDirector .ftLibrary summary svg:last-child {
+  margin-left: auto;
+  color: var(--ft-muted);
+}
+.ftDirector .ftLibrary fieldset {
+  padding: 0 0 12px;
+}
+.photoHead,
+.photoSearch,
+.photoImport,
+.photoChoices,
+.photoName,
+.ftDirector .ftLibrary label.photoChoose,
+.ftDirector .ftLibrary .photoEmpty,
+.ftDirector .photoDetail > small:only-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.photoHead {
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.photoSearch {
+  flex: 1;
+  min-width: 0;
+  max-width: 515px;
+}
+.photoSearch input {
+  width: 100%;
+}
+.ftDirector .ftLibrary label.photoChoose {
+  position: relative;
+  cursor: pointer;
+  color: var(--ft-text);
+  background: var(--ft-raised);
+  padding: 0 10px;
+  min-height: 37px;
+  justify-content: center;
+  margin: 0;
+  border: 1px solid var(--ft-edge);
+  border-radius: var(--ft-field);
+}
+.ftDirector .ftLibrary label.photoChoose:hover {
+  background: var(--ft-selected);
+}
+.ftDirector .ftLibrary label.photoChoose:first-child {
+  color: var(--ft-accent);
+}
+.ftDirector .ftLibrary label.photoChoose:focus-within,
+.photoDetail:focus-visible {
+  outline: 2px solid var(--ft-focus);
+  outline-offset: 2px;
+}
+.ftDirector .ftLibrary label.photoChoose input[type="file"] {
+  position: absolute;
+  margin: 0;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.photoStatus:not(:empty),
+.ftLibrary [role="alert"] {
+  margin-top: 9px;
+}
+.photoStatus {
+  color: var(--ft-accent);
+  font-size: 12px;
+}
+.photoGrid {
+  margin-top: 12px;
+  display: grid;
+  align-items: start;
+  gap: 12px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.photoList {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: 290px;
+  padding: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 6px;
+}
+.photoList > small {
+  margin: 0 0 6px 6px;
+}
+.ftDirector .photoList button:not(.primary) {
+  justify-content: start;
+  text-align: left;
+  white-space: normal;
+  min-width: 0;
+  padding: 6px 8px;
+  color: var(--ft-text);
+  background: transparent;
+  border: 1px solid transparent;
+}
+.photoList button bdi {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.photoList button span {
+  margin-left: auto;
+  white-space: nowrap;
+  flex: none;
+  font-size: 12px;
+}
+.photoList button :is(svg, span) {
+  color: var(--ft-warn);
+}
+.photoList button[data-state="matched"] :is(svg, span) {
+  color: var(--ft-accent);
+}
+.photoList button[data-state="concept"] :is(svg, span) {
+  color: var(--ft-violet);
+}
+.ftDirector .photoList button[aria-pressed="true"]:not(.primary) {
+  border-color: var(--ft-edge);
+  background: var(--ft-raised);
+}
+.photoDetail {
+  min-width: 0;
+  padding: 11px;
+  background: var(--ft-bg);
+  border-radius: var(--ft-field);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.photoName {
+  font-weight: 600;
+  justify-content: space-between;
+}
+.photoName span {
+  flex: none;
+  font-weight: 400;
+  color: var(--ft-muted);
+  font-size: 12px;
+}
+.photoChoices {
+  flex-wrap: wrap;
+}
+.ftDirector .photoChoices button:not(.primary) {
+  font: 12px var(--ft-mono);
+  padding: 3px 8px;
+}
+.ftDirector .photoChoices button[aria-pressed="true"]:not(.primary) {
+  border-color: var(--ft-accent);
+}
+.photoDetail code {
+  overflow-wrap: anywhere;
+}
+.photoPreview {
+  display: block;
+  width: 100%;
+  height: clamp(116px, 20dvh, 180px);
+  object-fit: contain;
+  background: var(--ft-soft);
+  border-radius: 4px;
+}
+.ftDirector .photoDetail .photoUse:not(.primary) {
+  color: var(--ft-accent);
+  background: var(--ft-selected);
+  justify-self: start;
+}
+.ftDirector .ftLibrary .photoEmpty,
+.ftDirector .photoDetail > small:only-child {
+  padding: 13px 0 0;
+}
+.ftDirector .photoDetail > small:only-child {
+  justify-content: center;
+  min-height: 90px;
+  padding: 0;
+}
+@container photos (max-width:620px) {
+  .photoGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .photoList {
+    max-height: 173px;
+  }
+  .photoHead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .photoSearch {
+    max-width: none;
+    gap: 4px;
+  }
+  .photoSearch button {
+    padding-inline: 5px;
+  }
+  .photoImport label {
+    flex: 1;
+  }
+  .ftDirector .ftLibrary label.photoChoose {
+    padding-inline: 2px;
+    gap: 4px;
+  }
+  .ftDirector .photoDetail .photoUse:not(.primary) {
+    justify-self: stretch;
+  }
+}
+@media (pointer: coarse) {
+  .ftDirector .ftLibrary label.photoChoose,
+  .ftDirector .ftLibrary button {
+    min-height: 44px;
+  }
+}

@@ -1,9 +1,11 @@
 """Create a portable, human-readable project next to the reviewed files."""
 
+import json
+import shutil
+import zipfile
 from pathlib import Path
-import json, shutil, zipfile
 
-from . import media, cad
+from . import cad, media
 from .projects import check
 
 SOURCE = Path(__file__).parent
@@ -20,11 +22,23 @@ if out.exists():
 if data["kind"]=="cad":
     print(engine.build(data["params"],out))
 else:
+    import hashlib, re
+    assets=root/"assets"
     for s in data["shots"]:
-        if s.get("asset"):
-            path=(root/"assets"/s["asset"]).resolve()
-            if path.parent!=root/"assets": raise SystemExit("Invalid file")
-            s["background"]=str(path)
+        if "background" in s:
+            raise SystemExit("Unexpected background path")
+        name=s.get("asset", "")
+        if name == "":
+            continue
+        if not isinstance(name, str) or not re.fullmatch(r"[a-f0-9]{64}[.](png|mp4)", name):
+            raise SystemExit("Invalid asset name")
+        path=assets/name
+        if assets.is_symlink() or path.is_symlink() or not path.is_file() or path.resolve().parent!=assets:
+            raise SystemExit("Invalid asset path")
+        with path.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest()!=name[:64]:
+                raise SystemExit("Asset digest mismatch")
+        s["background"]=str(path)
     if len(sys.argv)>1:
         data["shots"]=[s for s in data["shots"] if s["id"]==sys.argv[1]]
     print(engine.render(data,out,root/".cache"))
@@ -53,12 +67,12 @@ def compile_project(project, out, cache, assets):
                 raise ValueError("原图代理丢失或有变动")
             (out / "source-review.json").write_text(
                 json.dumps(
-                    dict(
-                        proxy_sha256=project.reference[:64],
-                        warnings=check(project),
-                        source_included=False,
-                        approved=False,
-                    ),
+                    {
+                        "proxy_sha256": project.reference[:64],
+                        "warnings": check(project),
+                        "source_included": False,
+                        "approved": False,
+                    },
                     ensure_ascii=False,
                     indent=2,
                 ),

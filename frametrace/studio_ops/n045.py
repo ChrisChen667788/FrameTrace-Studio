@@ -56,16 +56,20 @@ def build(ctx, d):
     items = []
     if raw:
         for line, para in enumerate(raw.splitlines(), 1):
+            # A new page label supersedes the previous one for the remaining
+            # sentences on this line, including every chunk of a long sentence.
+            # Never use a later sentence's marker for an earlier claim.
+            page_label = ""
             for unit in re.split("(?<=[。！？!?])", para):
+                page = re.search(
+                    r"(?:第\s*([0-9]{1,5})\s*页|(?<![A-Za-z0-9])[Pp]\.?\s*([0-9]{1,5})\b)",
+                    unit.lstrip()[:18],
+                )
+                if page:
+                    page_label = " · 第" + (page[1] or page[2]) + "页"
                 for j in range(0, len(unit), 68):
                     s = unit[j : j + 68].strip()
                     if s:
-                        page = re.search(
-                            r"(?:第\s*(\d{1,5})\s*页|[Pp]\.?\s*(\d{1,5})\b)", para[:18]
-                        )
-                        page_label = (
-                            " · 第" + (page[1] or page[2]) + "页" if page else ""
-                        )
                         items.append(
                             Shot(
                                 id=f"S{len(items) % 24 + 1:02}",

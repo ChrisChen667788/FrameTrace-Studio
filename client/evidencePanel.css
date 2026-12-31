@@ -1,0 +1,116 @@
+.ftDirector .ftEvidence {
+  border: 1px solid var(--ft-line);
+  border-radius: var(--ft-card);
+  margin: 0 0 14px;
+  background: var(--ft-panel);
+  container-type: inline-size;
+}
+.ftEvidence summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 14px;
+  cursor: pointer;
+  font-weight: 550;
+  border-radius: var(--ft-card);
+}
+.ftEvidence summary::-webkit-details-marker {
+  display: none;
+}
+.ftEvidence summary:hover {
+  background: var(--ft-raised);
+}
+.ftEvidence summary:focus-visible {
+  outline: 2px solid var(--ft-focus);
+  outline-offset: 2px;
+}
+.ftEvidence summary svg:first-child {
+  color: var(--ft-accent);
+}
+.ftEvidence summary svg:last-child {
+  margin-left: auto;
+}
+.ftEvidence[open] summary svg:last-child {
+  transform: rotate(90deg);
+}
+.ftDirector .ftEvidence fieldset {
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--ft-line);
+}
+.ftEvidence :is(.evGrid, .evIntro, .evLine) {
+  display: grid;
+  align-items: end;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.ftEvidence :is(.evIntro, .evLine) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ftEvidence .evIntro {
+  align-items: center;
+}
+.ftEvidence .evIntro small {
+  line-height: 1.6;
+}
+.ftEvidence :is(label, input, select) {
+  min-width: 0;
+  margin: 0;
+}
+.ftEvidence input[hidden] {
+  display: none;
+}
+.ftEvidence .evReport:not(:empty) {
+  background: var(--ft-soft);
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+  border-left: 2px solid var(--ft-warn);
+  margin: 0 14px 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ftEvidence .evReport strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--ft-warn);
+}
+.ftEvidence .evReport button {
+  justify-self: start;
+}
+@container (max-width:500px) {
+  .ftEvidence .evGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ftEvidence :is(.evIntro, .evLine) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ftEvidence .evIntro + .evGrid label:last-child {
+    grid-column: 1 / -1;
+  }
+  .ftEvidence button {
+    min-height: 42px;
+  }
+}
+@container (max-width:290px) {
+  .ftEvidence .evGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ftDirector .ftEvidence label select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  min-height: 39px;
+}
+.ftDirector .ftEvidence label {
+  margin: 0;
+}
+.ftDirector .ftEvidence .evReport {
+  scroll-margin-block: 24px;
+}

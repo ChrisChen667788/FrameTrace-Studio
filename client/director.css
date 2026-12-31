@@ -855,3 +855,16 @@ dialog.shellDialog:has(.ftDirector) > section > h2:first-child {
     outline: 2px solid Highlight;
   }
 }
+
+.ftDirector .ftReplacePhoto {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: var(--ft-card);
+  background: var(--ft-raised);
+  border: 1px solid var(--ft-edge);
+  border-inline-start: 3px solid var(--ft-warn);
+  overflow-wrap: anywhere;
+}
+.ftDirector .ftReplacePhoto .ftActions { margin: 2px 0 0; }

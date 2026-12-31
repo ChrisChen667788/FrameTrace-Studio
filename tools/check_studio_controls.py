@@ -55,7 +55,7 @@ def verify(page, args):
     camera = page.locator(".cameraSelect>button")
     camera.click()
     snap("camera")
-    page.locator(".poses").get_by_text("侧视图").click()
+    by("从 +X 轴观察").click()
     expect(page.locator(".pin.dimBore")).to_be_hidden()
     camera.click()
     by("保存机位").click()

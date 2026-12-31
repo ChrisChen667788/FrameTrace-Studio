@@ -1,3 +1,12 @@
+import ActionForm, { fieldLabel } from "./ActionForm";
+import DecisionEvidence, {
+  Rationale,
+  Scene,
+  outcomes,
+  reasons,
+} from "./DecisionEvidence";
+import { CircuitReview } from "./Circuit";
+import { SlurryReview } from "./Slurry";
 import { rankedMatches } from "./ToolSearch";
 import { navigateSections } from "./Revision";
 import MaterialForm, { Summary, formFields } from "./MaterialForm";
@@ -40,6 +49,7 @@ type Action = {
   hint: string;
   domain: string;
   tags: string[];
+  upstream?: string[];
   requires: string[];
   example: Record<string, any>;
   source: string;
@@ -55,44 +65,62 @@ type Catalog = {
   roadmap: any[];
   digest: string;
 };
-const prompts = [
-  ["矿业", "为萤石矿制作选矿工艺讲解"],
-  ["电力", "制作购电培训课程"],
-  ["金融", "制作卡中心客服培训"],
-  ["大模型", "制作大模型产品发布片"],
-];
 const guides = [
   {
+    label: "工艺回路",
+    prompt: "核验磨矿分级返料闭路",
+    check: "分开查看主线、返料、流量与讲稿",
+    id: "plant_circuit",
+    title: "工艺主线与返料闭路",
+    hint: "连线与动效",
+    icon: Workflow,
+  },
+  {
+    label: "固液衡算",
+    prompt: "核对矿浆质量平衡",
+    check: "复算总量与两相差额，逐句核对讲稿和画面",
+    id: "plant_slurry",
+    title: "矿浆固液双收支",
+    hint: "时间窗与流股",
+    icon: Layers,
+  },
+  {
+    label: "矿业",
+    prompt: "为萤石矿制作选矿工艺讲解",
+    check: "核对设备证据、工艺与镜头覆盖",
     id: "plant_sampling",
     title: "检查旋转采样",
     hint: "转速与帧率",
     icon: Mountain,
   },
   {
+    label: "电力",
+    prompt: "制作购电培训课程",
+    check: "复算用电需求、价格风险与课程节奏",
     id: "power_balance",
     title: "核对购电需求与净用电",
     hint: "净电量与敞口",
     icon: Zap,
   },
   {
+    label: "金融",
+    prompt: "制作卡中心客服培训",
+    check: "核对业务规则、练习与隐私边界",
     id: "bank_day",
     title: "核对信用卡日切",
     hint: "时区与休假日",
     icon: Landmark,
   },
   {
+    label: "大模型",
+    prompt: "制作大模型产品发布片",
+    check: "复核资料、分镜、配音和出片",
     id: "film_budget",
     title: "核算渲染预算",
     hint: "耗时与显存",
     icon: Clapperboard,
   },
 ] as const;
-const checklist = [
-  "核对设备证据、工艺与镜头覆盖",
-  "复算用电需求、价格风险与课程节奏",
-  "核对业务规则、练习与隐私边界",
-  "复核资料、分镜、配音和出片",
-];
 const names: Record<string, string> = {
   matched: "可以运行",
   ask: "需要确认",
@@ -107,6 +135,8 @@ const names: Record<string, string> = {
   alias: "别名",
   disable: "停用",
   enable: "启用",
+  quote: "本地报价",
+  qc: "材料复检",
 };
 const pretty = (x: any) => JSON.stringify(x, null, 2);
 const tabs = [
@@ -142,13 +172,18 @@ export default function Advisor({
   const sequence = useRef(0);
   const [restoreAvailable, showRestore] = useState(false);
   const [guided, showGuide] = useState(false);
+  const [generic, setGeneric] = useState(false);
   const [missingOnly, showMissing] = useState(false);
+  const [scene, setScene] = useState<Scene>();
   const saved = useRef<
     | {
         task: string;
+        automaticTitle: boolean;
+        scene?: Scene;
         ids: string[];
         raw: string;
         advanced: boolean;
+        generic: boolean;
         applied: string;
         draft?: {
           id: string;
@@ -158,6 +193,7 @@ export default function Advisor({
       }
     | undefined
   >(undefined);
+  const [linked, setLinked] = useState<any>();
   const [logQuery, setLogQuery] = useState("");
   const [draftForm, setDraftForm] = useState<{
     id: string;
@@ -172,7 +208,7 @@ export default function Advisor({
     [tab, setTab] = useState(0),
     [cat, catalog] = useState<Catalog>(),
     [rules, prefs] = useState<any>(),
-    [task, setTask] = useState(""),
+    [title, updateTitle] = useState({ task: "", automaticTitle: false }),
     [manual, select] = useState<string[]>([]),
     [demo, trial] = useState(false),
     [raw, change] = useState("{}"),
@@ -189,6 +225,11 @@ export default function Advisor({
     [importText, setImport] = useState(""),
     [preview, view] = useState<any>(),
     [advanced, edit] = useState(false);
+  // The author can deliberately type the same words as an action title.
+  // Track origin with the value, including when recovering an unsent draft.
+  const { task, automaticTitle } = title;
+  const setTask = (task: string, automaticTitle = false) =>
+    updateTitle({ task, automaticTitle });
   const root = "advisor/" + p.pid + "/" + p.v + "/",
     studio = "studio/" + p.pid + "/" + p.v + "/";
   const actions = cat?.actions || [],
@@ -261,18 +302,38 @@ export default function Advisor({
   const stepIds = (plan?.steps || []).map((s: any) => s.id) as string[];
   const modified =
     !demo &&
-    raw === applied &&
+    (raw === "{}" || raw === applied) &&
     draftForm?.changed &&
-    stepIds.length === 1 &&
-    draftForm?.id === stepIds[0];
+    stepIds.includes(draftForm.id);
+  const schemaMode = !advanced && !demo && (raw === "{}" || raw === applied);
+  // Only form-authored values can be rewritten here. Imported JSON may carry
+  // references, noncanonical numbers or unrecognized fields. Keep it intact.
+  const materials = schemaMode ? JSON.parse(raw) : {};
+  function downloadOrder() {
+    if (!plan || modified || dirty || plan.status !== "matched") return;
+    const text = JSON.stringify(payload());
+    if (new TextEncoder().encode(text).length > 900000)
+      return fail("工作单超过 900 KB，请拆分");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob([text], { type: "application/json" }),
+    );
+    link.download = "FrameTrace-R" + p.v + "-order.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  }
   const log = () => api(studio + "history?op=x602").then(history);
   const openRun = async (rid: string) => {
     const token = ++sequence.current;
     reading(rid);
     fail("");
     try {
-      const row = await api(studio + "runs/" + rid);
+      const child = await api(studio + "runs/" + rid);
+      const row = ["slurry", "circuit"].includes(child.op)
+        ? await api(studio + "runs/" + child.result.data.source_run)
+        : child;
       if (sequence.current !== token) return;
+      setLinked(child === row ? undefined : child);
       result(row);
       setTab(3);
       revealDetails();
@@ -289,6 +350,7 @@ export default function Advisor({
       showMissing(false);
       setLogQuery("");
       setDraftForm(undefined);
+      setGeneric(false);
       setApplied("");
       reading("");
       notify("");
@@ -296,6 +358,7 @@ export default function Advisor({
       group("");
       pickId("");
       setTask(q.trim());
+      setScene(undefined);
       setTab(0);
       result(null);
       select([]);
@@ -365,6 +428,7 @@ export default function Advisor({
   }, [q, dirty, open, root]);
   const payload = () => ({
     task,
+    scene,
     manual,
     demo,
     inputs: demo ? {} : JSON.parse(raw),
@@ -395,8 +459,32 @@ export default function Advisor({
       clearTimeout(id);
       live = false;
     };
-  }, [open, tab, task, manual, raw, demo, rules, cat]);
-  const replace = (t: string, ids: string[] = []) => {
+  }, [open, tab, task, manual, raw, demo, rules, cat, scene]);
+  // Expiration changes the signed plan even if nobody edited the project.
+  // Wake in bounded intervals for quotes that outlive a browser timeout.
+  useEffect(() => {
+    const quote = plan?.decision?.quote;
+    if (!open || tab !== 0 || !quote || quote.expired) return;
+    let timer = 0;
+    const check = () => {
+      const remaining = quote.sheet.expires * 1000 - Date.now();
+      if (remaining > 0) {
+        timer = window.setTimeout(check, Math.min(remaining + 50, 86400000));
+        return;
+      }
+      setPlan(null);
+      prefs((previous: any) => ({ ...previous }));
+    };
+    timer = window.setTimeout(
+      check,
+      Math.max(
+        250,
+        Math.min(quote.sheet.expires * 1000 - Date.now() + 50, 86400000),
+      ),
+    );
+    return () => window.clearTimeout(timer);
+  }, [open, tab, plan, root]);
+  const replace = (t: string, ids: string[] = [], automatic = ids.length > 0) => {
     if (
       (raw !== "{}" || draftForm?.changed) &&
       !window.confirm("切换任务将清空本次未运行的材料，继续吗？")
@@ -404,9 +492,10 @@ export default function Advisor({
       return;
     showGuide(false);
     showMissing(false);
-    setTask(t);
+    setTask(t, automatic);
     notify("");
     setDraftForm(undefined);
+    setGeneric(false);
     setApplied("");
     select(ids);
     edit(false);
@@ -473,7 +562,10 @@ export default function Advisor({
       fail("需要规则数组");
     }
   };
-  const setAction = (a: Action) => replace(task || a.title, [a.id]);
+  const setAction = (a: Action) => {
+    const useLabel = automaticTitle || !task.trim();
+    replace(useLabel ? a.title : task, [a.id], useLabel);
+  };
   const scaffold = (target?: string) => {
     let src: Record<string, Record<string, unknown>>;
     try {
@@ -515,9 +607,12 @@ export default function Advisor({
     if (tab !== 3 && task.trim() && (draftForm?.changed || raw !== "{}")) {
       saved.current = {
         task,
+        automaticTitle,
+        scene,
         ids: manual,
         raw,
         advanced,
+        generic,
         applied,
         draft: draftForm,
       };
@@ -526,16 +621,18 @@ export default function Advisor({
   };
   const missingSteps =
     plan?.steps.filter((s: any) => s.missing.length > 0).length ?? 0;
-  const focusForm = () => {
+  const focusForm = (id: string) => {
     edit(false);
     requestAnimationFrame(() => {
-      const form = dial.current?.querySelector<HTMLDetailsElement>(".adForm");
+      const form = dial.current?.querySelector<HTMLElement>(
+        `[data-action="${id}"],.adForm:not(.schemaForm), .slurryForm, .ftFlowForm`,
+      );
       if (!form) return;
-      form.open = true;
+      if (form instanceof HTMLDetailsElement) form.open = true;
       form
         .querySelector<HTMLInputElement>("input")
         ?.focus({ preventScroll: true });
-      form.scrollIntoView({ block: "nearest" });
+      form.scrollIntoView({ block: "start" });
     });
   };
   const changeDemo = (flag: boolean) => {
@@ -609,9 +706,9 @@ export default function Advisor({
             <div className="adError" role="alert">
               <CircleAlert />
               <span>{error}</span>
-              {(!cat || !rules) && (
-                <button onClick={() => retry((n) => n + 1)}>重试</button>
-              )}
+              <button disabled={busy} onClick={() => retry((n) => n + 1)}>
+                {cat && rules ? "刷新依据" : "重试"}
+              </button>
             </div>
           )}
           {feedback && !error && (
@@ -638,10 +735,14 @@ export default function Advisor({
                       <button
                         onClick={() => {
                           const prior = saved.current!;
-                          setTask(prior.task);
+                          setTask(prior.task, prior.automaticTitle);
+                          setScene(prior.scene);
                           select(prior.ids);
                           change(prior.raw);
                           setDraftForm(prior.draft);
+                          setGeneric(
+                            !!prior.draft?.values.tree || prior.generic,
+                          );
                           setApplied(prior.applied);
                           edit(prior.advanced);
                           showGuide(!!prior.draft?.changed);
@@ -683,7 +784,7 @@ export default function Advisor({
                 />
                 {!!task.trim() && (
                   <div className="adRow">
-                    {prompts.map(([label, t]) => (
+                    {guides.map(({ label, prompt: t }) => (
                       <button
                         key={label}
                         aria-pressed={task === t}
@@ -699,6 +800,29 @@ export default function Advisor({
                   <p className="adHint">
                     直接描述工作。需要多步检查时，用“然后”连接不同任务。
                   </p>
+                )}
+                {task.trim() && rules && (
+                  <DecisionEvidence
+                    key={root + task}
+                    root={root}
+                    task={task}
+                    epoch={rules.epoch}
+                    actions={actions}
+                    plan={plan}
+                    scene={scene}
+                    changeScene={setScene}
+                    raw={raw}
+                    canCheck={!modified && !demo}
+                    busy={busy || dirty}
+                    wait={wait}
+                    refresh={() => retry((n) => n + 1)}
+                    saved={(r) => {
+                      prefs(r);
+                      view(null);
+                      fail("");
+                    }}
+                    feedback={update}
+                  />
                 )}
                 <div className="adCap">
                   <span>02</span> 材料来源
@@ -722,7 +846,7 @@ export default function Advisor({
                   <>
                     <p className="adHint">
                       {task.trim()
-                        ? "仅在本机处理。记录保留结果与输入摘要，请勿粘贴密钥。"
+                        ? "仅在本机处理。检查记录保留输出及依据，请勿输入密钥。"
                         : "选定任务后可按步骤补材料，也可载入本地 JSON 文件。"}
                     </p>
                     <div className="adRow">
@@ -733,11 +857,12 @@ export default function Advisor({
                         <FileJson />
                         {advanced ? "收起编辑" : "编辑 JSON"}
                       </button>
-                      {stepIds.length > 0 && raw === "{}" && (
+                      {!modified && stepIds.length > 0 && raw === "{}" && (
                         <button onClick={() => scaffold()}>插入空模板</button>
                       )}
                       <button
                         className="adLoad"
+                        disabled={!!modified}
                         onClick={() => fileInput.current?.click()}
                       >
                         <Upload />
@@ -781,9 +906,23 @@ export default function Advisor({
                           }
                         }}
                       />
+                      {plan?.status === "matched" && !modified && (
+                        <button
+                          disabled={dirty}
+                          onClick={downloadOrder}
+                          title="用于本机 advisor.cli 预演，含已填材料"
+                        >
+                          导出 CLI 工作单
+                        </button>
+                      )}
                       {raw !== "{}" && (
                         <button
                           onClick={() => {
+                            if (
+                              modified &&
+                              !window.confirm("清空未应用的表单和材料？")
+                            )
+                              return;
                             change("{}");
                             notify("");
                             setDraftForm(undefined);
@@ -807,7 +946,20 @@ export default function Advisor({
                         </div>
                       </div>
                     )}
+                    {schemaMode &&
+                      stepIds.length === 1 &&
+                      formFields(stepIds[0]) &&
+                      raw === "{}" && (
+                        <button
+                          type="button"
+                          disabled={!!modified}
+                          onClick={() => setGeneric(!generic)}
+                        >
+                          {generic ? "切换专用向导" : "使用完整字段表单"}
+                        </button>
+                      )}
                     {!advanced &&
+                      !generic &&
                       stepIds.length === 1 &&
                       (raw === "{}" || raw === applied) && (
                         <MaterialForm
@@ -835,13 +987,62 @@ export default function Advisor({
                             setApplied(pretty(obj));
                             change(pretty(obj));
                             notify("表单数据已应用，请核对执行顺序");
-                            edit(true);
+                            edit(
+                              !["plant_slurry", "plant_circuit"].includes(
+                                stepIds[0],
+                              ),
+                            );
                           }}
                         />
                       )}
+                    {schemaMode &&
+                      stepIds.map((id) => {
+                        const action = get(id);
+                        if (
+                          !action ||
+                          (!generic && stepIds.length === 1 && formFields(id))
+                        )
+                          return null;
+                        const own =
+                          draftForm?.id === id && draftForm.values.tree;
+                        return (
+                          <ActionForm
+                            key={id}
+                            action={action}
+                            seed={own ? JSON.parse(own) : materials[id]}
+                            disabled={!!modified && draftForm?.id !== id}
+                            write={(value) =>
+                              setDraftForm({
+                                id,
+                                values: { tree: JSON.stringify(value) },
+                                changed: true,
+                              })
+                            }
+                            apply={(value) => {
+                              const code = pretty({
+                                ...materials,
+                                [id]: value,
+                              });
+                              if (
+                                new TextEncoder().encode(code).length > 900000
+                              )
+                                return fail("材料超过 900 KB，请拆分");
+                              setDraftForm(undefined);
+                              setApplied(code);
+                              change(code);
+                              notify(action.title + "已应用，请核对执行顺序");
+                            }}
+                          />
+                        );
+                      })}
                     {modified && (
                       <p className="adWarn" role="status">
                         表单已修改，请先应用表单数据。
+                        {draftForm?.values.tree && (
+                          <button onClick={() => setDraftForm(undefined)}>
+                            放弃当前步骤修改
+                          </button>
+                        )}
                       </p>
                     )}
                     {advanced && (
@@ -856,7 +1057,7 @@ export default function Advisor({
                   </>
                 )}
                 {manual.length > 0 && (
-                  <button onClick={() => replace(task)}>
+                  <button onClick={() => replace(task, [], automaticTitle)}>
                     <Undo2 />
                     恢复自动匹配
                   </button>
@@ -876,8 +1077,7 @@ export default function Advisor({
                   <div className="adIntro">
                     <h3>选择一套制作流程</h3>
                     <div className="adPaths">
-                      {prompts.map(([label, t], i) => {
-                        const Icon = guides[i].icon;
+                      {guides.map(({ label, prompt: t, check, icon: Icon }) => {
                         return (
                           <button
                             key={t}
@@ -888,7 +1088,7 @@ export default function Advisor({
                             <Icon />
                             <span>
                               <b>{t}</b>
-                              <small>{checklist[i]}</small>
+                              <small>{check}</small>
                             </span>
                             <ChevronRight />
                           </button>
@@ -930,6 +1130,7 @@ export default function Advisor({
                         <b>{names[plan.status]}</b> · {plan.reason}
                       </span>
                     </p>
+                    <Rationale data={plan.decision} actions={actions} />
                     {stepIds.length > 1 && (
                       <div className="adCoverage">
                         <span>
@@ -968,9 +1169,7 @@ export default function Advisor({
                         );
                       const guidedFields = formFields(s.id);
                       const useForm =
-                        stepIds.length === 1 &&
-                        guidedFields &&
-                        (raw === "{}" || raw === applied);
+                        !demo && (raw === "{}" || raw === applied);
                       return (
                         <article key={s.id}>
                           <div className="adRow">
@@ -994,13 +1193,13 @@ export default function Advisor({
                                   .map(
                                     (key: string) =>
                                       guidedFields?.[key]?.split(" · ")[0] ||
-                                      (key === "unit" ? "单位" : key),
+                                      fieldLabel(key),
                                   )
                                   .join(" / ")}
                               </p>
                               <button
                                 onClick={() =>
-                                  useForm ? focusForm() : scaffold(s.id)
+                                  useForm ? focusForm(s.id) : scaffold(s.id)
                                 }
                               >
                                 {useForm ? "打开表单" : "补材料"}
@@ -1039,16 +1238,27 @@ export default function Advisor({
                                 <button
                                   disabled={busy}
                                   onClick={() =>
-                                    update([{ op: "prefer", id: s.id, task }])
+                                    update([
+                                      { op: "prefer", id: s.id, task, scene },
+                                    ])
                                   }
                                 >
-                                  同句首选
+                                  {scene ? "此场景首选" : "同句首选"}
                                 </button>
                               )}
                               <button
                                 disabled={busy}
                                 onClick={() =>
-                                  update([{ op: "avoid", id: s.id, task }])
+                                  update([
+                                    {
+                                      op: "avoid",
+                                      id: s.id,
+                                      task,
+                                      ...(scene
+                                        ? { scene, reason: "wrong" }
+                                        : {}),
+                                    },
+                                  ])
                                 }
                               >
                                 同句不再推荐
@@ -1271,7 +1481,7 @@ export default function Advisor({
                         }
                         onClick={() => {
                           select([...stepIds, active.id]);
-                          if (!task.trim()) setTask(active.title);
+                          if (!task.trim()) setTask(active.title, true);
                           setTab(0);
                           fail("");
                           result(null);
@@ -1411,12 +1621,27 @@ export default function Advisor({
                 )}
                 {[...rules.active].reverse().map((e: any) => (
                   <article key={e.n}>
-                    <b>{get(e.id)?.title}</b>
+                    <b>
+                      {e.sheet
+                        ? e.sheet.ref +
+                          " · " +
+                          Object.keys(e.sheet.costs).length +
+                          " 项"
+                        : get(e.id)?.title}
+                    </b>
                     <p>
-                      #{e.n} · {names[e.op]} {e.word || e.key?.slice(0, 9)} ·{" "}
-                      {e.until
-                        ? new Date(e.until * 1000).toLocaleDateString()
-                        : "长期"}
+                      #{e.n} · {names[e.op]}{" "}
+                      {reasons[e.reason] || outcomes[e.outcome]}{" "}
+                      {e.word || e.key?.slice(0, 9)}{" "}
+                      {e.scene && " · 场景 " + e.scene.slice(0, 7)} ·{" "}
+                      {e.sheet
+                        ? e.expired
+                          ? "已过期"
+                          : "有效至 " +
+                            new Date(e.sheet.expires * 1000).toLocaleString()
+                        : e.until
+                          ? new Date(e.until * 1000).toLocaleDateString()
+                          : "长期"}
                     </p>
                     <button
                       disabled={busy}
@@ -1512,6 +1737,33 @@ export default function Advisor({
                         复用流程
                       </button>
                     </div>
+                    {linked?.op === "slurry" &&
+                      linked.result.data.source_run === run.rid && (
+                        <article>
+                          <b>
+                            原核稿 #{linked.seq} · {linked.result.summary}
+                          </b>
+                          <div className="adRow">
+                            {linked.files.map((f: any) => (
+                              <a
+                                key={f.name}
+                                download
+                                href={
+                                  "/api/" +
+                                  studio +
+                                  "runs/" +
+                                  linked.rid +
+                                  "/" +
+                                  f.name +
+                                  "?download=true"
+                                }
+                              >
+                                {f.name}
+                              </a>
+                            ))}
+                          </div>
+                        </article>
+                      )}
                     {runData.steps.map((s: any) => (
                       <article key={s.id}>
                         <div className="adRow">
@@ -1524,11 +1776,73 @@ export default function Advisor({
                         <p>
                           {s.source} · {s.signals.join(" / ")}
                         </p>
+                        <p>{get(s.id)?.principle}</p>
+                        {get(s.id)?.upstream?.map((id) => (
+                          <button
+                            key={id}
+                            disabled={dirty}
+                            onClick={() => {
+                              closePanel();
+                              launch(id);
+                            }}
+                          >
+                            打开原工坊 · {id}
+                          </button>
+                        ))}
                         {s.note && <p className="adWarn">{s.note}</p>}
-                        {s.output && <Summary id={s.id} out={s.output} />}
+                        {s.circuit && s.id === "plant_circuit" ? (
+                          <CircuitReview
+                            key={linked?.rid || run.rid}
+                            rid={run.rid}
+                            step={s}
+                            root={root}
+                            studio={studio}
+                            demoMode={runData.demo}
+                            initial={
+                              linked?.op === "circuit" &&
+                              linked?.result.data.source_run === run.rid
+                                ? linked
+                                : undefined
+                            }
+                            onSaved={onRun}
+                          />
+                        ) : s.worksheet && s.id === "plant_slurry" ? (
+                          <SlurryReview
+                            key={run.rid}
+                            step={s}
+                            root={root}
+                            studio={studio}
+                            rid={run.rid}
+                            restore={(source) => {
+                              if (
+                                (draftForm?.changed || raw !== "{}") &&
+                                !window.confirm(
+                                  "载入原表将替换输入区的草稿，历史结果保留。继续吗？",
+                                )
+                              )
+                                return;
+                              setTask("核对矿浆质量平衡", true);
+                              select(["plant_slurry"]);
+                              trial(false);
+                              setDraftForm(undefined);
+                              change(pretty({ plant_slurry: source }));
+                              setApplied("");
+                              edit(true);
+                              setTab(0);
+                              fail("");
+                              notify("载入原始工况和流股，复算会另存结果");
+                            }}
+                          />
+                        ) : (
+                          s.output && <Summary id={s.id} out={s.output} />
+                        )}
                         {s.output && (
                           <details>
-                            <summary>原始计算结果</summary>
+                            <summary>
+                              {s.circuit
+                                ? "首次检查结果（编辑前）"
+                                : "原始计算结果"}
+                            </summary>
                             <pre
                               tabIndex={0}
                               role="region"
@@ -1558,6 +1872,7 @@ export default function Advisor({
             </small>
             {tab === 0 ? (
               <button
+                key="run"
                 className="adMain"
                 disabled={
                   !!modified || busy || plan?.status !== "matched" || dirty

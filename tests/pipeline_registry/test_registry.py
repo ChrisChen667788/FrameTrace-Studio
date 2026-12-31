@@ -63,7 +63,7 @@ def test_catalog_split_and_no_network(tmp_path, monkeypatch):
     with pytest.raises(Stale):
         r.install([], revision=0)
     r.install([], revision=1, restore=0)
-    assert len(r.catalog()["endpoints"]) == 9
+    assert len(r.catalog()["endpoints"]) == 10
     assert r.catalog()["art_external"] is False
 
 
