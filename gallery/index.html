@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>镜证 · 工业可视化实机展映 / FrameTrace Studio</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#0b1016;color:#eaf0f5;font:15px/1.6 system-ui,"PingFang SC",sans-serif}body{max-width:1480px;margin:auto;padding:0 4vw 60px}a{color:#86e7d5;text-decoration:none}a:hover{text-decoration:underline}button{font:inherit;color:inherit;cursor:pointer}header,header div,nav,.meta,.links{display:flex;align-items:center;gap:14px}header{border-bottom:1px solid #27323f;padding:22px 0;justify-content:space-between;font-size:14px}header b{font-size:18px;letter-spacing:-.4px}header svg{width:32px;height:32px}header small,.muted{color:#9cabbf}h1{font-size:clamp(28px,3.35vw,52px);letter-spacing:-.05em;line-height:1.22;margin:30px 0 10px;font-weight:620}body>p{color:#a5b5c7;margin:0 0 22px}.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(255px,24%,340px);gap:22px}main,aside{min-width:0}#view{display:grid;place-items:center;aspect-ratio:16/10.4;background:#06090c;border-radius:12px;overflow:hidden;border:1px solid #25313c}#view img,video{width:100%;height:100%;max-height:100%;object-fit:contain;display:block}#view a{min-height:0;width:100%;height:100%}h2{font-size:22px;line-height:1.3;margin:0}.meta{margin:17px 0 7px;justify-content:space-between;flex-wrap:wrap}.links{flex-wrap:wrap;font-size:14px}#desc{color:#b8c7d7;margin:0;max-width:84ch}nav{font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:600;color:#99a9bc;justify-content:space-between;padding-bottom:10px}#count{color:#7fe0ce}#list{display:grid;gap:6px;max-height:clamp(410px,47vw,725px);overflow:auto;padding:1px 5px 1px 1px;scrollbar-width:thin}#list button{display:flex;align-items:center;text-align:left;gap:12px;border-radius:8px;background:#101820;border:1px solid transparent;padding:9px;line-height:1.4;font-size:14px}#list button:hover{background:#182430}#list [aria-current=true]{color:#98f5de;background:#162f30;border-color:#59beaa}#list button img{width:32%;max-width:86px;aspect-ratio:1.5;object-fit:cover;border-radius:4px}#list button small{display:block;font:11px/1.6 ui-monospace,monospace;color:#9eb1c3;margin-bottom:2px}footer{border-top:1px solid #27323f;margin-top:36px;padding-top:18px;color:#90a2b6;font-size:13px}footer a{margin-right:12px}button:focus-visible,a:focus-visible{outline:2px solid #ffe5a6;outline-offset:-2px}
+@media(max-width:840px){.layout{display:block}#list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}aside{margin-top:22px}header small{display:none}#list button{font-size:13px;padding:6px;gap:8px}.meta{align-items:baseline}}
+@media(max-width:500px){#list{grid-template-columns:1fr}h2{font-size:19px}header{padding:15px 0}header div{gap:7px}body{padding-bottom:22px}}
+</style></head><body>
+<header><div><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m3 24V9L16 2l13 7v6M10 28V13l6-3 6 3v4l-6 3v10" stroke="#79e8ce" stroke-width="3.4" stroke-linejoin="round"/></svg><b>FrameTrace</b> 镜证 <small> / Studio</small></div><a href="README.md">素材说明 ↗</a></header>
+<h1>从一张零件图，到一段工艺镜头</h1>
+<p>在本机核对孔位、试转模型、检查回水量，再看矿石与磨球在筒体里的运动。</p>
+<div class="layout"><main><div id="view"></div><div class="meta"><h2 id="title"></h2><div class="links" id="links"></div></div><p id="desc" aria-live="polite"></p></main><aside><nav aria-label="展映目录">演示与画面 <span id="count"></span></nav><div id="list"></div></aside></div>
+<footer>全部来自本机的示例数据与程序化渲染。镜头和界面仅用于演示，未引用客户实物、图纸或人声。 · <a href="SHA256SUMS">文件校验表</a></footer>
+<script>
+const rows=[
+['湿磨截面','wet-mill.mp4','wet-mill-4k.jpg','03 s · 1080p','观察磨球与矿粒碰撞、颗粒破碎和液面变化。二维颗粒驱动一维浅水计算，纵深仅作展示。此片段无法推算实际设备产能。','wet-mill.gif'],
+['转动连接法兰','workbench-orbit.mp4','02-graphite.png','34 frames','键盘转动法兰并切换石墨和线框。34 张操作截图按每秒 6 张播放，展示操作顺序，不用于衡量实时帧率。','workbench-orbit.gif'],
+['逆流换热','counterflow-silent.mp4','06-monitor.png','23.83 s · 720p','跟随两股流体的方向，逐镜核对温差与能量传递。内置教学样例导出的完整静音画面。','counterflow.gif'],
+['矿粒与液面','wet-mill-4k.jpg',null,'3840 × 2160','独立程序化算例。第 36 帧由 Blender Cycles 以 20 采样重新渲染，点击查看原生 4K。'],
+['三维工程视图','01-workbench.png',null,'01 / CAD','查看连接法兰的形状、尺寸和模型属性。'],
+['石墨材质','02-graphite.png',null,'02 / LOOK','保持工件参数，换用石墨色外观并转动视点。'],
+['孔位核查','03-dimension.png',null,'03 / CAD','在视图和参数面板间核对第 3 孔的坐标与直径。'],
+['接收图纸','04-tools.png',null,'04 / INTAKE','检查示例图纸与接收单，核实进入下一步所需的字段。'],
+['逐帧监看','06-monitor.png',null,'05 / MONITOR','在换热片的第三个镜头逐帧检查图示。'],
+['锁定讲稿','07-timeline.png',null,'06 / SCRIPT','检查镜头原文与旁白，观察哪些内容仍被锁定。'],
+['尾矿回水与补水','11-plot.png',null,'07 / PROCESS','本机运行第 421 项，从输入参数复算回水和补水。示例图表不代表实际现场。'],
+['配置精修','13-cinema.png',null,'08 / RENDER','工坊生成一条可审阅的本地命令，执行前可查看设备、采样和输出目录。截图仅展示配置。'],
+['四轨精剪','14-track-editor.png',null,'09 / EDIT','在同一时间轴上查看镜头、对象、旁白与知识来源。']
+];
+const $=id=>document.getElementById(id);
+function show(n){
+const [title,path,poster,label,desc,gif]=rows[n], film=path.endsWith('.mp4'); $('view').replaceChildren();$('title').textContent=title;$('desc').textContent=desc;$('count').textContent=String(n+1).padStart(2,'0')+' / '+rows.length;
+const frame=document.createElement(film?'video':'a');
+if(film){frame.controls=true;frame.playsInline=true;frame.muted=true;frame.loop=true;frame.preload='metadata';frame.poster=poster;frame.src=path;frame.setAttribute('aria-label',title)}
+else{frame.href=path;frame.target='_blank';let img=new Image();img.src=path;img.alt=title;frame.append(img)}
+$('view').append(frame);$('links').replaceChildren();
+for(let [f,t] of [[path,film?'下载 MP4':'查看原图 ↗'],[gif,'下载 GIF']])if(f){let a=document.createElement('a');a.href=f;a.textContent=t;if(film)a.download=f;else a.target='_blank';$('links').append(a)}
+Array.from($('list').children).forEach((b,i)=>b.setAttribute('aria-current',String(i===n)));
+}
+rows.forEach(([title,path,poster,label],i)=>{let b=document.createElement('button'),img=new Image(),span=document.createElement('span'),s=document.createElement('small');s.textContent=label;img.src=poster||path;img.alt='';span.append(s,title);b.append(img,span);b.onclick=()=>{show(i);if(matchMedia('(max-width:840px)').matches)$('view').scrollIntoView({block:'start'})};$('list').append(b)});
+show(0);
+</script></body></html>

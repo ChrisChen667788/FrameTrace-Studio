@@ -200,3 +200,12 @@ video{display:block;width:100%;max-height:calc(94dvh - 145px);aspect-ratio:16/9;
 @media(forced-colors:active){
   [role=tab][aria-selected=true],#scale[aria-pressed=true]{outline:2px solid Highlight}
 }
+
+.gallery-link{display:flex;align-items:center;gap:14px;margin-top:20px;padding:9px;background:#19232b;border:1px solid #2d3d48;border-radius:10px;color:#edf4f9;max-width:375px;font-size:14px}
+.gallery-link:hover,.gallery-link:focus-visible{border-color:#78decd}
+.gallery-link img{width:25%;height:auto;aspect-ratio:1.45;object-fit:cover;border-radius:6px}
+.gallery-link small{display:block;color:#adbdc9;font-size:12px;line-height:1.5;margin-top:3px}
+.gallery-link span:last-child{color:#78decd;margin-left:auto;padding-right:6px}
+@media(max-width:900px){.gallery-link{margin-inline:auto;text-align:left;gap:10px}}
+
+.gallery-link{margin-bottom:14px}
