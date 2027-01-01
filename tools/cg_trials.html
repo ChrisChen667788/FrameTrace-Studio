@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src 'self' file:">
+<title>镜证 · 切点与调色</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101214;color:#ebedef;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1320px;padding:34px 4vw 64px}
+header,nav,.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(24px,3vw,37px);letter-spacing:-.02em;margin:3px 0 0}p{color:#b3bbc5}small,.meta{font:13px/1.6 ui-monospace,monospace;color:#9caab5}strong{color:#f1bb74}
+a{color:#aacbee}nav{margin:24px auto;gap:6px}
+button,textarea{font:inherit;color:inherit;border-radius:7px;border:1px solid #3c434d;background:#1b2026;padding:9px 15px;cursor:pointer}
+button:hover{border-color:#aacbee}button[aria-pressed=true]{background:#cedfeb;color:#101c28;border-color:transparent}
+:focus-visible{outline:3px solid #6fc8ff;outline-offset:3px}
+nav button{flex:1;white-space:nowrap}h2{font-size:19px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}figure{margin:0;min-width:0}
+img,.empty{background:#202328;display:block;width:100%;aspect-ratio:16/9;border-radius:4px;object-fit:contain}
+.empty{display:grid;place-content:center;color:#9caab5}figcaption{margin:7px 0 10px;font-size:14px}
+label{display:block;margin:22px 0 9px}textarea{display:block;width:100%;margin-bottom:14px;cursor:text;resize:vertical}
+#mode{display:flex;gap:5px}#mode button{font-size:14px}hr{border:0;border-top:1px solid #343940;margin:20px 0}
+@media(max-width:820px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{padding:8px 10px}main{padding:24px 14px}button{min-height:44px}}
+</style>
+<main>
+<header><div><small>FRAMETRACE　/　COLOR LAB</small><h1>切点与调色复核</h1></div><strong>内部试样 · 未签收</strong></header>
+<p>同一装配工程，切点两侧各取两帧。先看同一机位的相邻画面，再比较 A、B 两种监看。换机位时不按亮度差判定闪烁。</p>
+<nav aria-label="切点"></nav>
+<section aria-live="polite"><div class="bar"><h2 id="title"></h2><div id="mode"><button aria-pressed="true">A　工程原色</button><button aria-pressed="false">B　暖灰试调</button></div></div>
+<div id="caption" class="meta"></div><div class="grid" id="cold"></div>
+<div class="bar"><h2>原精渲 · 缩略对照</h2><span class="meta" id="seal"></span></div><div class="grid" id="source"></div>
+<p id="hint"></p></section>
+<hr><small>上排为 CPU 独立计算，320 × 180，<span id="samples"></span>。下排来自已封段的 4K 原片。低采样只供比较构图、光照和异常跳变。亮度为监看码值 0–255，暗区 ≤5，亮区 ≥250。调色尚缺色卡和监视器校准。</small>
+<label for="note">当前切点的修改意见</label>
+<textarea id="note" rows="3" maxlength="1600" placeholder="记下帧号、受影响区域，以及建议保留的颜色。切换切点会暂存，关闭前请导出。"></textarea>
+<div class="bar"><a href="proof.json">逐帧设置与数据</a><button id="export">导出本次笔记</button></div>
+</main>
+<script>
+const data=/*JSON*/;
+const $=id=>document.getElementById(id);
+const notes=Array(5).fill(""),choices=Array(5).fill('a'),names=['厂房全景','驱动电机','筒体内部','冲击破碎','矿浆流动','装配全景'];
+$('samples').textContent=data.samples+' spp，'+(data.denoise?'Open Image Denoise':'未降噪');
+let active=0;
+for(let n=0;n<5;n++){
+ const button=document.createElement("button");button.textContent=(n+1)*10+" s";button.onclick=()=>{active=n;show()};document.querySelector('nav').append(button)
+}
+function figure(sample,d,footer){
+ const frame=document.createElement("figure");
+ if(d){const a=document.createElement("a"),img=new Image();img.src=d.name;img.alt='F'+sample.frame+' '+sample.camera;a.href=img.src;a.append(img);frame.append(a)}
+ else{const box=document.createElement("div");box.className="empty";box.textContent="尚无封段画面";frame.append(box)}
+ const label=document.createElement("figcaption");label.textContent="F"+sample.frame+'　'+sample.camera;
+ if(footer){const line=document.createElement("div");line.className='meta';line.textContent=footer;label.append(line)}
+ frame.append(label);return frame
+}
+function show(){
+ const n=active, choice=choices[n], frames=data.frames.slice(n*4,n*4+4);
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ document.querySelectorAll('#mode button').forEach((b,i)=>b.setAttribute('aria-pressed',choice==='ab'[i]));
+ $('title').textContent=names[n]+'　→　'+names[n+1];
+ $('seal').textContent='UHD 24p　·　快照 F1–'+data.prefix;
+ $('cold').replaceChildren();$('source').replaceChildren();
+ $('caption').textContent=frames[0][choice].transform.look+'　/　sRGB　·　EV '+frames[0][choice].ctrl.ev.toFixed(2)+' → '+frames[2][choice].ctrl.ev.toFixed(2)+'　·　同机位亮度差 '+data.pairs[2*n].delta[choice]+' / '+data.pairs[2*n+1].delta[choice];
+ for(const f of frames){
+  const d=f[choice];
+  $('cold').append(figure(f,d,'Y '+d.luma+' · 暗 '+d.dark+'% · 亮 '+d.white+'%'));
+  $('source').append(figure(f,f.master));
+ }
+ $('hint').textContent=frames[1].issue||'原片和独立试样须逐帧复核。低采样试样不用于替换成片。';
+ $('note').value=notes[n];
+}
+$('note').oninput=e=>notes[active]=e.target.value;
+document.querySelectorAll('#mode button').forEach((b,i)=>b.onclick=()=>{choices[active]='ab'[i];show()});
+$('export').onclick=()=>{
+ const a=document.createElement("a"),out={job:data.job,review:data.id,notes,last_view:choices,signed_off:false};
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));
+ a.download='cut-notes-'+data.id.slice(0,8)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};show()
+</script></html>

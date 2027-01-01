@@ -8,6 +8,7 @@ import re
 
 from ..production import dump, need, real, result
 from . import datum_pixels, datum_review
+from .datum_reconstruction import recover
 from .datum_review import AXES, LABELS, NAMES
 
 MODE = "六视图 · 基准与投影"
@@ -138,6 +139,7 @@ def _audit(ctx, raw, geometry, tol, pixels):
     reference = datum_review.world_points(ref, packet["design_to_world"])
     actual = datum_review.world_points(export, packet["export_to_world"])
     out = datum_review.compare(reference, actual, packet["views"], tol, pixels)
+    out["pixel_readback"] = recover(packet["views"], reference, pixels)
     if failed:
         out["issues"].append(f"有 {len(failed)} 项几何偏差超出原图限值")
         out["state"] = "blocked"
@@ -284,6 +286,16 @@ def run(ctx, d):
     dump(ctx, "datum-audit.json", out)
     (ctx.out / "residuals.svg").write_text(_diagram(out), encoding="utf-8")
     warnings = list(out["issues"])
+    recovered = out["pixel_readback"]
+    if recovered["inconsistent_axes"]:
+        warnings.append(
+            "六视图反求区间互斥，请重查标定或单视图漂移 · "
+            + "、".join(recovered["inconsistent_axes"])
+        )
+    elif recovered["mirror_suspected"]:
+        warnings.append("实测像素反求的四点有向体积反号，请核对镜像。")
+    else:
+        warnings.append("已反求四点三维坐标。受像素取整与标定精度限制，不能替代量具。")
     if geometry:
         warnings.append(
             "四个虚拟基准按包围盒比例确定。几何列依次为 STEP、GLB 相对标称值的偏差。对称零件需另核方向。"

@@ -558,7 +558,7 @@ def plant_drive(d):
     tol = _num(d["tolerance_rpm"], 0)
     speed = {motor: Fraction(str(_num(d["rpm"])))}
     remaining = _table(d["links"], limit=50)
-    _need(motor not in remaining and speed[motor] != 0, "驱动源重复或静止")
+    _need(motor not in remaining, "驱动源重复")
     wrong = []
     while remaining:
         waiting = {}
@@ -572,10 +572,9 @@ def plant_drive(d):
             sign = {"shaft": 1, "external": -1, "internal": 1, "belt": 1}[mode]
             _need(mode != "shaft" or source == target, "同轴传动须为一比一")
             speed[k] = speed[parent] * Fraction(source * sign, target)
-            _need(1e-9 <= abs(speed[k]) <= 1e9, "转速超出可表述范围")
-            if abs(speed[k] - Fraction(str(_num(r["observed_rpm"])))) > Fraction(
-                str(tol)
-            ):
+            _need(speed[k] == 0 or 1e-9 <= abs(speed[k]) <= 1e9, "转速超出可表述范围")
+            observed = Fraction(str(_num(r["observed_rpm"])))
+            if speed[k] * observed < 0 or abs(speed[k] - observed) > Fraction(str(tol)):
                 wrong.append(k)
         _need(len(waiting) < len(remaining), "驱动链存在环或缺少上级")
         remaining = waiting

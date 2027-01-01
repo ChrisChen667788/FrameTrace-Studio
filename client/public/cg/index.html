@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>镜证 · 工业审片台</title>
+<link rel="stylesheet" href="cg.css">
+</head><body>
+<header><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8m10 0h8v8m0 8v8h-8M11 28H3v-8"/><path d="m12 10 10 6-10 6Z"/></svg><b>镜证</b><span>工业审片台</span><small>本地预览 · 未独立签收</small></header>
+<main>
+<div class="intro"><div><p class="eyebrow">01 &nbsp; / &nbsp; WET GRINDING</p><h1>球磨机里的湿磨</h1></div>
+<div class="actions"><a class="engineeringLink" href="/cg/engineering.html">工程复验</a><button id="open">载入视频</button><button id="load">读取精渲进度</button><input hidden type="file" id="file" accept="video/mp4,video/webm"><input hidden type="file" id="data" accept=".json"></div></div>
+<section class="layout">
+<div class="viewer">
+<div class="frame"><video id="video" controls preload="metadata" playsinline aria-label="湿磨样片"></video><p id="empty">载入本地视频，按六个镜头逐帧核对。</p></div>
+<nav id="shots" aria-label="按镜头定位"></nav>
+<footer><code id="clock">F0001</code><button id="prev" aria-label="上一帧">−1 帧</button><button id="next" aria-label="下一帧">+1 帧</button><span id="source">尚未载入</span></footer>
+</div>
+<aside><section><p class="eyebrow">02 &nbsp; / &nbsp; SHOT NOTES</p><h2 id="title">厂房全景</h2><p id="note"></p><small id="detail"></small></section>
+<section><h3>Cycles 精渲 <small id="state">未读取</small></h3><progress id="bar" max="1440" value="0" aria-label="精渲已封装帧数"></progress>
+<p id="count">选择任务目录内的 status.json 查看进度。</p><small id="stamp"></small></section>
+<section><h3>审片标记</h3><label for="memo" class="sr">当前帧意见</label><input type="text" maxlength="240" id="memo" placeholder="此处需要复查…">
+<div class="actions"><button id="mark">标记此帧</button><button id="save">导出意见</button></div><div id="notes"></div></section>
+</aside></section>
+<p id="message" role="status" aria-live="polite"></p>
+<div id="links"><a id="exact" href="./timeline.html" target="_blank" rel="noopener">按片源时间戳逐帧复核 ↗</a><a href="./production.html" target="_blank" rel="noopener">打开商业画质复核台 ↗</a></div>
+<section class="index"><p class="eyebrow">03 &nbsp; / &nbsp; DEVELOPMENT</p>
+<h2>研发与验收清单 <small id="total"></small></h2>
+<div class="filters"><select id="area" aria-label="按模块筛选"><option value="">全部模块</option></select><input id="q" type="search" aria-label="检索开发记录" placeholder="查版本、功能、测试或待补证据"></div>
+<div id="list"></div></section>
+</main><script src="cg.js"></script></body></html>

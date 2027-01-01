@@ -1,13 +1,17 @@
 """Single-process local workspace. A completed build never changes its revision."""
 
-from contextlib import closing, contextmanager
+import json
+import logging
+import shutil
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+from contextlib import closing, contextmanager
+from os.path import samestat
 from uuid import uuid4
-import json, sqlite3, shutil, logging
 
 from .package import compile_project
 from .projects import Project, check, sample
+from .storage_profile import open_workspace
 
 
 class Stale(ValueError):
@@ -16,8 +20,8 @@ class Stale(ValueError):
 
 class Store:
     def __init__(self, root, *, build_samples=True, seed_samples=True):
-        self.root = Path(root).resolve()
-        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self.root = open_workspace(root)
+        self._workspace_stat = self.root.stat()
         self.pool = ThreadPoolExecutor(max_workers=1)
         with self.tx() as db:
             db.executescript("""
@@ -43,6 +47,8 @@ class Store:
 
     @contextmanager
     def tx(self):
+        if not samestat(self._workspace_stat, self.root.stat()):
+            raise OSError("工作区目录已替换，请检查存储卷并重新启动")
         with (
             closing(sqlite3.connect(self.root / "workspace.sqlite", timeout=8)) as db,
             db,
@@ -104,16 +110,16 @@ class Store:
             job = db.execute(
                 "select * from build where pid=? and v=?", (pid, v)
             ).fetchone()
-        return dict(
-            pid=pid,
-            v=v,
-            data=Project.model_validate(body).model_dump(),
-            history=hist,
-            flags=check(Project.model_validate(body)),
-            status=job["status"] if job else "draft",
-            error=job and job["error"],
-            report=json.loads(job["report"]) if job and job["report"] else None,
-        )
+        return {
+            "pid": pid,
+            "v": v,
+            "data": Project.model_validate(body).model_dump(),
+            "history": hist,
+            "flags": check(Project.model_validate(body)),
+            "status": job["status"] if job else "draft",
+            "error": job and job["error"],
+            "report": json.loads(job["report"]) if job and job["report"] else None,
+        }
 
     def save(self, pid, base, p, reason):
         with self.tx() as db:
@@ -203,7 +209,7 @@ class Store:
                     (json.dumps(report), pid, v),
                 )
         except Exception as exc:
-            logging.exception("Build failed for %s r%s", pid, v)
+            logging.getLogger(__name__).exception("Build failed for %s r%s", pid, v)
             error = (
                 str(exc)
                 if isinstance(exc, ValueError)

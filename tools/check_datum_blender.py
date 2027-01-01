@@ -101,7 +101,7 @@ def render(path):
         )
         marker.data.materials.append(mat)
         markers.append(marker)
-    for mode in ["original", "offset"]:
+    for mode in ["original", "offset", "mirrored", "scaled"]:
         (path / mode).mkdir()
         for name, (right, up) in POSES.items():
             normal = Vector(right).cross(Vector(up))
@@ -109,6 +109,10 @@ def render(path):
             cam.matrix_world = Matrix.Translation(300 * normal) @ basis
             for i, (marker, pt) in enumerate(zip(markers, points)):
                 loc = pt.copy()
+                if mode == "mirrored":
+                    loc.x = -loc.x
+                if mode == "scaled":
+                    loc.x *= 1.05
                 if mode == "offset":
                     if i == 1:
                         loc.x += 0.5
@@ -182,7 +186,7 @@ def check():
                 "--disable-autoexec",
                 "--offline-mode",
                 "--threads",
-                "2",
+                "1",
                 "--python-exit-code",
                 "1",
                 "--python",
@@ -195,7 +199,8 @@ def check():
             stdout=log,
             stderr=subprocess.STDOUT,
         )
-    for mode in ["original", "offset"]:
+    anchors = json.loads((root / "blender.json").read_text())["anchors"]
+    for mode in ["original", "offset", "mirrored", "scaled"]:
         ctx.out = root / mode
         raw = observations(ctx.out, doc)
         x209.run(ctx, dict(data, observed=raw))
@@ -210,8 +215,18 @@ def check():
             expected = {(name, "B") for name in ("front", "back", "top", "bottom")} | {
                 (name, "D") for name in ("front", "back", "left", "right")
             }
+        if mode in ("mirrored", "scaled"):
+            expected = {
+                (name, point)
+                for name in ("front", "back", "top", "bottom")
+                for point in "ABCD"
+                if abs(anchors["ABCD".index(point)][0]) > 0.01
+            }
+        readback = out["pixel_readback"]
         if (
-            errors != expected
+            readback["inconsistent_axes"]
+            or readback["mirror_suspected"] != (mode == "mirrored")
+            or errors != expected
             or out["failed_dimensions"]
             or out["state"] != ("blocked" if expected else "review")
             or out["manufacturing_approved"]

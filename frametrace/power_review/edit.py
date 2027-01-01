@@ -159,13 +159,92 @@ def _apply(op, t):
     return changed
 
 
+def _linked(operations):
+    total = 0
+    for item in items(operations, 300):
+        if item.get("kind") != "linked":
+            group = [item]
+        else:
+            fields(item, "kind members change")
+            change = item["change"]
+            need(
+                type(change) is dict
+                and change.get("kind") in {"trim", "shift", "dissolve", "key", "speed"}
+                and not set(change) & {"clip", "track"},
+                "联动须用共同编辑参数",
+            )
+            group = []
+            seen = set()
+            for pair in items(item["members"], 64):
+                fields(pair, "track clip")
+                track = token(pair["track"])
+                need(track not in seen, "联动轨道不能重复")
+                seen.add(track)
+                group.append({**pair, **change})
+            need(len(group) >= 2, "联动须选择两条以上轨道")
+        total += len(group)
+        need(total <= 300, "联动展开后超过操作上限")
+        yield from group
+
+
+def frame_sources(doc, start, stop):
+    """Return active handles and rational weights at each frame centre. Zero-based."""
+    tracks, _ = _state(doc)
+    integer(start, 0, doc["frames"] - 1)
+    integer(stop, start + 1, min(doc["frames"], start + 240))
+    rate = ratio(doc["fps"])
+    samples = doc["rate"] / rate
+    need(
+        (stop - start) * sum(len(t["clips"]) for t in tracks.values()) <= 300000,
+        "请缩小逐帧回读窗口",
+    )
+    result = []
+
+    def layer(c, frame, weight):
+        local = frame - c["at"]
+        value = _value(c, min(max(local, 0), c["duration"] - 1))
+        return {
+            "clip": c["id"],
+            "source": str(c["in"] + local * ratio(c["speed"])),
+            "weight": str(weight),
+            "key_value": value,
+        }
+
+    for f in range(start, stop):
+        output = {}
+        for k, t in tracks.items():
+            current = []
+            for i, c in enumerate(t["clips"]):
+                fade = c["dissolve"]
+                a = c["at"] - fade // 2
+                if fade and a <= f < a + fade:
+                    alpha = Fraction(2 * (f - a) + 1, 2 * fade)
+                    current = [
+                        layer(t["clips"][i - 1], f, 1 - alpha),
+                        layer(c, f, alpha),
+                    ]
+                    break
+                if c["at"] <= f < _end(c):
+                    current = [layer(c, f, 1)]
+            if current:
+                output[k] = current
+        result.append(
+            {
+                "frame": f,
+                "samples": [round(f * samples), round((f + 1) * samples)],
+                "tracks": output,
+            }
+        )
+    return result
+
+
 def edit(d):
-    fields(d, "document operations", "probe")
+    fields(d, "document operations", "probe readback")
     before = d["document"]
     document = deepcopy(before)
     tracks, locked = _state(document)
     patches = {}
-    for op in items(d["operations"], 300):
+    for op in _linked(d["operations"]):
         track = token(op["track"])
         need(track not in locked, "当前轨道或上层序列已锁定")
         t = tracks[track]
@@ -210,7 +289,13 @@ def edit(d):
                         "key_value": _value(c, n),
                     }
                 )
+    extra = {}
+    if "readback" in d:
+        span = items(d["readback"], 2)
+        need(len(span) == 2, "需要起止帧")
+        extra["frames"] = frame_sources(document, *span)
     return {
+        **extra,
         "document": document,
         "preview": cursor,
         "patches": previews,

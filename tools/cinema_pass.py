@@ -10,6 +10,7 @@ from frametrace.cinema_qc import check
 from frametrace.cinema_vision import BASE, SUBJECTS, controls, review, validate_route
 from frametrace.grind_dynamics import simulate
 from frametrace.grind_fluid import solve
+from frametrace.storage_profile import output_path
 from tools.direct_scene import save
 from tools.render_assembly import run_local, validate_image
 from tools.render_scene import _read, digest
@@ -261,7 +262,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(
         description="本机工业精修。默认只渲染三个时点，不自动请求模型。"
     )
-    p.add_argument("output", type=Path)
+    p.add_argument("output", type=Path, nargs="?", help="新目录，已配置外盘时可省略")
     p.add_argument("--shot", required=True, choices=SUBJECTS)
     p.add_argument(
         "--source", type=Path, help="可信上轮工艺 master 目录，仅整机与转子使用"
@@ -278,10 +279,11 @@ def main(argv=None):
         "--retry", action="store_true", help="符合审片条件时允许追加一次方案，保留原稿"
     )
     args = p.parse_args(argv)
+    destination = output_path(p, args.output, "render", args.shot)
     try:
         task = plan(args.shot, args.mode, args.device, args.width, args.samples)
         result = produce(
-            args.output,
+            destination,
             task,
             source=args.source,
             ollama=args.ollama,
@@ -297,6 +299,8 @@ def main(argv=None):
         subprocess.SubprocessError,
     ) as exc:
         p.error(f"执行中止，检查来源、输出目录与本地日志。{type(exc).__name__}")
+    if args.output is None:
+        result["output"] = str(destination)
     print(json.dumps(result, ensure_ascii=False))
 
 

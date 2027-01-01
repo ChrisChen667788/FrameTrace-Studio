@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>镜证 · 表面复验</title>
+<link href="surface.css" rel="stylesheet">
+</head>
+<body>
+<header><div class="wrap top"><b><svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M10 8l6 4-6 4z"/></svg>镜证 <em>/</em> 表面复验</b><small>本地工程 · 未签收</small></div></header>
+<main class="wrap">
+<div id="loading" role="status">请使用 tools.cg_stage_room 和复验报告生成离线页面。</div>
+<div id="main" hidden>
+<div class="intro"><div><small id="subtitle"></small><h1>切镜前后，逐层对照</h1></div><nav id="pairs" aria-label="观察窗口"></nav></div>
+<div class="layout">
+<section class="panel">
+<div class="tabs" role="group" aria-label="比对方式"><button data-mode="current">原始画面</button><button data-mode="warped">运动补偿</button><button data-mode="cold">独立参考</button><button data-mode="heat">差异图</button><button data-mode="crop">原生局部</button></div>
+<div class="frame" id="frame">
+<img id="b" alt="对照右图"><img id="a" alt="对照左图">
+<div id="bar"></div><i id="left"></i><i id="right"></i>
+<input id="wipe" type="range" min="0" max="100" aria-label="拖动比较左右画面">
+</div>
+<div class="caption"><span id="explain"></span><output id="amount" for="wipe"></output></div>
+</section>
+<aside>
+<div class="row"><h2>部件信号</h2><strong id="status"></strong></div>
+<p id="summary" aria-live="polite"></p>
+<table><thead><tr><th>部件</th><th>跟踪点</th><th>亮度偏差</th><th>变暗占比</th></tr></thead><tbody id="bodies"></tbody></table>
+<p id="hint"></p>
+<div class="form"><label for="note">镜头批注</label><textarea placeholder="记录复查意见，随本页导出" rows="2" maxlength="600" id="note"></textarea><button id="save">导出复核记录</button></div>
+</aside>
+</div>
+<h2 class="section">同期试验 <em> / </em><small>各项来源独立</small></h2>
+<div id="other"></div>
+<footer>亮度为 8 位监看值。深度按刚体三角网格计算，遮挡和无效区域已排除。结果仅供技术复核，未修改原片或排队补渲。</footer>
+</div>
+</main>
+<script src="surface.js"></script>
+</body></html>

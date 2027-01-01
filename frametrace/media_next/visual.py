@@ -146,6 +146,30 @@ def delta(a, b, lock, mask=None):
     return diff, diff.crop(rect(lock, a)).getbbox() is not None
 
 
+def layer_changes(diff, lock, mask):
+    """Attribute a candidate delta even when the approved output reverts to base."""
+    if mask is None:
+        mask = Image.new("L", diff.size)
+        mask.paste(255, lock)
+    red, green, blue = diff.split()
+    peak = ImageChops.lighter(red, ImageChops.lighter(green, blue))
+
+    def region(select):
+        band = ImageChops.darker(peak, mask.point(select))
+        counts = band.histogram()
+        return {
+            "pixels": sum(counts[1:]),
+            "bounds": band.getbbox(),
+            "peak": band.getextrema()[1],
+        }
+
+    return {
+        "opaque": region([0] * 255 + [255]),
+        "edge": region([0] + [255] * 254 + [0]),
+        "background": region([255] + [0] * 255),
+    }
+
+
 def layer_task(d, source):
     lock = rect(d["protect"], source)
     spec = [text(d["brief"]), sha256(png(source)), d["protect"]]
@@ -174,6 +198,7 @@ def layers(d):
     typography = film_typography(d["copy"])
     issues = []
     candidates = {}
+    diagnostics = {}
     mapping = {}
     ratings = {}
     cost = 0
@@ -189,6 +214,7 @@ def layers(d):
             continue
         im = pixels(binary(r["image"]), source.size)
         diff, changed = delta(source, im, d["protect"], mask)
+        diagnostics[k] = layer_changes(diff, lock, mask)
         if changed or not diff.getbbox():
             issues.append(k + " 锁区改变或没有局改")
         candidates[k] = im
@@ -269,6 +295,7 @@ def layers(d):
         "cents": cost,
         "proof": sha256(png(chosen)),
         "protected_changed": changed,
+        "candidate_changes": diagnostics,
         "placement": list(lock),
         "artifacts": assets,
         "warning": typography["review"],

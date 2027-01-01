@@ -1,0 +1,4 @@
+# Optional CPU proofing environment
+numpy==2.6.0
+OpenEXR==3.5.5
+opencolorio==2.6.0

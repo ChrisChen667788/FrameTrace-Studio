@@ -11,6 +11,38 @@ LIMIT = 4 * 1024**2
 ENV = ("renderer_sha256", "font_hashes", "ffmpeg", "pillow")
 HITS = ("picture_cached", "audio_cached", "mux_cached", "cached")
 STATUS = {"local_tingting", "unavailable", "off"}
+REASONS = {
+    "hit",
+    "missing_payload",
+    "missing_digest",
+    "malformed_digest",
+    "empty_payload",
+    "digest_mismatch",
+    "entry_changed",
+    "symlink",
+}
+
+
+def _trace(row):
+    """Old reports have no trace. Never echo arbitrary fields embedded in reports."""
+    if "cache_trace" not in row:
+        return None
+    t = row["cache_trace"]
+    if not (
+        type(t) is dict
+        and type(t.get("picture")) is str
+        and t["picture"] in REASONS
+        and type(t.get("mux")) is str
+        and t["mux"] in REASONS | {"off"}
+        and type(t.get("audio")) is list
+        and len(t["audio"]) <= 5000
+        and all(type(r) is str and r in REASONS for r in t["audio"])
+        and t.get("timing") in ("voice", "measured_muted", "estimate")
+        and type(t.get("failed")) is bool
+        and type(t.get("retry")) is bool
+    ):
+        raise ValueError("缓存诊断字段异常")
+    return {k: t[k] for k in ("picture", "mux", "audio", "timing", "failed", "retry")}
 
 
 def _unique(pairs):
@@ -124,6 +156,7 @@ def _snapshot(report, entry):
         "row": n,
         "frames": row["frames"],
         "seconds": round(row["frames"] / report["fps"], 6),
+        "trace": _trace(row),
         **hits,
         "cache_flags_consistent": None
         if None in expected or hits["cached"] is None
@@ -133,6 +166,16 @@ def _snapshot(report, entry):
 
 def _totals(report, items):
     rows = [r for _, r in items.values()]
+    reason = report.get("audio_fallback")
+    if reason not in (
+        None,
+        "TimeoutExpired",
+        "ValueError",
+        "OSError",
+        "RuntimeError",
+        "local_unavailable",
+    ):
+        raise ValueError("声音回退记录异常")
     counts = {}
     for key in HITS:
         if key in ("audio_cached", "mux_cached") and not report["audio"]:
@@ -151,6 +194,7 @@ def _totals(report, items):
         "fps": report["fps"],
         "audio": report["audio"],
         "audio_status": report.get("audio_status"),
+        "audio_fallback": reason,
         "all_picture_missed": None
         if counts["picture_cached"]["unknown"]
         else counts["picture_cached"]["miss"] == len(rows),
@@ -216,7 +260,7 @@ def diagnose(before, after):
             "画面签名覆盖渲染环境、主题、文案、配图、字幕时点及帧数等。签名变化无法定位未记录的输入差异。",
             "picture_cached 表示画面命中。cached 表示整镜复用，有声时还需音频与混流同时命中。rendered 列表不能直接等同于画面重绘。",
             "无声时音频与混流标为 null。缺项记 unknown 或 null。sha256 对比成片或镜头文件，不证明画面相同。",
-            "同签名未命中需另查缓存位置、有效性和并发日志。报告不证明负载、删除、损坏或其他成因。",
+            "trace 记录各层读取结果。measured_muted 表示保留实测句窗的无声预演。缺失旧日志时不能推断负载或其他成因。",
         ],
     }
 

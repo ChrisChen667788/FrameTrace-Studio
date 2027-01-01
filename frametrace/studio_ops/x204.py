@@ -207,7 +207,16 @@ def _check_indices(ctx, d):
     def add(label, before, after="—"):
         rows.append({"检查项": label, "原件": before, "纠向副本": after})
 
-    warnings = ["未检查自相交。拓扑通道数不能直接作为图纸孔数，不构成制造批准。"]
+    warnings = ["拓扑通道数不能直接作为图纸孔数，不构成制造批准。"]
+    scan = audit.get("self_contact")
+    if scan:
+        add("自相交候选面组", scan["candidates"])
+        add("异常接触面组", scan["contacts"] if scan["complete"] else "检查未完成")
+        if scan["examples"]:
+            a, b = scan["examples"][0]
+            warnings.append(f"请先复核第 {a}、{b} 号三角面，面号从 0 开始。")
+    else:
+        warnings.append("拓扑检查未通过，未进行几何自相交检查。")
     if audit["state"] == "blocked":
         summary = "已拦截 · 未生成纠向副本"
         warnings = audit["issues"] + warnings
@@ -266,6 +275,8 @@ def _check_indices(ctx, d):
         state=audit["state"],
         source_sha256=audit["source_sha256"],
         topology=topology,
+        self_contact=scan,
+        self_intersection_checked=audit["self_intersection_checked"],
         flips=len(audit.get("reversed", [])),
         manufacturing_approved=False,
     )

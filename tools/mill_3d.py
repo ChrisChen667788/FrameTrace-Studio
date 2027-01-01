@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from frametrace.mill_3d import simulate
+from frametrace.storage_profile import output_path
 
 
 def export(path, **options):
@@ -25,7 +26,9 @@ def export(path, **options):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("output", type=Path)
+    cli.add_argument(
+        "output", type=Path, nargs="?", help="新 JSON 文件，已配置外盘时可省略"
+    )
     cli.add_argument("--frames", type=int, default=72)
     cli.add_argument("--cells", type=int, default=10)
     cli.add_argument("--substeps", type=int, default=20)
@@ -34,8 +37,12 @@ def main():
     cli.add_argument("--strain", type=float, default=0.018)
     cli.add_argument("--omega", type=float, default=2.25)
     args = vars(cli.parse_args())
-    path = args.pop("output")
-    print(json.dumps(export(path, **args), indent=2))
+    explicit = args.pop("output")
+    path = output_path(cli, explicit, "projects", "mill-3d", ".json")
+    result = export(path, **args)
+    if explicit is None:
+        result["output"] = str(path)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

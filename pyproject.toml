@@ -1,6 +1,6 @@
 [project]
 name = "frametrace"
-version = "8.6.0rc3"
+version = "8.6.0rc4"
 description = "Local technical film and industrial asset workbench"
 requires-python = ">=3.12,<3.13"
 dependencies = [

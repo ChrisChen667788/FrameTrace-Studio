@@ -287,7 +287,15 @@ def _dem(grains, bonds, strain, omega, dt, time, events):
 
 
 def simulate(
-    *, frames=72, cells=10, substeps=20, seed=17, drag=3.0, strain=0.018, omega=2.25
+    *,
+    frames=72,
+    cells=10,
+    substeps=20,
+    seed=17,
+    drag=3.0,
+    strain=0.018,
+    omega=2.25,
+    capture=None,
 ):
     """Fixed 24 fps. Each output frame contains SI grain and fluid values."""
     for n, lo, hi in (
@@ -316,6 +324,9 @@ def simulate(
     peak_overlap = error = mass_error = 0.0
     initial_mass = len(carrier.f) * carrier.mass
     initial_bonds = len(bonds)
+    tick = 0
+    if capture is not None:
+        capture(tick, tuple(g.p for g in grains))
     for k in range(frames):
         if k:
             for s in range(FLUID_HZ // FPS):
@@ -325,6 +336,9 @@ def simulate(
                 for i in range(substeps):
                     t = (k - 1) / FPS + s / FLUID_HZ + i * dt
                     impulse, overlap = _dem(grains, bonds, strain, omega, dt, t, events)
+                    if capture is not None:
+                        tick += 1
+                        capture(tick, tuple(g.p for g in grains))
                     external = _add(external, impulse)
                     peak_overlap = max(peak_overlap, overlap)
         fluid = carrier.sample()

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; media-src 'self' file:; script-src 'unsafe-inline'">
+<title>湿磨装配 · 逐句复听</title>
+<style>
+*{box-sizing:border-box}body{background:#121618;color:#f1f4f3;margin:0;font:16px/1.65 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:32px clamp(14px,4vw,46px)}header,.line,nav,.choices{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+header,section,footer{border-bottom:1px solid #344044;padding-bottom:18px}small,aside,footer{font-size:14px;color:#a5b4ba}
+h1{font-size:clamp(27px,4vw,37px);font-weight:610;margin:20px 0 4px}h2{font-size:clamp(20px,3.4vw,28px);font-weight:540;line-height:1.5;margin:10px 0 22px}
+button,textarea{font:inherit;background:#21292c;color:inherit;border:1px solid #455255;border-radius:7px;padding:8px 14px;cursor:pointer;min-height:44px}
+button:hover:not(:disabled){background:#354145}button:disabled{opacity:.52;cursor:default}
+button:focus-visible,textarea:focus-visible,audio:focus-visible{outline:3px solid #9acfe5;outline-offset:3px}
+button[aria-pressed=true],button[aria-current=step],#save{background:#a9dbcc;color:#10211e;border-color:transparent}
+nav{margin:20px 0;display:grid;grid-template-columns:repeat(12,1fr);gap:6px}nav button{border-radius:5px;padding:6px 0;font-variant-numeric:tabular-nums}
+nav .done{box-shadow:inset 0 -4px #4db891}small{letter-spacing:.035em}p{margin:0;color:#b2bfc4}
+#notice,.tag{color:#f2bb87}.takes{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+article{border:1px solid #3d494d;background:#1a2022;border-radius:10px;padding:16px;min-width:0}
+audio{width:100%;display:block;height:42px;margin:12px 0 0;color-scheme:dark}aside{margin:14px 0 24px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;padding:0 14px}
+aside audio{margin:0}textarea{display:block;width:100%;cursor:text;margin:6px 0 16px;resize:vertical}#choice{justify-content:flex-start;margin:8px 0 15px}
+#flag{color:#a9dbcc;margin:0 auto}footer{padding:16px 0}b{font-weight:620}
+@media(max-width:690px){main{padding-top:16px}nav{grid-template-columns:repeat(6,1fr)}.takes,aside{grid-template-columns:1fr}article{padding:10px 12px}button{padding:6px 10px}.choices{gap:6px}aside{padding:0 2px}h2{min-height:2.9em}}
+</style>
+<main>
+<header><small>FRAMETRACE　/　VOICE REVIEW</small><small class="tag">内部试听　·　AI 合成</small></header>
+<h1>湿磨装配 · 逐句复听</h1>
+<p>先听同一句的 A 和 B，比较术语、停顿和解说节奏。原声与新候选的顺序逐句打乱。即梦保留平台语音标识，单列参考。</p>
+<nav aria-label="选择句子"></nav>
+<section>
+<div class="line"><small id="position"></small><small id="notice"></small></div>
+<h2 id="text" aria-live="polite"></h2>
+<div class="takes">
+<article><b>声音 A</b><audio id="A" controls preload="metadata" aria-label="声音 A"></audio></article>
+<article><b>声音 B</b><audio id="B" controls preload="metadata" aria-label="声音 B"></audio></article>
+</div>
+<aside><div>即梦 · 沉稳解说 Pro<br>完整播放，含末尾女声提示</div><audio id="J" controls preload="metadata" aria-label="即梦完整参考"></audio></aside>
+<div class="line"><b>哪一版更适合本镜头？</b><small id="state" role="status"></small></div>
+<div class="choices" id="choice" role="group" aria-label="偏好"><button>偏好 A</button><button>偏好 B</button><button>相当</button><button>均需重录</button></div>
+<label for="note">复听笔记</label><textarea id="note" rows="2" maxlength="800" placeholder="记录发音、节奏或画面配合问题"></textarea>
+<div class="line"><button id="prev">上一句</button><button id="next">下一句</button><span id="flag"></span><button id="save">导出本地记录</button></div>
+</section>
+<footer>播放完 A、B 后可记录偏好。单击已选项可撤回。笔记暂存在此页，关闭前请导出。只导出预审意见，不作四路盲评、商用音色授权或正式签收。</footer>
+</main>
+<script>
+const data=__PAYLOAD__;
+const el=id=>document.getElementById(id),nav=document.querySelector('nav'),players=['A','B','J'].map(el),choices=[...el('choice').children];
+const rows=data.lines.map(({id})=>({id,listened:[],choice:null,note:''}));
+let ix=0;
+const two=n=>String(n).padStart(2,'0');
+function refresh(){
+ const row=rows[ix],ready=['A','B'].every(k=>row.listened.includes(k));
+ choices.forEach(b=>{b.disabled=!ready;b.setAttribute('aria-pressed',String(row.choice===b.textContent))});
+ [...nav.children].forEach((b,i)=>{b.setAttribute('aria-current',i===ix?'step':'false');b.classList.toggle('done',!!rows[i].choice)});
+ el('state').textContent=ready?'两版已听完':'待听完 '+['A','B'].filter(k=>!row.listened.includes(k)).join('、');
+ el('flag').textContent=rows.filter(x=>x.choice).length+' / 12 已选';
+}
+function select(n){
+ if(n<0||n>=rows.length)return;
+ ix=n;
+ el('position').textContent='镜头 '+two(Math.floor(n/2)+1)+'　/　第 '+two(n+1)+' 句';
+ el('notice').textContent=[0,10].includes(n)?'重点复听「球磨机」':'';
+ el('text').textContent=data.lines[n].text;
+ el('note').value=rows[n].note;
+ el('prev').disabled=n===0;el('next').disabled=n===rows.length-1;
+ players.forEach(p=>{
+  p.pause();p.src=two(n+1)+p.id+'.wav';p.load();
+  p.onended=()=>{if(n!==ix||!p.ended||!p.played.length)return;
+   let heard=0;for(let k=0;k<p.played.length;k++)heard+=p.played.end(k)-p.played.start(k);
+   if(heard>=p.duration*.95&&!rows[n].listened.includes(p.id))rows[n].listened.push(p.id);
+   refresh();
+  };
+ });
+ refresh();
+}
+rows.forEach(({id},i)=>{const b=document.createElement('button');b.textContent=two(id);b.setAttribute('aria-label','第 '+id+' 句');b.onclick=()=>select(i);nav.append(b)});
+players.forEach(p=>p.onplay=()=>players.forEach(q=>{if(q!==p)q.pause()}));
+choices.forEach(b=>b.onclick=()=>{if(!b.disabled){const r=rows[ix];r.choice=r.choice===b.textContent?null:b.textContent;refresh()}});
+el('prev').onclick=()=>select(ix-1);el('next').onclick=()=>select(ix+1);
+el('note').oninput=e=>rows[ix].note=e.target.value;
+el('save').onclick=()=>{
+ const blob=new Blob([JSON.stringify({form:data.form,scope:'internal-audition',signed_off:false,rows},null,2)],{type:'application/json'});
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='复听记录-'+data.form.slice(0,8)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+select(0);
+</script>
+</html>

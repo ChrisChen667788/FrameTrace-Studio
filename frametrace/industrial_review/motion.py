@@ -19,6 +19,10 @@ from .common import (
 
 
 def drive(d):
+    if "spatial" in d:
+        from .spatial_drive import solve
+
+        return solve(d)
     fields(d, "drive frames motor_axis axes centres_mm offsets_deg closure slider")
     drive = fields(d["drive"], "motor rpm fps tolerance_rpm links")
     source = ident(drive["motor"])

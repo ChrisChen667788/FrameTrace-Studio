@@ -41,6 +41,74 @@ def anchor():
     return subject.evaluated_get(deps).matrix_world @ Vector(d["anchor"])
 
 
+def silhouette(cam, origin, deps, side=11):
+    """Sample the evaluated mesh separately from the scene, including its holes."""
+    mesh = subject.evaluated_get(deps)
+    inv = mesh.matrix_world.inverted()
+    local_origin = inv @ origin
+    bounds = [
+        world_to_camera_view(scene, cam, mesh.matrix_world @ Vector(c))
+        for c in mesh.bound_box
+    ]
+    lens = cam.data
+    projected = {"rays": 0, "covered": 0, "outside": 0, "unresolved": 0, "objects": {}}
+    if min(v.z for v in bounds) <= lens.clip_start:
+        return {**projected, "inconclusive": True, "reason": "near_plane"}
+    xmin, xmax = min(v.x for v in bounds), max(v.x for v in bounds)
+    ymin, ymax = min(v.y for v in bounds), max(v.y for v in bounds)
+    frame = lens.view_frame(scene=scene)
+    left, right = min(v.x for v in frame), max(v.x for v in frame)
+    bottom, top = min(v.y for v in frame), max(v.y for v in frame)
+    rotation = cam.matrix_world.to_quaternion()
+    for i in range(side):
+        x = xmin + (xmax - xmin) * (i + 0.5) / side
+        for j in range(side):
+            y = ymin + (ymax - ymin) * (j + 0.5) / side
+            local = Vector(
+                (left + x * (right - left), bottom + y * (top - bottom), frame[0].z)
+            )
+            ray = rotation @ local.normalized()
+            ok, point, _, _ = mesh.ray_cast(
+                local_origin, (inv.to_3x3() @ ray).normalized()
+            )
+            if not ok:
+                continue
+            projected["rays"] += 1
+            distance = (mesh.matrix_world @ point - origin).length
+            z = -local.normalized().z
+            if not (
+                0 <= x < 1
+                and 0 < y <= 1
+                and lens.clip_start < distance * z < lens.clip_end
+            ):
+                projected["outside"] += 1
+                continue
+            near = lens.clip_start / z
+            hit, loc, _, _, obj, _ = scene.ray_cast(
+                deps,
+                origin + near * ray,
+                ray,
+                distance=distance - near + max(1e-5, distance * 1e-5),
+            )
+            if not hit:
+                projected["unresolved"] += 1
+            elif obj.name != subject.name:
+                # A first hit is a geometric warning only. Never infer opacity from a shader.
+                projected["covered"] += 1
+                entry = projected["objects"].setdefault(
+                    obj.name,
+                    {
+                        "hits": 0,
+                        "first_xy": [round(x * w, 3), round((1 - y) * h, 3)],
+                        "gap_scene_units": round(distance - (loc - origin).length, 6),
+                        "material_review": True,
+                    },
+                )
+                entry["hits"] += 1
+    projected["inconclusive"] = not projected["rays"] or bool(projected["unresolved"])
+    return projected
+
+
 if action == "bake":
     if scene.objects.get(name) or any(m.camera for m in scene.timeline_markers):
         raise ValueError("已存在同名摄影机或镜头切换，请先处理副本")
@@ -119,6 +187,9 @@ elif action == "measure":
                 ).length,
                 "lens_error": abs(cam.data.lens - key["focal"]),
                 "occluder": occluder,
+                "silhouette": silhouette(
+                    cam, origin, bpy.context.evaluated_depsgraph_get()
+                ),
                 "in_frustum": 0 <= p.x < 1
                 and 0 < p.y <= 1
                 and cam.data.clip_start < p.z < cam.data.clip_end,

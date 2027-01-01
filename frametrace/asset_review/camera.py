@@ -70,6 +70,7 @@ def cameras(d):
     if set(cams) != set(observations):
         issues.append("机位标识缺失或多余")
     errors = []
+    projections = {}
     occlusion = []
     export = []
     source = _id(d["revision"])
@@ -113,6 +114,7 @@ def cameras(d):
         )
         for k, row in markers.items():
             point = project(cam, row["xyz"])
+            projections[name, k] = point
             if k not in pts:
                 continue
             obs_point = _vector(pts[k]["xy"], 2)
@@ -152,7 +154,18 @@ def cameras(d):
             )
     if occlusion:
         issues.append(f"{len(occlusion)} 条视线前有几何体，需复核标记是否位于零件内部")
+    raster = None
+    if "raster" in d:
+        from .raster import evaluate
+
+        raster = evaluate(d["raster"], cams, observations, markers, source, projections)
+        if set(events) != set(names) or any(
+            x["part"] not in d["raster"]["parts"] for x in ref.values()
+        ):
+            issues.append("事件身份没有对应三视图和部件通道")
+        issues.extend(raster["issues"])
     return {
+        **({"raster": raster} if raster else {}),
         "issues": issues,
         "state": "blocked" if issues else "review",
         "events": views,
@@ -171,7 +184,9 @@ def cameras(d):
             "revision": source,
             "rail": export if not issues else [],
         },
-        "scope": "几何射线只检查声明的采样点和帧，不含材质透明度、渲染可见性和 UE 回片。",
+        "scope": raster["scope"]
+        if raster
+        else "几何射线只检查声明的采样点和帧，不含材质透明度、渲染可见性和 UE 回片。",
     }
 
 

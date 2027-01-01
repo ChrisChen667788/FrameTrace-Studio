@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜证 · 商业画质复核</title><link rel="stylesheet" href="production.css"></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V4h8m10 0h8v8m0 8v8h-8M11 28H3v-8"/><path d="m12 10 10 6-10 6Z"/></svg>镜证 <b>画质复核</b></div>
+<nav aria-label="功能切换"><button aria-pressed="true" data-tab="review">逐镜审片</button><button aria-pressed="false" data-tab="evidence">技术证据</button><button aria-pressed="false" data-tab="catalog">开发清单</button></nav><span class="local">仅本机</span>
+</header>
+<main>
+<div id="top"><div><small>WET GRINDING　/　CYCLES</small><h1>球磨机里的湿磨</h1></div>
+<div class="buttons"><button id="load">读取复核包</button><input type="file" id="packet" accept=".json" hidden><button id="open">选择净片</button><input type="file" id="movie" accept="video/mp4" hidden></div>
+</div>
+<div id="status" role="status" aria-live="polite">先读取 packet.json，再选择配套的 cycles.mp4。全部文件仅在本机使用。</div>
+<section id="review">
+<div class="workspace">
+<div class="left">
+<div class="screen"><video id="video" aria-label="精渲净片，静音代理" preload="metadata" playsinline muted controls></video><svg id="heat" aria-hidden="true" viewBox="0 0 3840 2160" hidden></svg><div id="placeholder">等待本地审片文件</div></div>
+<div class="tools"><button id="prev" aria-label="上一帧">−1 帧</button><button id="next" aria-label="下一帧">+1 帧</button><output id="tc">00:00:00:00</output><span id="pos">F0001</span><label for="scrub">定位</label><input id="scrub" type="range" min="1" max="1" value="1"></div>
+<div id="native" hidden><span id="deep"></span><button id="overlay" aria-pressed="false">显示变化区域</button></div>
+<div class="timeline"><div class="row"><b id="coverage">已复验帧</b><span id="motion">亮度变化</span></div>
+<div id="strip" aria-label="亮度与帧差走势" role="img"></div>
+<div id="cuts" aria-label="镜头导航"></div>
+<div class="row hint"><span>青色为亮度，金色为帧差，红色为提示</span><button id="alertJump" hidden>定位异常</button><span id="alerts">待核对</span></div></div>
+</div>
+<aside>
+<article><div class="row"><b>审片意见</b><span class="tag">未签收</span></div>
+<div class="pair"><label>审阅身份<select id="role"><option value="director">导演</option><option value="industrial">工业专家</option><option value="customer">客户</option></select></label>
+<label>人员编号<input id="name" placeholder="填写编号" maxlength="64" autocomplete="off"></label></div>
+<label>当前帧意见<input id="memo" maxlength="240" placeholder="如：衬板边缘出现闪烁"></label>
+<button id="mark">添加标记</button><div id="marks"></div>
+<label>处理建议<select id="decide"><option value="hold">暂缓，等待补证</option><option value="revise">退回修改</option><option value="approve" disabled>同意交付</option></select></label>
+<label>审片结论<textarea id="notes" rows="3" maxlength="3000" placeholder="说明所需修改或待补依据"></textarea></label>
+<button id="save" class="primary">导出未签名意见</button><p class="hint">按角色分别记录。意见文件须经外部身份核验，页面不会自动签收。</p>
+</article></aside></div>
+<div class="buttons" id="links"></div></section>
+<section id="evidence" hidden><div class="row"><h2>实测与证据缺口</h2><span class="tag">内部工作底稿</span></div><div id="modules"></div><div id="evidenceLinks" class="buttons"></div></section>
+<section id="catalog" hidden><div class="row"><h2>研发目标 651–750</h2><span id="count"></span></div>
+<div class="buttons"><select id="area" aria-label="选择模块"><option value="">全部模块</option></select><input type="search" id="q" placeholder="搜索版本、功能、待补证据" aria-label="搜索开发记录"></div><div id="items"></div></section>
+</main><script src="production.js"></script></body></html>

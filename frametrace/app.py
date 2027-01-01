@@ -111,6 +111,30 @@ def create_app(root):
     review_lab.attach(app, lambda: store)
     score.attach(app, lambda: store)
 
+    @app.get("/api/cg/stage")
+    def cg_stage():
+        from .cg_board import stage_catalog
+
+        return stage_catalog()
+
+    @app.get("/api/cg/next")
+    def cg_next():
+        from .cg_board import next_catalog
+
+        return next_catalog()
+
+    @app.get("/api/cg/production")
+    def cg_production():
+        from .cg_board import production_catalog
+
+        return production_catalog()
+
+    @app.get("/api/cg/catalog")
+    def cg_catalog():
+        from .cg_board import catalog
+
+        return catalog()
+
     @app.get("/api/projects")
     def index():
         return store.listing()

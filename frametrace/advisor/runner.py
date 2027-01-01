@@ -27,7 +27,7 @@ def resolve(value, prior, budget=None):
                 and key in prior
                 and type(path) == list
                 and len(path) <= 16
-                and set(value) <= {"$from", "path"},
+                and set(value) <= {"$from", "path", "expect"},
                 "只能引用本次已通过的前序步骤",
             )
             out = prior[key]
@@ -42,6 +42,10 @@ def resolve(value, prior, budget=None):
                 out = out[part]
             budget[0] -= len(compact(out).encode())
             need(budget[0] >= 0, "引用展开过大")
+            if "expect" in value:
+                from .media_edges import check_media
+
+                check_media(out, value["expect"])
             return deepcopy(out)
         return {k: resolve(v, prior, budget) for k, v in value.items()}
     if type(value) == list:

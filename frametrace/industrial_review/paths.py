@@ -130,6 +130,10 @@ def trace(d):
 
 
 def belt(d):
+    if "telemetry" in d:
+        from .conveyor import measured_belt
+
+        return measured_belt(d)
     fields(d, "origin destination start_frame fps audio_hz legs")
     fps = ratio(d["fps"], 1, 240)
     hz = integer(d["audio_hz"], 8000, 192000)

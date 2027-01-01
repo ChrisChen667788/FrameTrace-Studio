@@ -352,7 +352,7 @@ def _speak(text, rate=195):
     return raw
 
 
-def _audio(s, cache, speak):
+def _audio(s, cache, speak, reasons=None):
     narration = _cues(s["narration"])
     labels = _cues(s["caption"])
     approx = len(labels) != len(narration)
@@ -366,7 +366,10 @@ def _audio(s, cache, speak):
         if speak:
             akey = _key(ENGINE, "Tingting", s["wpm"], platform.mac_ver()[0], sentence)
             audio = cache / (akey + ".pcm")
-            hit = _valid(audio)
+            state = _cache_state(audio)
+            if reasons is not None:
+                reasons.append(state)
+            hit = state == "hit"
             data = audio.read_bytes() if hit else _speak(sentence, s["wpm"])
             if not hit:
                 _store(data, audio)
@@ -403,14 +406,57 @@ def _audio(s, cache, speak):
     )
 
 
-def _valid(file):
+def _cache_state(file):
+    """Record the observed condition, never infer a cause such as system load."""
     checksum = file.with_suffix(file.suffix + ".sha256")
-    return (
-        file.is_file()
-        and checksum.is_file()
-        and checksum.stat().st_size == 64
-        and checksum.read_bytes() == _hash(file).encode("ascii")
-    )
+    try:
+        if file.is_symlink() or checksum.is_symlink():
+            return "symlink"
+        if not file.is_file():
+            return "missing_payload"
+        if not checksum.is_file():
+            return "missing_digest"
+        if not file.stat().st_size:
+            return "empty_payload"
+        with checksum.open("rb") as stream:
+            expected = stream.read(65)
+        if not re.fullmatch(b"[a-f0-9]{64}", expected):
+            return "malformed_digest"
+        return "hit" if expected == _hash(file).encode("ascii") else "digest_mismatch"
+    except FileNotFoundError:
+        return "entry_changed"
+
+
+def _valid(file):
+    return _cache_state(file) == "hit"
+
+
+def _voice_plan(shots, cache):
+    """Freeze measured timing even when a later clip forces a silent preview."""
+    measured = {}
+    retry_used = False
+    for shot in shots:
+        trace = {"audio": [], "retry": False}
+        measured[shot["id"]] = trace
+        try:
+            try:
+                result = _audio(shot, cache, True, trace["audio"])
+            except sp.TimeoutExpired:
+                if retry_used:
+                    raise
+                # At most one additional local say/cache pass for the whole film.
+                retry_used = trace["retry"] = True
+                result = _audio(shot, cache, True, trace["audio"])
+        except TimingError:
+            raise
+        except (ValueError, OSError, RuntimeError, sp.TimeoutExpired) as exc:
+            trace["failed"] = True
+            return measured, "OSError" if isinstance(exc, OSError) else type(
+                exc
+            ).__name__
+        cue, pcm, approx, _ = result
+        trace["timing"] = (cue, len(pcm), approx)
+    return measured, None
 
 
 def _store(data, dest):
@@ -1174,7 +1220,9 @@ def _render(project, shots, tmp, cache, voice, audio_hits):
     face, font_keys = _snapshot_faces()
     token = _render_font.set(face)
     try:
-        return _render_sequence(project, shots, tmp, cache, voice, audio_hits, font_keys)
+        return _render_sequence(
+            project, shots, tmp, cache, voice, audio_hits, font_keys
+        )
     finally:
         _render_font.reset(token)
 
@@ -1194,8 +1242,19 @@ def _render_sequence(project, shots, tmp, cache, voice, audio_hits, font_keys):
         for shot in shots:
             sid = shot["id"]
             bg = shot.get("background")
-            cue, pcm, approx, audio_hit = _audio(shot, cache, voice)
-            audio_hit = audio_hit and audio_hits.get(sid, False)
+            preflight = audio_hits.get(sid, {})
+            reasons = preflight.get("audio", []).copy()
+            if not voice and "timing" in preflight:
+                cue, size, approx = preflight["timing"]
+                pcm, audio_hit = bytes(size), False
+                timing = "measured_muted"
+            else:
+                second = []
+                cue, pcm, approx, audio_hit = _audio(shot, cache, voice, second)
+                if voice and not audio_hit:
+                    reasons.extend(second)
+                audio_hit = audio_hit and all(reason == "hit" for reason in reasons)
+                timing = "voice" if voice else "estimate"
             frames = len(pcm) // FRAME_BYTES
             title = " ".join(str(project.get("title") or "知识视频").split())
             kind = (
@@ -1240,7 +1299,8 @@ def _render_sequence(project, shots, tmp, cache, voice, audio_hits, font_keys):
                 frames,
             )
             pic = cache / (signature + ".mp4")
-            hit = _valid(pic)
+            picture_state = _cache_state(pic)
+            hit = picture_state == "hit"
             if not hit:
                 build = tmp / "in-progress.mp4"
                 _encode(build, base, kind, caps, palette, frames, bg, shot["in_frame"])
@@ -1248,10 +1308,12 @@ def _render_sequence(project, shots, tmp, cache, voice, audio_hits, font_keys):
                 build.unlink()
             shot_file = tmp / "shots" / (sid + ".mp4")
             mux_hit = False
+            mux_state = "off"
             if voice:
                 key = _key("mux", signature, hashlib.sha256(pcm).hexdigest())
                 previous = cache / (key + ".mp4")
-                mux_hit = _valid(previous)
+                mux_state = _cache_state(previous)
+                mux_hit = mux_state == "hit"
                 if mux_hit:
                     shutil.copyfile(previous, shot_file)
                 else:
@@ -1284,6 +1346,14 @@ def _render_sequence(project, shots, tmp, cache, voice, audio_hits, font_keys):
                     "mux_cached": mux_hit,
                     "picture_cached": hit,
                     "audio_cached": audio_hit,
+                    "cache_trace": {
+                        "picture": picture_state,
+                        "audio": reasons,
+                        "mux": mux_state,
+                        "timing": timing,
+                        "retry": preflight.get("retry", False),
+                        "failed": preflight.get("failed", False),
+                    },
                     "layout_issues": issues,
                     "checked_text_boxes": len(audit),
                     "panel": kind,
@@ -1291,6 +1361,13 @@ def _render_sequence(project, shots, tmp, cache, voice, audio_hits, font_keys):
                     "insert_hold_frames": frozen,
                     "insert_in_frame": shot["in_frame"],
                     "picture_key": signature,
+                    "media": {
+                        "mime": "video/mp4",
+                        "color": "bt709",
+                        "fps": f"{FPS}/1",
+                        "first": cumulative,
+                        "stop": cumulative + frames,
+                    },
                     "sha256": _hash(shot_file),
                 }
             )
@@ -1354,6 +1431,7 @@ def _render_sequence(project, shots, tmp, cache, voice, audio_hits, font_keys):
         "warnings": warnings,
         "shots": public,
         "rendered": [x["id"] for x in public if not x["cached"]],
+        "picture_rendered": [x["id"] for x in public if not x["picture_cached"]],
         "reused": [x["id"] for x in public if x["cached"]],
         "sha256": _hash(movie),
         "release_approved": False,
@@ -1385,16 +1463,13 @@ def render(project: dict, out: Path, cache: Path) -> dict:
             requested and platform.system() == "Darwin" and bool(shutil.which("say"))
         )
         audio_hits = {}
+        failure = "local_unavailable" if requested and not voice else None
         # Keep the whole timeline in one audio mode if the local voice is unavailable.
         if voice:
-            try:
-                for s in shots:
-                    audio_hits[s["id"]] = _audio(s, cache, True)[-1]
-            except TimingError:
-                raise
-            except (ValueError, OSError, RuntimeError, sp.TimeoutExpired):
-                voice = False
+            audio_hits, failure = _voice_plan(shots, cache)
+            voice = failure is None
         result = _render(project, shots, td, cache, voice, audio_hits)
+        result["audio_fallback"] = failure
         if requested and not voice:
             result["warnings"].append("本机未能合成中文语音，整片退回无声预演。")
             result["audio_status"] = "unavailable"

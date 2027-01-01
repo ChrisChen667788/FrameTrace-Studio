@@ -113,6 +113,9 @@ def bake(source, spec, output, blender="blender"):
             or abs(v["delta"]) > 1
             or not v["in_frustum"]
             or v["occluder"]
+            or v["silhouette"]["inconclusive"]
+            or v["silhouette"]["covered"]
+            or v["silhouette"]["outside"]
             or v["lens_error"] > 0.001
             or v["offset_error"] > 0.0001
         ]
@@ -120,6 +123,19 @@ def bake(source, spec, output, blender="blender"):
             "frames": len(result),
             "max_px": worst,
             "max_delta": delta,
+            "silhouette": {
+                "samples": "11x11",
+                "covered_frames": [
+                    v["frame"] for v in result if v["silhouette"]["covered"]
+                ],
+                "clipped_frames": [
+                    v["frame"] for v in result if v["silhouette"]["outside"]
+                ],
+                "unresolved_frames": [
+                    v["frame"] for v in result if v["silhouette"]["inconclusive"]
+                ],
+                "requires_material_review": True,
+            },
             "issues": issues,
             "state": "blocked" if issues else "review",
             "subject": plan["subject"],

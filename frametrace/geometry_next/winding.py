@@ -9,6 +9,8 @@ import json
 import math
 from collections import defaultdict
 
+from .self_contact import examine
+
 
 def _sub(a, b):
     return a[0] - b[0], a[1] - b[1], a[2] - b[2]
@@ -186,6 +188,17 @@ def review(mesh):
         "self_intersection_checked": False,
         "manufacturing_approved": False,
     }
+    if reasons:
+        return result
+    scan = examine(pts, faces)
+    result["self_intersection_checked"] = scan["complete"]
+    result["self_contact"] = scan
+    if scan["contacts"]:
+        reasons.append(
+            f"发现越过共享顶点或边的接触或自相交，至少 {scan['contacts']} 对面"
+        )
+    if not scan["complete"]:
+        reasons.append(scan["reason"] + "，未完成自相交检查")
     if reasons:
         return result
     # Rebase first so large site coordinates do not pollute local signed volumes.

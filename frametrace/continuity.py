@@ -11,6 +11,7 @@ from pathlib import Path
 from .layers8 import project_graph
 from .production import fingerprint, need
 from .projects import Project
+from .storage_profile import default_home
 
 
 def verify(root):
@@ -76,7 +77,7 @@ def selected_root(fallback):
     return (
         verify(json.loads(Path(link).read_text())["active"]["root"])["root"]
         if link
-        else fallback
+        else default_home(fallback)
     )
 
 

@@ -1,5 +1,5 @@
 """Review a teaching mesh against OCCT transverse intersections of a drilled disc.
-Only Z-normal, cylindrical through-bores are supported. No vertex welding of user data.
+Z-normal by default. An explicit normal selects the closed oblique path. No vertex welding of user data.
 """
 
 import itertools
@@ -146,6 +146,12 @@ def _svg(loops, rings, r):
 
 
 def section(d):
+    if "normal" in d:
+        from .oblique import SectionProbe, drawing
+
+        design = {k: v for k, v in d.items() if k != "normal"}
+        out = SectionProbe(design).section(d["normal"])
+        return {**out, "svg": drawing(out)}
     r, h, z, tol, guard, wall = _validate(d)
     try:
         mesh, rings = _cad(r, h, d["holes"], z, d["teaching_mesh"])

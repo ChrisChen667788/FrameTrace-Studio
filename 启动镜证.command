@@ -2,11 +2,25 @@
 set -eu
 cd "$(dirname "$0")"
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+# Local profile is ignored by Git. Check the volume before bootstrapping tools.
+external=""
+if [[ -e workspace.local/storage.json || -L workspace.local/storage.json || -L workspace.local ]]; then
+    python_bin=.venv/bin/python
+    [[ -x "$python_bin" ]] || python_bin=python3
+    external=$("$python_bin" -B -m frametrace.storage_profile root)
+    export FT_HOME="$external/workspace" TMPDIR="$external/tmp" TEMP="$external/tmp" TMP="$external/tmp"
+    export PYTHONDONTWRITEBYTECODE=1
+    unset FT_POINTER
+fi
 URL=http://127.0.0.1:8826
 active() {
     /usr/bin/curl -sf --noproxy '*' --max-time 2 "$URL/api/identity" | /usr/bin/grep -q '"app":"FrameTrace"'
 }
 if active; then
+    if [[ -n "$external" ]]; then
+        echo "本机已有服务运行，无法核实工作区。请先关闭原服务后再启动。"
+        exit 2
+    fi
     open "$URL/"
     exit
 fi

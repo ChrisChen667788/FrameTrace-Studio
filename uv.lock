@@ -176,7 +176,7 @@ wheels = [
 
 [[package]]
 name = "frametrace"
-version = "8.6.0rc3"
+version = "8.6.0rc4"
 source = { virtual = "." }
 dependencies = [
     { name = "cadquery-ocp-novtk" },

@@ -868,6 +868,9 @@ export default function ProductionLab({
         </h1>
         <span>{p.data.title}</span>
         <code>R{p.v}</code>
+        <a className="cgLaunch" href="/cg/index.html" target="_blank" rel="noopener" aria-label="打开工业 CG 审片台（新窗口）">
+          CG 审片
+        </a>
         <button
           className="labMobile"
           onClick={() => browse(!menu)}

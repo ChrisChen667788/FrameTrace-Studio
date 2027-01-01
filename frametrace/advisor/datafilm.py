@@ -1117,6 +1117,9 @@ LAYERS = {
     "knowledge": ["labels", "review"],
     "narration": ["audio", "timing"],
     "captions": ["subtitles"],
+    "font": ["labels", "subtitles"],
+    "mask": ["composite"],
+    "subtitle_timing": ["subtitles"],
     "engine": ["visual"],
     "timing": ["anchors", "subtitles"],
     "anchors": ["visual", "labels"],
@@ -1136,6 +1139,7 @@ DEPS = {
     "engine": "E1",
     "timing": "T1",
 }
+EXTENDED_DEPS = DEPS.keys() | {"font", "mask", "subtitle_timing"}
 
 
 @action(
@@ -1159,13 +1163,24 @@ def film_redo(d):
     reuse = []
     for k, s in index(d["shots"]).items():
         a, b = s["before"], s["after"]
-        check(a.keys() == b.keys() == DEPS.keys(), "素材依赖不完整")
-        direct = {l for l in DEPS if code(a[l]) != code(b[l])}
+        check(
+            a.keys() == b.keys() and a.keys() in (DEPS.keys(), EXTENDED_DEPS),
+            "素材依赖不完整",
+        )
+
+        def revision(v):
+            return checksum(v) if type(v) is str and len(v) == 64 else code(v)
+
+        direct = {layer for layer in a if revision(a[layer]) != revision(b[layer])}
         dirty = set(direct)
+        reasons = {layer: {layer} for layer in direct}
         queue = list(dirty)
         while queue:
-            for layer in LAYERS[queue.pop()]:
-                if layer not in dirty:
+            parent = queue.pop()
+            for layer in LAYERS[parent]:
+                why = reasons.setdefault(layer, set())
+                if not reasons[parent] <= why:
+                    why.update(reasons[parent])
                     dirty.add(layer)
                     queue.append(layer)
         locked = {choice(l, LAYERS) for l in rows(s["locks"], 0, len(LAYERS))}
@@ -1178,6 +1193,12 @@ def film_redo(d):
                 "id": k,
                 "direct": sorted(direct),
                 "rebuild": [l for l in LAYERS if l in dirty],
+                "reasons": {
+                    layer: sorted(reasons[layer])
+                    for layer in LAYERS
+                    if layer in reasons
+                },
+                "cache": "invalidated" if dirty else "unchanged_dependencies",
                 "signature": digest(b),
             }
         )

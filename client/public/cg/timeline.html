@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; media-src blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>逐帧复核 · 镜证</title><link rel="stylesheet" href="cg.css"></head>
+<body class="timeline">
+<header><b>镜证</b><span>逐帧复核</span><small>本机审阅 · 未签收</small></header>
+<main><div class="intro"><div><p class="eyebrow" id="format">SHOT REVIEW</p><h1 id="project">按片源时间戳审片</h1></div>
+<div class="actions"><button id="plan">载入镜头表</button><button id="open">载入片源</button>
+<input hidden type="file" id="index" accept=".json"><input hidden type="file" id="movie" accept="video/mp4"></div></div>
+<section class="layout"><div class="viewer">
+<div class="frame"><video controls id="player" preload="auto" playsinline aria-label="待审片源"></video><p id="empty">先打开由 cg_timeline 生成的 timeline.json，再选择配套视频。</p></div>
+<nav id="shots" aria-label="按镜头定位"></nav>
+<footer><button id="prev" aria-label="上一帧">−1 帧</button><code id="clock">—</code><button id="next" aria-label="下一帧">+1 帧</button><span id="pts"></span></footer>
+<input id="scrub" type="range" aria-label="逐帧定位" min="1" max="1" value="1">
+<p id="message" role="status" aria-live="polite"></p>
+<small id="digest"></small>
+</div><aside><section><p class="eyebrow">SHOT NOTES</p><h2 id="shot">等待镜头表</h2><p id="note">片源和镜头表均保留在本机。</p><small id="detail"></small></section>
+<section><h3>记录意见</h3>
+<div class="actions"><input id="who" aria-label="复核人代号" maxlength="48" placeholder="复核人代号"><select id="opinion" aria-label="审片判断"><option value="inspect">待核对</option><option value="repair">需修改</option><option value="keep">可保留</option></select></div>
+<label class="sr" for="memo">意见</label><input id="memo" maxlength="240" placeholder="描述当前帧的具体位置与现象">
+<div class="actions"><button id="mark">记录此帧</button><button id="save">导出意见</button><button id="undo">撤回</button></div>
+<div id="notes"></div></section>
+<section id="progress" hidden><h3>主片独立快照</h3><p id="sealed"></p><small>仅回查封装分段，不代表当前审阅片通过。</small></section>
+</aside></section>
+<section id="catalog" class="index" hidden><h2>工程复核清单 <small id="total"></small></h2>
+<div class="filters"><input id="q" type="search" aria-label="搜索复核清单" placeholder="检索版本、测试或待补证据"></div><div id="list"></div></section>
+</main><script src="timeline.js"></script></body></html>

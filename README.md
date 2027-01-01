@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/actions/workflows/ci.yml"><img alt="Studio checks" src="https://github.com/ChrisChen667788/FrameTrace-Studio/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-67dbc7?style=flat"></a>
-  <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases"><img alt="Source preview 8.6.0 RC3" src="https://img.shields.io/badge/source_preview-8.6.0_rc.3-8dcaff"></a>
+  <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases"><img alt="Source preview 8.6.0 RC4" src="https://img.shields.io/badge/source_preview-8.6.0_rc.4-8dcaff"></a>
 </p>
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a>　 /　<a href="#本机启动">本机启动</a> · <a href="docs/showcase.md">操作图解</a> · <a href="https://github.com/ChrisChen667788/FrameTrace-Studio/releases/download/v8.6.0-rc.2/FrameTrace-heat-exchanger.mp4">24 秒样片</a> · <a href="CONTRIBUTING.md">参与开发</a></p>
@@ -13,6 +13,25 @@
 **把设备参数和技术资料做成能核对、能改稿的三维模型与讲解视频。**
 
 镜证是面向工程师、技术方案团队和动画制作者的本地开源可视化 Agent。客户改了一处工况，你可以沿着原文找到对应的镜头、检查计算和旁白，再生成新修订。几何尺寸、模型、镜头、旁白和知识依据分别保存，便于交接。
+
+## 新版实测 · 先看镜头，再查数据
+
+[![法兰亮度对照 · 打开交互示例](assets/rc4/compare.png)](https://chrischen667788.github.io/FrameTrace-Studio/rc4/inspect.html)
+
+**为什么只有法兰变暗，中心检具没变？** [拖动对照线](https://chrischen667788.github.io/FrameTrace-Studio/rc4/inspect.html)，切到「差异图」，再看 F3–4 的正常对照。演示只把 F2 的法兰 RGB 乘以 0.21。72,543 个跟踪点中有 98.6% 超过变暗阈值。这个比例描述受影响的区域。
+
+| 湿磨 · 断键慢放 | STEP · 检具何时碰壁 |
+| --- | --- |
+| [![湿磨短窗慢放](assets/rc4/coupling.gif)](https://chrischen667788.github.io/FrameTrace-Studio/rc4/) | [![检具试配](assets/rc4/clearance.gif)](https://chrischen667788.github.io/FrameTrace-Studio/rc4/) |
+| 240 个流体粒子、48 个矿粒和 6 个磨球，在 1/6 秒的试算中记录 29 次断键。 | 给定 10 mm 间隙和 20 mm/s 横移速度，实体试配在 0.500 秒首次接触。 |
+
+**改一段镜头，如何知道改对了？** 将改动范围单独导出为 FFV1 与 PCM，在回剪时逐帧、逐样点核对。附带的机位表检查还能定位时长相同的错镜头。[查看七帧错机位的注入示例](assets/rc4/engineering-alert.png)
+
+[![时间线逐帧审片](assets/rc4/review-gear.png)](https://chrischen667788.github.io/FrameTrace-Studio/rc4/)
+
+**一万片段的取帧实测**　用同一段公开教学片的 320 × 180 代理搭建 10,000 个逻辑片段。在本机后台有负载时测量三轮，分散取帧中位数 0.575–0.634 ms，P99 为 33.82–48.22 ms。RGB 缓存峰值 7.91 MiB。计时不含屏幕显示或全分辨率解码。[复跑方法](examples/rc4/README.md) · [三轮原始数据](examples/rc4/timing.json)
+
+[**打开新版展厅**](https://chrischen667788.github.io/FrameTrace-Studio/rc4/) · [37 份素材索引](docs/rc4.md) · [按功能复验](docs/cg/README.md) · [RC4 源码和离线展厅](https://github.com/ChrisChen667788/FrameTrace-Studio/releases/tag/v8.6.0-rc.4)
 
 ## 从转动到断键 · 30 秒三维湿磨演示
 

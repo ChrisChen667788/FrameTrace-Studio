@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>镜证 · 工程复验</title>
+<link rel="stylesheet" href="engineering.css">
+</head><body>
+<header><div class="wrap ribbon"><strong><svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 10V3h7m8 0h7v7m0 8v7h-7m-8 0H3v-7M11 9l8 5-8 5z"/></svg>镜证<span> / </span>工程复验</strong><span id="state">仅本机 · 未签收</span></div></header>
+<main class="wrap">
+<div class="heading"><div><small>FRAMETRACE　 /　 751 — 950</small><h1>制作工程与交付检查</h1></div>
+<div class="actions"><a id="series" hidden></a><button id="import">读取检查报告</button><input type="file" accept="application/json,.json" hidden id="file"><button id="export" class="primary" disabled>导出复核清单</button></div></div>
+<p id="message" role="status" aria-live="polite">正在读取开发目标…</p>
+<section id="preview" hidden aria-label="出包预检结果"></section>
+<div id="groups" role="group" aria-label="按工程模块筛选"></div>
+<div class="work">
+<section class="browse" aria-label="开发目标"><div class="bar">
+<label class="search"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input aria-label="查找开发目标" type="search" id="search" placeholder="查找编号、功能或待验项" autocomplete="off"></label>
+<button id="only" aria-pressed="false">已标记</button><span id="count" aria-live="polite"></span></div>
+<div class="list" id="list" aria-label="筛选结果"></div></section>
+<aside id="detail" aria-label="目标详情" tabindex="-1" hidden>
+<div class="spread"><small id="num"></small><button id="pin" aria-pressed="false">标记复核</button></div>
+<h2 id="title"></h2><div id="proof"></div>
+<h3>本机验证方法</h3><p id="method"></p>
+<h3>仍需验证</h3><p id="gap"></p>
+<h3>复跑单项</h3><pre id="command"></pre>
+<button id="copy">复制命令</button><h3>业务入口</h3><code id="entry"></code>
+</aside>
+</div>
+<footer>编号为研发目标。标记仅在本页保留，刷新前可导出。复核清单不生成签名或发布。</footer>
+</main><script src="engineering.js"></script></body></html>

@@ -40,5 +40,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: uv sync --locked
-      - run: .venv/bin/python -m pytest -q tests/test_cad.py tests/pipeline_registry/test_registry.py tests/art_review/test_scene.py tests/library_next/test_portable.py tests/production_lab/test_cross_catalog_rights.py tests/production_lab/test_edit_reopen.py tests/production_workshop/test_cinema_vision.py
-
+      - run: .venv/bin/python -m pytest -q tests/test_cad.py tests/pipeline_registry/test_registry.py tests/art_review/test_scene.py tests/library_next/test_portable.py tests/production_lab/test_cross_catalog_rights.py tests/production_lab/test_edit_reopen.py tests/production_workshop/test_cinema_vision.py tests/production_workshop/test_cg_engineering.py tests/production_workshop/test_cg_series.py

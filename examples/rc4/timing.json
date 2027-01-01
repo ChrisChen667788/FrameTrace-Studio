@@ -1,0 +1,75 @@
+{
+  "movie": "bf3a9c07508d0b5870d886609d97edccbdd6fe92f314d2e377de0b936e24aba4",
+  "proxy": [
+    320,
+    180
+  ],
+  "runs": [
+    {
+      "clips": 10000,
+      "frames": 1200000,
+      "build_ms": 1661.409875,
+      "scattered": {
+        "operations": 300,
+        "median_us": 574.625,
+        "p99_us": 33820.125,
+        "hits": 0,
+        "misses": 300
+      },
+      "nearby": {
+        "operations": 2000,
+        "median_us": 37.167,
+        "p99_us": 16590.833,
+        "hits": 1980,
+        "misses": 20
+      },
+      "cache_peak_bytes": 8294400,
+      "cache_budget_bytes": 8388608,
+      "scope": "RGB proxy fetch on CPU, no GUI or screen display"
+    },
+    {
+      "clips": 10000,
+      "frames": 1200000,
+      "build_ms": 3601.145834,
+      "scattered": {
+        "operations": 300,
+        "median_us": 634.083,
+        "p99_us": 45674.0,
+        "hits": 0,
+        "misses": 300
+      },
+      "nearby": {
+        "operations": 2000,
+        "median_us": 38.458,
+        "p99_us": 15313.5,
+        "hits": 1980,
+        "misses": 20
+      },
+      "cache_peak_bytes": 8294400,
+      "cache_budget_bytes": 8388608,
+      "scope": "RGB proxy fetch on CPU, no GUI or screen display"
+    },
+    {
+      "clips": 10000,
+      "frames": 1200000,
+      "build_ms": 2472.428625,
+      "scattered": {
+        "operations": 300,
+        "median_us": 607.25,
+        "p99_us": 48220.25,
+        "hits": 0,
+        "misses": 300
+      },
+      "nearby": {
+        "operations": 2000,
+        "median_us": 38.667,
+        "p99_us": 10378.125,
+        "hits": 1980,
+        "misses": 20
+      },
+      "cache_peak_bytes": 8294400,
+      "cache_budget_bytes": 8388608,
+      "scope": "RGB proxy fetch on CPU, no GUI or screen display"
+    }
+  ]
+}
